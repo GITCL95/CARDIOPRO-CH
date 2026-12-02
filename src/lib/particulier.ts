@@ -1,586 +1,279 @@
-import { rentalMonthlyChf, rentalStartingPrice } from "@/lib/rental-rates"
-import type { Locale } from "@/lib/translations"
-import { formatChfPrice, priceCurrency } from "@/lib/pricing"
-import { eurToChf, pricingRangeChf } from "@/lib/pricing-products"
+import { devicePath, pricePagePath, swissHost } from "@/lib/device-paths"
+import { priceCurrency, pricingContent, type PricingProduct } from "@/lib/pricing"
+import { pricingRangeChf } from "@/lib/pricing-products"
+import { rentalMonthlyChf } from "@/lib/rental-rates"
 import {
-  buildFaqSchema,
-  buildOrganizationSchema,
-  buildWebsiteSchema,
-  CONTENT_DATE_MODIFIED,
-  CONTENT_DATE_PUBLISHED,
-  ORGANIZATION_ID,
-  WEBSITE_ID,
+  buildBreadcrumbSchema, buildFaqSchema, buildOrganizationSchema, buildWebsiteSchema,
+  CONTENT_DATE_PUBLISHED, ORGANIZATION_ID, WEBSITE_ID,
 } from "@/lib/schema"
 import type { QuoteFormContent } from "@/components/shared/QuoteModal"
+import type { Locale } from "@/lib/translations"
 
-const linkClass = 'class="font-semibold text-[#0E3A82] hover:underline"'
-const IMG = "https://cardiopro.fr/images"
+export const particulierPagePath = {
+  fr: "/fr/defibrillateur-particulier/",
+  de: "/de/defibrillator-privat/",
+} as const
 
-const { minPrice } = pricingRangeChf
-const iaedPrice = eurToChf(990)
-const heartsine360Price = eurToChf(990)
-const fredPrice = eurToChf(1290)
+export const particulierUpdated = "2026-12-02"
 
-export interface FaqItem {
-  q: string
-  a: string
+const rentalPath = { fr: "/fr/location-defibrillateur/", de: "/de/defibrillator-mieten/" }
+const vatPermille = 81
+
+function withVat(net: number) {
+  return Math.round(net * (1000 + vatPermille) / 10) / 100
 }
 
-export interface HomeModel {
-  name: string
-  price: string
-  criteria: string[]
-  linkHref: string
-  linkLabel: string
-  image: string
-  imageAlt: string
+function formatPrice(gross: number, lang: Locale) {
+  const amount = new Intl.NumberFormat(lang === "fr" ? "fr-FR" : "de-CH", {
+    minimumFractionDigits: 2, maximumFractionDigits: 2,
+  }).format(gross)
+  return lang === "fr" ? amount + " CHF" : "CHF " + amount
 }
 
-export interface ComparePoint {
-  title: string
-  text: string
+const modelDetails = [
+  {
+    id: "heartsine-360p",
+    fr: { label: "Compact et automatique", use: "Pour un foyer qui veut un appareil léger avec déclenchement automatique du choc.", care: "Cartouche Pad-Pak réunissant batterie et électrodes. Cartouche enfant compatible en option." },
+    de: { label: "Kompakt und vollautomatisch", use: "Für Haushalte, die ein leichtes Gerät mit vollautomatischer Schockabgabe suchen.", care: "Pad-Pak-Kassette mit Batterie und Elektroden. Kompatible Kinderkassette optional erhältlich." },
+  },
+  {
+    id: "iaed-s1",
+    fr: { label: "Électrodes universelles", use: "Pour garder un seul jeu d’électrodes compatible adulte et enfant. Faites confirmer la version et le mode de choc.", care: "Électrodes universelles. Vérifiez avec le conseiller le passage en mode enfant et le kit fourni." },
+    de: { label: "Universalelektroden", use: "Für Haushalte, die einen Elektrodensatz für Erwachsene und Kinder wünschen. Geräteversion und Schockmodus bestätigen lassen.", care: "Universalelektroden. Fragen Sie nach dem Wechsel in den Kindermodus und dem mitgelieferten Zubehör." },
+  },
+  {
+    id: "fred-pa-1",
+    fr: { label: "Démarrage à l’ouverture", use: "Pour un appareil qui se met en marche à l’ouverture du capot.", care: "Électrodes préconnectées. Autonomie nominale de la batterie en veille jusqu’à six ans selon le fabricant.", weight: "Env. 2,5 kg" },
+    de: { label: "Start beim Öffnen", use: "Für alle, die ein Gerät suchen, das sich beim Öffnen der Abdeckung einschaltet.", care: "Vorangeschlossene Elektroden. Bereitschaftsdauer der Batterie laut Hersteller bis zu sechs Jahre.", weight: "Ca. 2.5 kg" },
+  },
+] as const
+
+type Model = Pick<PricingProduct, "model" | "typeLabel" | "image" | "weight" | "warranty"> & {
+  gross: number; priceLabel: string; href: string; label: string; use: string; care: string
 }
+
+function homeModels(lang: Locale): Model[] {
+  return modelDetails.map(({ id, ...details }) => {
+    const product = pricingContent[lang].products.find((item) => item.id === id)
+    if (!product || product.price === null) throw new Error("Missing priced home AED: " + id)
+    const gross = withVat(product.price)
+    const model = product.model.startsWith(product.brand) ? product.model : product.brand + " " + product.model
+    return { ...product, ...details[lang], model, gross, priceLabel: formatPrice(gross, lang), href: devicePath(id, lang) }
+  })
+}
+
+type Choice = { title: string; text: string; action: string }
+type Offer = { title: string; priceLabel: string; gross: number; terms: string; text: string; href: string; linkLabel: string }
 
 export interface ParticulierContent extends QuoteFormContent {
   metaTitle: string
   metaDescription: string
   ogTitle: string
   ogDescription: string
-
   breadcrumbHome: string
-  breadcrumbParent: string
-  breadcrumbCurrentShort: string
-
+  breadcrumbCurrent: string
   heroTitle: string
   heroSub: string
-  heroPills: string[]
-
+  heroCatalog: string
+  heroModel: string
+  taxLabel: string
   formTitle: string
-  formCity: string
-  formCityPlaceholder: string
-
-  whyTitle: string
-  whyParagraphs: string[]
-  whyBenefits: { title: string; text: string }[]
-
-  distributorTitle: string
-  distributors: { alt: string; src: string }[]
-
+  formProject: string
+  formPlaceholder: string
+  formOptions: string[]
   modelsTitle: string
   modelsIntro: string
-  models: HomeModel[]
-
+  models: Model[]
+  modelLink: string
   compareTitle: string
-  compareIntro: string
-  comparePoints: ComparePoint[]
-  compareRentalLink: string
-  compareRentalLabel: string
-
-  usageTitle: string
-  usageParagraphs: string[]
-  usageSteps: string[]
-
-  maintenanceTitle: string
-  maintenanceParagraphs: string[]
-  maintenanceItems: { title: string; text: string }[]
-
+  compareColumns: [string, string, string, string]
+  allModels: string
+  situationsTitle: string
+  situations: Choice[]
+  offersTitle: string
+  offers: Offer[]
+  checklistTitle: string
+  checklist: { title: string; text: string }[]
+  emergencyTitle: string
+  emergencyText: string
+  emergencySource: { label: string; href: string }
   faqTitle: string
-  faq: FaqItem[]
-
-  ctaTitle: string
-  ctaText: string
-  ctaButton: string
+  faq: { q: string; a: string }[]
+  finalTitle: string
+  finalText: string
+  footerRent: string
+  footerBuy: string
 }
 
-const distributors = [
-  { alt: "HeartSine", src: `${IMG}/distrubuteur_agree/heartsine.webp` },
-  { alt: "Mediana", src: `${IMG}/distrubuteur_agree/MEDIANA.webp` },
-  { alt: "ZOLL Medical", src: `${IMG}/distrubuteur_agree/ZOLL.webp` },
-  { alt: "Bexen Cardio", src: `${IMG}/distrubuteur_agree/BEXEN.webp` },
-  { alt: "Noah Medical", src: `${IMG}/distrubuteur_agree/NOAH_MEDICAL.webp` },
-  { alt: "Physio-Control", src: `${IMG}/distrubuteur_agree/physio_control_logo.webp` },
-]
+const titles = {
+  fr: "Défibrillateur pour la maison | Comparez 3 modèles",
+  de: "Defibrillator für zu Hause | 3 Geräte im Vergleich",
+}
+const descriptions = {
+  fr: "Défibrillateur pour la maison, une résidence secondaire ou un immeuble. Comparez trois DAE, leurs prix TTC et l’entretien. Un conseiller vous oriente.",
+  de: "Defibrillator für zu Hause, fürs Ferienhaus oder Mehrfamilienhaus. Vergleichen Sie drei AED, Preise inkl. MwSt. und Wartung. Wir beraten Sie gerne.",
+}
 
+const modelsFr = homeModels("fr")
+const modelsDe = homeModels("de")
+const homeMin = Math.min(...modelsFr.map(({ gross }) => gross))
+const oneMonth = withVat(rentalMonthlyChf[1])
+const longTermMonthly = withVat(rentalMonthlyChf[60])
 const fr: ParticulierContent = {
-  lang: "fr",
-  canonical: "https://www.cardiopro.ch/fr/defibrillateur-particulier/",
-
-  metaTitle: "Défibrillateur particulier : achat pour la maison en Suisse | CardioPro",
-  metaDescription:
-    "Un particulier peut acheter un défibrillateur en Suisse dès CHF 1 090.– hors TVA. Modèles simples pour la maison, guidage vocal, livraison 48h. Conseil gratuit.",
-  ogTitle: "Défibrillateur particulier : achat pour la maison en Suisse | CardioPro",
-  ogDescription:
-    "Un particulier peut acheter un défibrillateur en Suisse dès CHF 1 090.– hors TVA. Modèles simples pour la maison, guidage vocal, livraison 48h. Conseil gratuit.",
-
-  breadcrumbHome: "Accueil",
-  breadcrumbParent: "Nos Offres",
-  breadcrumbCurrentShort: "Défibrillateur particulier",
-
-  heroTitle: "Défibrillateur pour particulier : équiper son domicile en Suisse",
-  heroSub: `Oui, un particulier peut acheter un défibrillateur en Suisse, sans ordonnance, dès ${formatChfPrice(minPrice)} hors TVA. Voici comment choisir un modèle simple et sûr pour la maison.`,
-  heroPills: ["Sans ordonnance", "Guidage vocal FR/DE", "Livraison 48h"],
-
-  formTitle: "Conseil gratuit — réponse sous 24h",
-  formSubtitle: "Sans engagement • Un conseiller vous rappelle",
-  formName: "Nom complet",
-  formCity: "Ville / Canton",
-  formCityPlaceholder: "Genève, Vaud, Zurich…",
-  formPhone: "Téléphone",
-  formEmail: "Adresse email",
-  formSubmit: "Parler à un conseiller",
-  formLegal: "🔒 Vos données restent confidentielles",
-  formSubject: "Conseil CardioPro Suisse — Défibrillateur particulier (FR)",
-
-  whyTitle: "Un DAE à la maison : pour qui, pourquoi",
-  whyParagraphs: [
-    "Un défibrillateur automatique (DAE) à domicile peut être pertinent lorsqu'une personne du foyer présente un risque cardiaque identifié par un médecin, ou lorsque le logement est éloigné des secours. Ce n'est pas un substitut aux soins médicaux : c'est un complément de sécurité, sur recommandation médicale si possible.",
-    "D'autres situations courantes : copropriété ou immeuble collectif, résidence secondaire en zone isolée, ou simple volonté de disposer d'un équipement accessible à toute la famille. CardioPro vous aide à choisir un modèle adapté, sans argument anxiogène ni promesse irréaliste.",
+  lang: "fr", canonical: swissHost + particulierPagePath.fr,
+  metaTitle: titles.fr, metaDescription: descriptions.fr, ogTitle: titles.fr, ogDescription: descriptions.fr,
+  breadcrumbHome: "Accueil", breadcrumbCurrent: "Particuliers",
+  heroTitle: "Défibrillateur pour la maison",
+  heroSub: "Vous cherchez un défibrillateur pour votre domicile, une résidence secondaire ou votre immeuble ? Comparez trois appareils et leur entretien avant de choisir.",
+  heroCatalog: "Comparer les trois modèles",
+  heroModel: "Voir le modèle présenté",
+  taxLabel: "TVA comprise",
+  formTitle: "Un conseiller vous oriente",
+  formSubtitle: "Expliquez-nous où vous souhaitez installer le défibrillateur. On vous rappelle pour vous aider à choisir.",
+  formName: "Votre nom", formPhone: "Téléphone", formEmail: "E-mail",
+  formProject: "Où souhaitez-vous l’installer ?",
+  formPlaceholder: "Choisir un lieu (facultatif)",
+  formOptions: ["À mon domicile", "Dans une résidence secondaire", "Dans les parties communes d’un immeuble", "J’ai besoin d’un conseil"],
+  formSubmit: "Être rappelé gratuitement",
+  formLegal: "Vos coordonnées servent à vous recontacter au sujet de cette demande.",
+  formSubject: "Conseil CardioPro Suisse — Défibrillateur à domicile (FR)",
+  modelsTitle: "Trois défibrillateurs pour le domicile",
+  modelsIntro: "Choisissez selon le mode de choc, le poids et les consommables à remplacer. Demandez la langue de guidage et la configuration exacte avant de commander.",
+  models: modelsFr, modelLink: "Voir la fiche produit",
+  compareTitle: "Comparatif des trois modèles",
+  compareColumns: ["Modèle", "Mode de choc", "Poids", "Garantie"],
+  allModels: "Voir les " + pricingRangeChf.count + " défibrillateurs du catalogue",
+  situationsTitle: "Où souhaitez-vous installer votre défibrillateur ?",
+  situations: [
+    { title: "Votre maison ou appartement", text: "Choisissez un endroit connu de tous à la maison. Un couloir ou une entrée peut convenir si les conditions de stockage du fabricant sont respectées.", action: "À comparer · guidage vocal, consommables et configuration enfant si nécessaire." },
+    { title: "Votre résidence secondaire", text: "Anticipez les périodes où le logement est fermé. Si l’appareil voyage entre deux résidences, prévoyez une sacoche et vérifiez les conditions de transport.", action: "À comparer · poids, température de stockage et contrôle à chaque arrivée." },
+    { title: "Les parties communes d’un immeuble", text: "Discutez de l’emplacement avec la régie ou la copropriété. Vérifiez que les résidents peuvent atteindre l’appareil aux heures où ils en auraient besoin.", action: "À prévoir · armoire adaptée, signalétique et personne chargée des contrôles." },
   ],
-  whyBenefits: [
-    { title: "Personne à risque au foyer", text: "Sur avis du cardiologue ou du médecin traitant, un DAE peut compléter la sécurité d'un patient cardiaque à domicile." },
-    { title: "Habitat isolé", text: "En zone rurale ou montagne, le délai d'intervention des secours peut être plus long. Un DAE accessible réduit le temps avant défibrillation." },
-    { title: "Copropriété & résidence secondaire", text: "Un appareil partagé dans les parties communes ou une résidence saisonnière peut profiter à plusieurs occupants." },
-    { title: "Utilisation guidée", text: "Les DAE grand public analysent le rythme cardiaque et guident vocalement, sans compétence médicale préalable." },
+  offersTitle: "Acheter ou louer pour la maison ?",
+  offers: [
+    { title: "Acheter pour équiper votre domicile", priceLabel: "Dès " + formatPrice(homeMin, "fr"), gross: homeMin, terms: "TVA comprise · prix de l’appareil", text: "Pour une installation durable. Vérifiez sur le devis les accessoires fournis et le coût des consommables de remplacement.", href: pricePagePath.fr, linkLabel: "Comparer les appareils et leurs prix" },
+    { title: "Louer pour un besoin temporaire", priceLabel: formatPrice(oneMonth, "fr"), gross: oneMonth, terms: "TVA comprise · pour un mois, hors maintenance", text: "Pour un projet limité dans le temps. Précisez votre calendrier, le lieu d’utilisation et les accessoires dont vous avez besoin.", href: rentalPath.fr, linkLabel: "Voir les durées et conditions de location" },
   ],
-
-  distributorTitle: "Distributeur agréé",
-  distributors,
-
-  modelsTitle: "Les modèles adaptés au domicile",
-  modelsIntro:
-    "Pour la maison, privilégiez un DAE entièrement automatique : guidage vocal en français ou allemand, électrodes pré-connectées et entretien minimal. Voici trois modèles que CardioPro recommande régulièrement aux particuliers.",
-  models: [
-    {
-      name: "iAED-S1",
-      price: formatChfPrice(iaedPrice) + " hors TVA",
-      criteria: [
-        "Guidage vocal pas à pas",
-        "Électrodes adulte et enfant intégrées",
-        "Le plus accessible — idéal premier DAE",
-      ],
-      linkHref: "/fr/defibrillateur-prix/",
-      linkLabel: "voir le prix et la fiche du iAED-S1",
-      image: `${IMG}/defibrillateurs/CARDIO_REX_IAD.webp`,
-      imageAlt: "Défibrillateur iAED-S1 Noah Medical pour domicile",
-    },
-    {
-      name: "HeartSine 360P",
-      price: formatChfPrice(heartsine360Price) + " hors TVA",
-      criteria: [
-        "100 % automatique, sans bouton",
-        "PadPak électrodes + batterie intégrés",
-        "Compact (1,1 kg) — garantie 10 ans",
-      ],
-      linkHref: "/fr/defibrillateur-prix/",
-      linkLabel: "voir le prix et la fiche du HeartSine 360P",
-      image: `${IMG}/defibrillateur-automatique-Heartsine-360P.webp`,
-      imageAlt: "Défibrillateur HeartSine 360P automatique pour la maison",
-    },
-    {
-      name: "Schiller FRED PA-1",
-      price: formatChfPrice(fredPrice) + " hors TVA",
-      criteria: [
-        "Batterie 6 ans sans remplacement",
-        "Électrodes longue durée (30 mois)",
-        "Entretien minimal sur 4 ans",
-      ],
-      linkHref: "/fr/defibrillateur-prix/",
-      linkLabel: "voir le prix et la fiche du FRED PA-1",
-      image: `${IMG}/defibrillateurs/FRED_P1.webp`,
-      imageAlt: "Défibrillateur Schiller FRED PA-1 pour particulier",
-    },
+  checklistTitle: "Avant et après l’installation",
+  checklist: [
+    { title: "Choisir un emplacement accessible", text: "Repérez un endroit connu du foyer et respectez les plages de température et d’humidité du modèle." },
+    { title: "Informer les personnes présentes", text: "Montrez l’emplacement aux proches et, dans un immeuble, indiquez-le aux résidents." },
+    { title: "Vérifier l’appareil et ses consommables", text: "Suivez le voyant d’état, les consignes d’entretien et les dates indiquées par le fabricant. Après un usage, faites remettre l’appareil en état selon sa notice." },
   ],
-
-  compareTitle: "Acheter ou louer pour un domicile",
-  compareIntro:
-    "Pour un besoin permanent à la maison, l'achat est généralement plus économique sur le long terme. La location convient aux besoins temporaires.",
-  comparePoints: [
-    {
-      title: "Achat — besoin permanent",
-      text: `L'achat dès ${formatChfPrice(minPrice)} hors TVA est adapté si vous souhaitez équiper durablement votre domicile ou résidence secondaire. L'appareil vous appartient ; prévoyez le renouvellement des consommables tous les 2 à 5 ans.`,
-    },
-    {
-      title: "Location — besoin temporaire",
-      text: `Pour un besoin temporaire ou un essai avant achat, la location d’un mois coûte ${rentalMonthlyChf[1]} CHF HT, hors maintenance.`,
-    },
-  ],
-  compareRentalLink: "/fr/location-defibrillateur/",
-  compareRentalLabel: "formules de location de 1 à 60 mois",
-
-  usageTitle: "Utiliser un défibrillateur sans être médecin",
-  usageParagraphs: [
-    "Un DAE entièrement automatique est conçu pour les personnes sans formation médicale. Il analyse le rythme cardiaque et ne délivre un choc électrique que si cela est médicalement nécessaire. Vous ne pouvez pas blesser quelqu'un en choquant à tort : l'appareil bloque le choc si le rythme n'est pas choquable.",
-    "En cas d'urgence, composez d'abord le 144 (numéro d'urgence médicale en Suisse), puis suivez les instructions vocales du DAE. Le Swiss Resuscitation Council recommande l'initiation précoce de la réanimation cardio-pulmonaire en complément du DAE.",
-  ],
-  usageSteps: [
-    "Appeler le 144 et mettre le téléphone en haut-parleur",
-    "Allumer le DAE et coller les électrodes selon les pictogrammes",
-    "Suivre les instructions vocales (massage cardiaque, choc automatique)",
-    "Continuer jusqu'à l'arrivée des secours",
-  ],
-
-  maintenanceTitle: "Entretien d'un DAE à domicile",
-  maintenanceParagraphs: [
-    "Un DAE domestique nécessite peu d'entretien actif : les auto-tests quotidiens vérifient le bon fonctionnement. Vous devez toutefois surveiller la date de péremption des électrodes et de la batterie.",
-    "CardioPro peut vous rappeler les échéances et fournir les consommables de remplacement. En location, l’entretien est à prévoir séparément. Le devis précise les conditions de renouvellement des consommables.",
-  ],
-  maintenanceItems: [
-    { title: "Auto-tests", text: "L'appareil effectue des vérifications automatiques. Un voyant vert indique qu'il est prêt à l'emploi." },
-    { title: "Électrodes", text: "À remplacer tous les 2 à 4 ans selon le modèle, ou immédiatement après chaque utilisation." },
-    { title: "Batterie", text: "Durée de vie de 4 à 5 ans en moyenne (jusqu'à 6 ans pour le FRED PA-1). Vérifiez l'indicateur sur l'appareil." },
-    { title: "Coût annuel", text: `À l'achat, comptez ${formatChfPrice(eurToChf(150))} à ${formatChfPrice(eurToChf(300))} hors TVA/an pour la vérification et les consommables si nécessaire.` },
-  ],
-
-  faqTitle: "Questions fréquentes — défibrillateur à domicile",
+  emergencyTitle: "En cas d’arrêt cardiaque",
+  emergencyText: "Si une personne est inconsciente et respire anormalement ou ne respire pas, appelez le 144. Suivez les consignes du 144, commencez la réanimation et demandez à quelqu’un d’apporter le DAE si possible. Allumez l’appareil dès qu’il est disponible et suivez ses instructions.",
+  emergencySource: { label: "Consulter l’algorithme BLS-AED du SRC", href: "https://www.resuscitation.ch/fileadmin/user_upload/Kursinformationen/Kursinformationen_2025/BLS-AED-SRC_Algorithme_FR_neu.pdf#page=1" },
+  faqTitle: "Vos questions sur le défibrillateur à domicile",
   faq: [
-    {
-      q: "Un particulier peut-il acheter un défibrillateur en Suisse ?",
-      a: `Oui. Tout particulier peut acheter un DAE auprès d'un distributeur agréé en Suisse, sans être une entreprise ni un établissement public. CardioPro livre à domicile sous 48h, dès ${formatChfPrice(minPrice)} hors TVA.`,
-    },
-    {
-      q: "Faut-il une ordonnance pour acheter un défibrillateur ?",
-      a: "Non. En Suisse, les DAE grand public certifiés CE sont vendus sans ordonnance aux particuliers. L'achat reste un acte de prévention personnelle : discutez-en avec votre médecin si une personne du foyer présente un risque cardiaque connu.",
-    },
-    {
-      q: "Quel prix pour un DAE de maison ?",
-      a: `Comptez dès ${formatChfPrice(minPrice)} hors TVA pour un modèle adapté au domicile (iAED-S1 ou HeartSine 360P). Les modèles à entretien réduit comme le FRED PA-1 sont à ${formatChfPrice(fredPrice)} hors TVA. <a href="/fr/defibrillateur-prix/" ${linkClass}>Comparez les 31 modèles et leurs prix</a>.`,
-    },
-    {
-      q: "Quel modèle choisir pour un domicile ?",
-      a: "Privilégiez un DAE 100 % automatique avec guidage vocal en français ou allemand. L'iAED-S1 convient aux budgets serrés, le HeartSine 360P à la compacité et la garantie 10 ans, le FRED PA-1 à l'entretien minimal. CardioPro vous conseille gratuitement selon votre situation.",
-    },
-    {
-      q: "Faut-il être formé pour s'en servir ?",
-      a: "Non pour un DAE automatique : l'appareil guide chaque étape par la voix. Une sensibilisation de 30 minutes peut toutefois rassurer les proches. CardioPro proposera prochainement une page dédiée à la formation défibrillateur.",
-    },
-    {
-      q: "Peut-on se blesser ou blesser quelqu'un avec un DAE ?",
-      a: "Un DAE ne délivre un choc que si le rythme cardiaque l'exige. Il refuse de choquer si le cœur bat normalement ou si le rythme n'est pas choquable. Suivez les instructions vocales et ne touchez pas la victime pendant le choc.",
-    },
-    {
-      q: "Où installer le défibrillateur dans la maison ?",
-      a: "Placez-le dans un endroit visible et accessible : entrée, salon ou couloir central. Évitez les pièces humides (salle de bain) ou très chaudes. Accrochez-le à hauteur d'adulte, à moins de 3 minutes de marche depuis tout point du logement.",
-    },
-    {
-      q: "Quel entretien prévoir ?",
-      a: `Vérifiez le voyant de statut une fois par mois. Remplacez les électrodes tous les 2 à 4 ans et la batterie tous les 4 à 5 ans selon le modèle. Budget annuel : ${formatChfPrice(eurToChf(150))} à ${formatChfPrice(eurToChf(300))} hors TVA. La <a href="/fr/location-defibrillateur/" ${linkClass}>location</a> est proposée hors maintenance.`,
-    },
-    {
-      q: "Peut-on l'emporter en vacances ou en voiture ?",
-      a: "Oui, les modèles compacts (HeartSine 360P, iAED-S1) se transportent facilement en voiture ou en bagage. Respectez les consignes du constructeur pour la température. En avion, vérifiez les règles de la compagnie aérienne avant le départ.",
-    },
-    {
-      q: "Fonctionne-t-il sur un enfant ?",
-      a: "Oui, avec les électrodes adaptées. L'iAED-S1 intègre des électrodes adulte et enfant dans le même set. Pour les autres modèles, des électrodes pédiatriques sont disponibles. Le DAE adapte l'énergie du choc selon le mode choisi.",
-    },
-    {
-      q: "Peut-on le louer plutôt que l'acheter ?",
-      a: `Oui, la location est possible à partir d’un mois, à ${rentalMonthlyChf[1]} CHF HT pour cette durée, hors maintenance. Découvrez nos <a href="/fr/location-defibrillateur/" ${linkClass}>formules de location de 1 à 60 mois</a>.`,
-    },
-    {
-      q: "L'assurance maladie rembourse-t-elle l'achat ?",
-      a: "En règle générale, l'assurance de base (LAMal) ne rembourse pas l'achat d'un DAE à domicile. Certaines assurances complémentaires ou invalidité peuvent accorder une aide ponctuelle. Renseignez-vous auprès de votre assureur et de votre médecin traitant.",
-    },
+    { q: "Quel défibrillateur choisir pour la maison ?", a: "Comparez le mode de choc, la langue du guidage vocal, le poids et les consommables. Pour équiper un logement où vit une personne suivie pour un problème cardiaque, discutez de la situation avec son médecin." },
+    { q: "Quel est le prix d’un défibrillateur pour un particulier ?", a: "Les modèles présentés commencent à " + formatPrice(homeMin, "fr") + " TVA comprise. Vérifiez au devis les accessoires inclus et le coût des consommables." },
+    { q: "Peut-on louer un défibrillateur pour un mois ?", a: "Oui, la formule d’un mois est à " + formatPrice(oneMonth, "fr") + " TVA comprise, hors maintenance. Consultez les conditions et les durées proposées." },
+    { q: "Que faut-il prévoir si des enfants fréquentent le logement ?", a: "Vérifiez la configuration pédiatrique propre à l’appareil, ses limites d’âge ou de poids et la disponibilité de la cartouche ou des électrodes appropriées. Référez-vous à la notice du modèle." },
+    { q: "Quel entretien faut-il prévoir à la maison ?", a: "Contrôlez l’indicateur d’état et les dates des électrodes et de la batterie selon la notice. Les échéances changent d’un modèle à l’autre. Demandez le prix des consommables lors du devis." },
+    { q: "Peut-on partager le DAE avec les voisins ?", a: "Pour les parties communes, définissez avec la copropriété ou la régie l’emplacement, les horaires d’accès et la personne qui suivra les contrôles. Informez ensuite les résidents." },
   ],
-
-  ctaTitle: "Besoin d'un conseil pour votre domicile ?",
-  ctaText: "Nos conseillers vous aident à choisir le bon modèle, sans pression commerciale. Réponse sous 24h.",
-  ctaButton: "Parler à un conseiller",
+  finalTitle: "Vous hésitez entre deux modèles ?",
+  finalText: "Indiquez le lieu d’installation et votre budget. Un conseiller vous aide à comparer les appareils et leurs consommables.",
+  footerRent: "Location dès " + formatPrice(longTermMonthly, "fr") + " par mois sur 60 mois, TVA comprise, hors maintenance",
+  footerBuy: "Achat dès " + formatPrice(homeMin, "fr") + " TVA comprise",
 }
 
 const de: ParticulierContent = {
-  lang: "de",
-  canonical: "https://www.cardiopro.ch/de/defibrillator-privat/",
-
-  metaTitle: "Defibrillator Privat: Kauf fürs Zuhause in der Schweiz | CardioPro",
-  metaDescription:
-    "Privatpersonen können in der Schweiz einen Defibrillator ab CHF 1 090.– netto kaufen. Einfache Modelle fürs Zuhause, Sprachführung, Lieferung 48h. Kostenlose Beratung.",
-  ogTitle: "Defibrillator Privat: Kauf fürs Zuhause in der Schweiz | CardioPro",
-  ogDescription:
-    "Privatpersonen können in der Schweiz einen Defibrillator ab CHF 1 090.– netto kaufen. Einfache Modelle fürs Zuhause, Sprachführung, Lieferung 48h. Kostenlose Beratung.",
-
-  breadcrumbHome: "Startseite",
-  breadcrumbParent: "Unsere Angebote",
-  breadcrumbCurrentShort: "Defibrillator Privat",
-
-  heroTitle: "Defibrillator für Privatpersonen: das Zuhause ausstatten",
-  heroSub: `Ja, Privatpersonen können in der Schweiz einen Defibrillator ohne Rezept kaufen, ab ${formatChfPrice(minPrice)} netto. So wählen Sie ein einfaches und sicheres Modell fürs Zuhause.`,
-  heroPills: ["Ohne Rezept", "Sprachführung DE/FR", "Lieferung 48h"],
-
-  formTitle: "Kostenlose Beratung — Antwort in 24h",
-  formSubtitle: "Unverbindlich · Ein Berater ruft Sie zurück",
-  formName: "Vollständiger Name",
-  formCity: "Ort / Kanton",
-  formCityPlaceholder: "Zürich, Bern, Genf…",
-  formPhone: "Telefon",
-  formEmail: "E-Mail-Adresse",
-  formSubmit: "Mit Berater sprechen",
-  formLegal: "🔒 Ihre Daten bleiben vertraulich",
-  formSubject: "Beratung CardioPro Schweiz — Defibrillator Privat (DE)",
-
-  whyTitle: "Ein AED zuhause: für wen, warum",
-  whyParagraphs: [
-    "Ein vollautomatischer Defibrillator (AED) zuhause kann sinnvoll sein, wenn eine Person im Haushalt ein vom Arzt festgestelltes Herzrisiko hat oder die Wohnung weit von Rettungsdiensten entfernt liegt. Er ersetzt keine medizinische Betreuung, sondern ergänzt die Sicherheit — möglichst auf ärztliche Empfehlung.",
-    "Weitere typische Situationen: Mehrfamilienhaus, Ferienwohnung in abgelegener Lage oder der Wunsch, ein Gerät für die ganze Familie bereitzustellen. CardioPro hilft bei der Modellauswahl — sachlich und ohne Angstmache.",
+  lang: "de", canonical: swissHost + particulierPagePath.de,
+  metaTitle: titles.de, metaDescription: descriptions.de, ogTitle: titles.de, ogDescription: descriptions.de,
+  breadcrumbHome: "Startseite", breadcrumbCurrent: "Privatpersonen",
+  heroTitle: "Defibrillator für zu Hause",
+  heroSub: "Sie suchen einen Defibrillator für Ihr Zuhause, Ihr Ferienhaus oder Ihr Mehrfamilienhaus? Vergleichen Sie drei Geräte und den Wartungsaufwand vor dem Kauf.",
+  heroCatalog: "Drei Modelle vergleichen",
+  heroModel: "Vorgestelltes Modell ansehen",
+  taxLabel: "inkl. MwSt.",
+  formTitle: "Wir beraten Sie gerne",
+  formSubtitle: "Teilen Sie uns mit, wo Sie den Defibrillator aufstellen möchten. Wir rufen Sie an und helfen bei der Auswahl.",
+  formName: "Ihr Name", formPhone: "Telefon", formEmail: "E-Mail",
+  formProject: "Wo möchten Sie den AED aufstellen?",
+  formPlaceholder: "Standort auswählen (optional)",
+  formOptions: ["Bei mir zu Hause", "In einem Ferienhaus", "Im Gemeinschaftsbereich eines Mehrfamilienhauses", "Ich wünsche eine Beratung"],
+  formSubmit: "Kostenlosen Rückruf anfragen",
+  formLegal: "Wir verwenden Ihre Kontaktdaten zur Beantwortung dieser Anfrage.",
+  formSubject: "Beratung CardioPro Schweiz — Defibrillator für zu Hause (DE)",
+  modelsTitle: "Drei Defibrillatoren für zu Hause",
+  modelsIntro: "Vergleichen Sie Schockmodus, Gewicht und Verbrauchsmaterial. Lassen Sie sich vor der Bestellung die Sprache der Sprachführung und die Ausstattung bestätigen.",
+  models: modelsDe, modelLink: "Produktdetails ansehen",
+  compareTitle: "Die drei Modelle im Vergleich",
+  compareColumns: ["Modell", "Schockmodus", "Gewicht", "Garantie"],
+  allModels: "Alle " + pricingRangeChf.count + " Defibrillatoren im Katalog ansehen",
+  situationsTitle: "Wo möchten Sie Ihren Defibrillator aufstellen?",
+  situations: [
+    { title: "Zu Hause oder in Ihrer Wohnung", text: "Wählen Sie einen Ort, den alle im Haushalt kennen. Flur oder Eingangsbereich können sich eignen, wenn die Lagervorgaben des Herstellers eingehalten werden.", action: "Vergleichen · Sprache, Verbrauchsmaterial und bei Bedarf Kinderausstattung." },
+    { title: "In Ihrem Ferienhaus", text: "Planen Sie Zeiten ein, in denen das Haus geschlossen bleibt. Wenn das Gerät zwischen zwei Wohnorten mitreist, wählen Sie eine Tasche und prüfen Sie die Transportbedingungen.", action: "Vergleichen · Gewicht, Lagertemperatur und Kontrolle bei jeder Ankunft." },
+    { title: "Im Gemeinschaftsbereich eines Mehrfamilienhauses", text: "Besprechen Sie den Standort mit der Verwaltung oder der Eigentümergemeinschaft. Prüfen Sie, ob die Bewohnenden das Gerät bei Bedarf erreichen können.", action: "Einplanen · geeigneter Schrank, Kennzeichnung und Zuständigkeit für Kontrollen." },
   ],
-  whyBenefits: [
-    { title: "Risikoperson im Haushalt", text: "Auf Empfehlung des Kardiologen kann ein AED die Sicherheit eines Herzpatienten zuhause ergänzen." },
-    { title: "Abgelegene Wohnlage", text: "In ländlichen oder Bergregionen kann die Rettungszeit länger sein. Ein erreichbarer AED verkürzt die Zeit bis zur Defibrillation." },
-    { title: "Mehrfamilienhaus & Ferienhaus", text: "Ein Gerät in Gemeinschaftsräumen oder einer saisonalen Residenz kann mehreren Bewohnern nutzen." },
-    { title: "Geführte Nutzung", text: "AED für Laien analysieren den Herzrhythmus und führen per Sprachanweisung — ohne medizinische Vorkenntnisse." },
+  offersTitle: "Defibrillator für zu Hause kaufen oder mieten?",
+  offers: [
+    { title: "Für Ihr Zuhause kaufen", priceLabel: "Ab " + formatPrice(homeMin, "de"), gross: homeMin, terms: "Inkl. MwSt. · Gerätepreis", text: "Für eine dauerhafte Ausstattung. Prüfen Sie das mitgelieferte Zubehör und den Preis des Verbrauchsmaterials in der Offerte.", href: pricePagePath.de, linkLabel: "Geräte und Preise vergleichen" },
+    { title: "Für einen vorübergehenden Bedarf mieten", priceLabel: formatPrice(oneMonth, "de"), gross: oneMonth, terms: "Inkl. MwSt. · für einen Monat, ohne Wartung", text: "Für ein zeitlich begrenztes Vorhaben. Nennen Sie Zeitraum, Einsatzort und gewünschtes Zubehör.", href: rentalPath.de, linkLabel: "Mietlaufzeiten und Bedingungen ansehen" },
   ],
-
-  distributorTitle: "Autorisierter Händler",
-  distributors,
-
-  modelsTitle: "Modelle fürs Zuhause",
-  modelsIntro:
-    "Fürs Zuhause empfehlen wir einen vollautomatischen AED: Sprachführung auf Deutsch oder Französisch, vorverbundene Elektroden und minimaler Wartungsaufwand. Drei Modelle, die CardioPro Privatpersonen regelmässig empfiehlt:",
-  models: [
-    {
-      name: "iAED-S1",
-      price: formatChfPrice(iaedPrice) + " netto",
-      criteria: [
-        "Schritt-für-Schritt-Sprachführung",
-        "Integrierte Erwachsenen- und Kinderelektroden",
-        "Am günstigsten — ideal als erster AED",
-      ],
-      linkHref: "/de/defibrillator-kaufen/",
-      linkLabel: "Preis und Datenblatt des iAED-S1 ansehen",
-      image: `${IMG}/defibrillateurs/CARDIO_REX_IAD.webp`,
-      imageAlt: "Defibrillator iAED-S1 Noah Medical fürs Zuhause",
-    },
-    {
-      name: "HeartSine 360P",
-      price: formatChfPrice(heartsine360Price) + " netto",
-      criteria: [
-        "100 % automatisch, ohne Taste",
-        "PadPak Elektroden + Batterie integriert",
-        "Kompakt (1,1 kg) — 10 Jahre Garantie",
-      ],
-      linkHref: "/de/defibrillator-kaufen/",
-      linkLabel: "Preis und Datenblatt des HeartSine 360P ansehen",
-      image: `${IMG}/defibrillateur-automatique-Heartsine-360P.webp`,
-      imageAlt: "HeartSine 360P vollautomatischer Defibrillator fürs Zuhause",
-    },
-    {
-      name: "Schiller FRED PA-1",
-      price: formatChfPrice(fredPrice) + " netto",
-      criteria: [
-        "Batterie 6 Jahre ohne Austausch",
-        "Langlebige Elektroden (30 Monate)",
-        "Minimaler Wartungsaufwand über 4 Jahre",
-      ],
-      linkHref: "/de/defibrillator-kaufen/",
-      linkLabel: "Preis und Datenblatt des FRED PA-1 ansehen",
-      image: `${IMG}/defibrillateurs/FRED_P1.webp`,
-      imageAlt: "Schiller FRED PA-1 Defibrillator für Privatpersonen",
-    },
+  checklistTitle: "Vor und nach der Installation",
+  checklist: [
+    { title: "Zugänglichen Standort wählen", text: "Wählen Sie einen bekannten Standort im Haushalt. Beachten Sie die Vorgaben für Temperatur und Luftfeuchtigkeit des Modells." },
+    { title: "Anwesende informieren", text: "Zeigen Sie Angehörigen den Standort. Informieren Sie in einem Mehrfamilienhaus auch die Bewohnenden." },
+    { title: "Gerät und Verbrauchsmaterial prüfen", text: "Beachten Sie Statusanzeige, Wartungshinweise und Fristen des Herstellers. Lassen Sie das Gerät nach einem Einsatz gemäss Anleitung wieder einsatzbereit machen." },
   ],
-
-  compareTitle: "Kaufen oder mieten fürs Zuhause",
-  compareIntro:
-    "Bei dauerhaftem Bedarf zuhause ist der Kauf langfristig meist günstiger. Die Miete eignet sich für temporäre Situationen.",
-  comparePoints: [
-    {
-      title: "Kauf — dauerhafter Bedarf",
-      text: `Ab ${formatChfPrice(minPrice)} netto, wenn Sie Ihr Zuhause oder Ferienhaus dauerhaft ausstatten möchten. Das Gerät gehört Ihnen; Verbrauchsmaterial alle 2 bis 5 Jahre einplanen.`,
-    },
-    {
-      title: "Miete — temporärer Bedarf",
-      text: `Für einen vorübergehenden Bedarf oder zum Testen kostet ein Monat CHF ${rentalMonthlyChf[1]} exkl. MwSt., ohne Wartung.`,
-    },
-  ],
-  compareRentalLink: "/de/defibrillator-mieten/",
-  compareRentalLabel: "Mietformeln von 1 bis 60 Monaten",
-
-  usageTitle: "Defibrillator nutzen ohne Arzt zu sein",
-  usageParagraphs: [
-    "Ein vollautomatischer AED ist für Laien ohne medizinische Ausbildung konzipiert. Er analysiert den Herzrhythmus und gibt nur dann einen Schock ab, wenn dies medizinisch nötig ist. Ein versehentlicher Schock bei normalem Herzrhythmus ist ausgeschlossen.",
-    "Im Notfall zuerst 144 wählen (medizinische Notrufnummer in der Schweiz), dann den Sprachanweisungen des AED folgen. Der Swiss Resuscitation Council empfiehlt die frühzeitige Herzdruckmassage als Ergänzung zum AED.",
-  ],
-  usageSteps: [
-    "144 anrufen und Telefon auf Lautsprecher stellen",
-    "AED einschalten und Elektroden gemäss Piktogrammen anbringen",
-    "Sprachanweisungen folgen (Herzdruckmassage, automatischer Schock)",
-    "Fortfahren bis die Rettung eintrifft",
-  ],
-
-  maintenanceTitle: "Wartung eines AED zuhause",
-  maintenanceParagraphs: [
-    "Ein AED zuhause braucht wenig aktive Wartung: tägliche Selbsttests prüfen die Funktion. Sie müssen jedoch das Ablaufdatum von Elektroden und Batterie im Auge behalten.",
-    "CardioPro kann Sie an Fristen erinnern und Ersatz-Verbrauchsmaterial liefern. Bei der Miete ist die Wartung separat einzuplanen. Die Offerte nennt die Ersatzbedingungen für Verbrauchsmaterial.",
-  ],
-  maintenanceItems: [
-    { title: "Selbsttests", text: "Das Gerät führt automatische Prüfungen durch. Eine grüne Leuchte zeigt Einsatzbereitschaft." },
-    { title: "Elektroden", text: "Alle 2 bis 4 Jahre je nach Modell ersetzen, oder sofort nach jedem Einsatz." },
-    { title: "Batterie", text: "Lebensdauer 4 bis 5 Jahre im Durchschnitt (bis 6 Jahre beim FRED PA-1). Kontrollleuchte am Gerät prüfen." },
-    { title: "Jährliche Kosten", text: `Beim Kauf ${formatChfPrice(eurToChf(150))} bis ${formatChfPrice(eurToChf(300))} netto/Jahr für Prüfung und Verbrauchsmaterial.` },
-  ],
-
-  faqTitle: "Häufige Fragen — Defibrillator zuhause",
+  emergencyTitle: "Bei einem Kreislaufstillstand",
+  emergencyText: "Ist eine Person bewusstlos und atmet nicht normal oder gar nicht, rufen Sie 144 an. Folgen Sie der Anleitung der Notrufzentrale, beginnen Sie mit der Wiederbelebung und lassen Sie wenn möglich einen AED holen. Schalten Sie das Gerät ein, sobald es verfügbar ist, und folgen Sie seinen Anweisungen.",
+  emergencySource: { label: "BLS-AED-Algorithmus des SRC ansehen", href: "https://www.resuscitation.ch/guidelines-2025" },
+  faqTitle: "Ihre Fragen zum Defibrillator für zu Hause",
   faq: [
-    {
-      q: "Kann eine Privatperson einen Defibrillator in der Schweiz kaufen?",
-      a: `Ja. Jede Privatperson kann einen AED bei einem autorisierten Händler in der Schweiz kaufen, ohne Unternehmen oder öffentliche Einrichtung zu sein. CardioPro liefert innerhalb 48h, ab ${formatChfPrice(minPrice)} netto.`,
-    },
-    {
-      q: "Braucht man ein Rezept für einen Defibrillator?",
-      a: "Nein. In der Schweiz werden CE-zertifizierte AED für Laien ohne Rezept an Privatpersonen verkauft. Der Kauf bleibt eine persönliche Präventionsentscheidung — besprechen Sie dies mit Ihrem Arzt bei bekanntem Herzrisiko im Haushalt.",
-    },
-    {
-      q: "Was kostet ein AED fürs Zuhause?",
-      a: `Ab ${formatChfPrice(minPrice)} netto für ein haushaltstaugliches Modell (iAED-S1 oder HeartSine 360P). Modelle mit geringem Wartungsaufwand wie der FRED PA-1 kosten ${formatChfPrice(fredPrice)} netto. <a href="/de/defibrillator-kaufen/" ${linkClass}>Vergleichen Sie 31 Modelle und Preise</a>.`,
-    },
-    {
-      q: "Welches Modell für ein Zuhause wählen?",
-      a: "Bevorzugen Sie einen vollautomatischen AED mit Sprachführung auf Deutsch oder Französisch. iAED-S1 für knappes Budget, HeartSine 360P für Kompaktheit und 10 Jahre Garantie, FRED PA-1 für minimalen Wartungsaufwand. CardioPro berät Sie kostenlos.",
-    },
-    {
-      q: "Muss man geschult sein, um ihn zu nutzen?",
-      a: "Nein beim vollautomatischen AED: das Gerät führt jeden Schritt an. Eine 30-minütige Sensibilisierung kann Angehörige beruhigen. Eine Schulungsseite folgt demnächst auf cardiopro.ch.",
-    },
-    {
-      q: "Kann man sich oder andere mit einem AED verletzen?",
-      a: "Ein AED gibt nur bei erforderlichem Herzrhythmus einen Schock ab. Bei normalem oder nicht schockbarem Rhythmus blockiert er den Schock. Folgen Sie den Sprachanweisungen und berühren Sie die Person während des Schocks nicht.",
-    },
-    {
-      q: "Wo den Defibrillator im Haus installieren?",
-      a: "An einem sichtbaren, zugänglichen Ort: Eingang, Wohnzimmer oder zentraler Flur. Feuchte Räume (Bad) oder sehr warme Orte vermeiden. Auf Erwachsenenhöhe, in weniger als 3 Gehminuten von überall erreichbar.",
-    },
-    {
-      q: "Welche Wartung ist nötig?",
-      a: `Statusleuchte monatlich prüfen. Elektroden alle 2 bis 4 Jahre, Batterie alle 4 bis 5 Jahre ersetzen. Jahresbudget: ${formatChfPrice(eurToChf(150))} bis ${formatChfPrice(eurToChf(300))} netto. Die <a href="/de/defibrillator-mieten/" ${linkClass}>Miete</a> gilt ohne Wartung.`,
-    },
-    {
-      q: "Kann man ihn in den Ferien oder im Auto mitnehmen?",
-      a: "Ja, kompakte Modelle (HeartSine 360P, iAED-S1) lassen sich gut im Auto oder Gepäck transportieren. Temperaturvorgaben des Herstellers beachten. Flugreisen: Regeln der Airline vor Abreise prüfen.",
-    },
-    {
-      q: "Funktioniert er bei Kindern?",
-      a: "Ja, mit passenden Elektroden. Der iAED-S1 hat Erwachsenen- und Kinderelektroden im selben Set. Bei anderen Modellen sind pädiatrische Elektroden erhältlich. Der AED passt die Schockenergie je nach Modus an.",
-    },
-    {
-      q: "Lieber mieten als kaufen?",
-      a: `Ja, die Mindestlaufzeit beträgt einen Monat zu CHF ${rentalMonthlyChf[1]} exkl. MwSt., ohne Wartung. Entdecken Sie unsere <a href="/de/defibrillator-mieten/" ${linkClass}>Mietformeln von 1 bis 60 Monaten</a>.`,
-    },
-    {
-      q: "Übernimmt die Krankenkasse die Kosten?",
-      a: "Grundsätzlich übernimmt die Grundversicherung (OKP) den Kauf eines AED zuhause nicht. Ergänzungs- oder Invalidenversicherungen können punktuelle Beiträge gewähren. Erkundigen Sie sich bei Ihrer Versicherung und Ihrem Hausarzt.",
-    },
+    { q: "Welcher Defibrillator eignet sich für zu Hause?", a: "Vergleichen Sie Schockmodus, Sprache der Sprachführung, Gewicht und Verbrauchsmaterial. Soll das Gerät für eine Person mit einer ärztlich betreuten Herzerkrankung angeschafft werden, besprechen Sie die Situation mit der behandelnden Fachperson." },
+    { q: "Was kostet ein Defibrillator für Privatpersonen?", a: "Die vorgestellten Modelle gibt es ab " + formatPrice(homeMin, "de") + " inkl. MwSt. Prüfen Sie in der Offerte, welches Zubehör enthalten ist und was das Verbrauchsmaterial kostet." },
+    { q: "Kann ich einen Defibrillator für einen Monat mieten?", a: "Ja, die Miete für einen Monat kostet " + formatPrice(oneMonth, "de") + " inkl. MwSt., ohne Wartung. Beachten Sie die Mietbedingungen und die angebotenen Laufzeiten." },
+    { q: "Was ist zu beachten, wenn sich Kinder dort aufhalten?", a: "Prüfen Sie die Kinderausstattung des Geräts, die Alters- oder Gewichtsgrenzen und die Verfügbarkeit passender Kassetten oder Elektroden. Beachten Sie die Bedienungsanleitung." },
+    { q: "Welche Wartung ist zu Hause erforderlich?", a: "Prüfen Sie Statusanzeige und Ablaufdaten der Elektroden und Batterie gemäss Anleitung. Die Fristen hängen vom Modell ab. Fragen Sie in der Offerte nach den Kosten für Verbrauchsmaterial." },
+    { q: "Können wir den AED mit Nachbarn teilen?", a: "Klären Sie für Gemeinschaftsbereiche den Standort, die Zugangszeiten und die Zuständigkeit für Kontrollen mit der Eigentümergemeinschaft oder Verwaltung. Informieren Sie danach die Bewohnenden." },
   ],
-
-  ctaTitle: "Beratung für Ihr Zuhause gewünscht?",
-  ctaText: "Unsere Berater helfen bei der Modellwahl — ohne Verkaufsdruck. Antwort innerhalb 24h.",
-  ctaButton: "Mit Berater sprechen",
+  finalTitle: "Sie schwanken zwischen zwei Modellen?",
+  finalText: "Schildern Sie Standort und Budget. Wir helfen Ihnen, die Geräte und ihr Verbrauchsmaterial zu vergleichen.",
+  footerRent: "Miete ab " + formatPrice(longTermMonthly, "de") + " pro Monat bei 60 Monaten, inkl. MwSt., ohne Wartung",
+  footerBuy: "Kauf ab " + formatPrice(homeMin, "de") + " inkl. MwSt.",
 }
 
 export const particulierContent: Record<Locale, ParticulierContent> = { fr, de }
 
-function buildParticulierBreadcrumbSchema(c: ParticulierContent) {
-  return {
-    "@type": "BreadcrumbList",
-    "@id": `${c.canonical}#breadcrumb`,
-    itemListElement: [
-      {
-        "@type": "ListItem",
-        position: 1,
-        name: c.breadcrumbHome,
-        item: `https://www.cardiopro.ch/${c.lang}/`,
-      },
-      {
-        "@type": "ListItem",
-        position: 2,
-        name: c.breadcrumbParent,
-      },
-      {
-        "@type": "ListItem",
-        position: 3,
-        name: c.breadcrumbCurrentShort,
-        item: c.canonical,
-      },
-    ],
-  }
-}
-
 export function buildParticulierJsonLd(c: ParticulierContent) {
-  const inLanguage = c.lang === "fr" ? "fr-CH" : "de-CH"
-
+  const breadcrumb = buildBreadcrumbSchema(c.canonical, c.breadcrumbHome, c.breadcrumbCurrent, c.lang)
+  const serviceId = c.canonical + "#service"
   return {
     "@context": "https://schema.org",
     "@graph": [
       buildOrganizationSchema(c.lang),
       buildWebsiteSchema(),
       {
-        "@type": "WebPage",
-        "@id": `${c.canonical}#webpage`,
-        url: c.canonical,
-        name: c.metaTitle,
-        description: c.metaDescription,
-        inLanguage,
-        datePublished: CONTENT_DATE_PUBLISHED,
-        dateModified: CONTENT_DATE_MODIFIED,
-        isPartOf: { "@id": WEBSITE_ID },
-        about: { "@id": ORGANIZATION_ID },
-        breadcrumb: { "@id": `${c.canonical}#breadcrumb` },
-        mainEntity: { "@id": `${c.canonical}#service` },
-        speakable: {
-          "@type": "SpeakableSpecification",
-          cssSelector: ["h1", ".hero-intro"],
-        },
+        "@type": "WebPage", "@id": c.canonical + "#webpage",
+        url: c.canonical, name: c.metaTitle, description: c.metaDescription,
+        inLanguage: c.lang + "-CH", datePublished: CONTENT_DATE_PUBLISHED, dateModified: particulierUpdated,
+        isPartOf: { "@id": WEBSITE_ID }, breadcrumb: { "@id": breadcrumb["@id"] },
+        mainEntity: { "@id": serviceId }, citation: [c.emergencySource.href],
       },
-      buildParticulierBreadcrumbSchema(c),
+      breadcrumb,
       {
-        "@type": "Service",
-        "@id": `${c.canonical}#service`,
-        name:
-          c.lang === "fr"
-            ? "Défibrillateur pour particuliers et domicile"
-            : "Defibrillator für Privatpersonen und Zuhause",
-        description: c.metaDescription,
-        serviceType:
-          c.lang === "fr"
-            ? "Vente et location de dispositifs médicaux"
-            : "Verkauf und Miete von Medizinprodukten",
-        provider: { "@id": ORGANIZATION_ID },
-        areaServed: { "@type": "Country", name: "Switzerland" },
-        audience: {
-          "@type": "PeopleAudience",
-          name: c.lang === "fr" ? "Particuliers en Suisse" : "Privatpersonen in der Schweiz",
-        },
+        "@type": "Service", "@id": serviceId, name: c.heroTitle, description: c.metaDescription,
+        provider: { "@id": ORGANIZATION_ID }, areaServed: { "@type": "Country", name: "Switzerland" },
+        audience: { "@type": "PeopleAudience", name: c.breadcrumbCurrent },
         hasOfferCatalog: {
-          "@type": "OfferCatalog",
-          name:
-            c.lang === "fr"
-              ? "Offres défibrillateur particulier"
-              : "Defibrillator-Angebote für Privatpersonen",
-          itemListElement: [
-            {
-              "@type": "Offer",
-              name: c.lang === "fr" ? "Achat" : "Kauf",
-              price: String(minPrice),
-              priceCurrency,
-              description:
-                c.lang === "fr"
-                  ? `Achat dès ${formatChfPrice(minPrice)} hors TVA`
-                  : `Kauf ab ${formatChfPrice(minPrice)} netto`,
-            },
-            {
-              "@type": "Offer",
-              name: c.lang === "fr" ? "Location" : "Miete",
-              price: String(rentalMonthlyChf[60]),
-              priceCurrency,
-              description:
-                c.lang === "fr"
-                  ? `Location ${rentalStartingPrice.fr}`
-                  : `Miete ${rentalStartingPrice.de}`,
-            },
-          ],
+          "@type": "OfferCatalog", name: c.offersTitle,
+          itemListElement: c.offers.map((offer, index) => ({
+            "@type": "Offer", name: offer.title, url: swissHost + offer.href,
+            description: offer.priceLabel + ". " + offer.terms,
+            priceSpecification: index === 0
+              ? { "@type": "PriceSpecification", minPrice: offer.gross, priceCurrency, valueAddedTaxIncluded: true }
+              : {
+                  "@type": "UnitPriceSpecification", price: offer.gross, priceCurrency, valueAddedTaxIncluded: true,
+                  unitCode: "MON", billingDuration: { "@type": "QuantitativeValue", value: 1, unitCode: "MON" },
+                },
+          })),
         },
       },
       buildFaqSchema(c.canonical, c.lang, c.faq),
     ],
   }
 }
-
-export { formatChfPrice }

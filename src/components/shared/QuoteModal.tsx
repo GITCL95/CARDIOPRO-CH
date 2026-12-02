@@ -26,6 +26,7 @@ export interface QuoteFormContent {
   formSubmit: string
   formLegal: string
   formSubject: string
+  formVariant?: "callback"
 }
 
 interface QuoteModalContextValue {
@@ -38,15 +39,16 @@ const inputClass =
   "w-full rounded-lg border border-gray-200 bg-[#F8F9FC] px-3.5 py-2.5 text-sm text-[#1A1D23] transition-all focus:border-[#021647]/30 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#021647]/10"
 
 function modalCopy(c: QuoteFormContent) {
+  const callback = c.formVariant === "callback"
   if (c.lang === "fr") {
     return {
       titleWithProduct: "Demande de devis personnalisé",
-      titleGeneric: "Recevez votre devis gratuit",
+      titleGeneric: callback ? "Un conseiller vous oriente" : "Recevez votre devis gratuit",
       productLabel: "Produit sélectionné",
       company: "Entreprise",
       companyPlaceholder: "Votre entreprise",
       message: "Message",
-      messagePlaceholder: "Quantité, délais, questions…",
+      messagePlaceholder: callback ? "Lieu d’installation, modèle qui vous intéresse, questions…" : "Quantité, délais, questions…",
       submit: c.formSubmit,
       submitting: "Envoi en cours…",
       success: "Demande envoyée !",
@@ -60,12 +62,12 @@ function modalCopy(c: QuoteFormContent) {
   }
   return {
     titleWithProduct: "Persönliche Angebotsanfrage",
-    titleGeneric: "Kostenloses Angebot erhalten",
+    titleGeneric: callback ? "Wir beraten Sie gerne" : "Kostenloses Angebot erhalten",
     productLabel: "Ausgewähltes Produkt",
     company: "Unternehmen",
     companyPlaceholder: "Ihr Unternehmen",
     message: "Nachricht",
-    messagePlaceholder: "Menge, Fristen, Fragen…",
+    messagePlaceholder: callback ? "Standort, gewünschtes Modell, Fragen…" : "Menge, Fristen, Fragen…",
     submit: c.formSubmit,
     submitting: "Wird gesendet…",
     success: "Anfrage gesendet!",
@@ -259,18 +261,20 @@ export function QuoteModalProvider({
                         className={inputClass}
                       />
                     </div>
-                    <div>
-                      <label className="mb-1.5 block text-sm font-medium text-[#1A1D23]">
-                        {copy.company}
-                      </label>
-                      <input
-                        type="text"
-                        name="entreprise"
-                        placeholder={copy.companyPlaceholder}
-                        autoComplete="organization"
-                        className={inputClass}
-                      />
-                    </div>
+                    {c.formVariant !== "callback" && (
+                      <div>
+                        <label className="mb-1.5 block text-sm font-medium text-[#1A1D23]">
+                          {copy.company}
+                        </label>
+                        <input
+                          type="text"
+                          name="entreprise"
+                          placeholder={copy.companyPlaceholder}
+                          autoComplete="organization"
+                          className={inputClass}
+                        />
+                      </div>
+                    )}
                     <div>
                       <label className="mb-1.5 block text-sm font-medium text-[#1A1D23]">
                         {c.formPhone} <span className="text-[#E63946]">*</span>

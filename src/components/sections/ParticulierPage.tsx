@@ -1,248 +1,251 @@
-"use client"
-
-import Link from "next/link"
 import Image from "next/image"
-import { ArrowRight, Check, Home, Heart, MapPin, Shield } from "lucide-react"
-import type { Translations } from "@/lib/translations"
-import type { ParticulierContent } from "@/lib/particulier"
-import { Navbar } from "@/components/sections/InstitutionalSite"
+import Link from "next/link"
+import { ArrowDown, ArrowRight, Building2, ChevronDown, HeartPulse, Home, Mountain, Phone } from "lucide-react"
 import { Footer } from "@/components/sections/InstitutionalBelowFold"
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from "@/components/ui/accordion"
-import { QuoteButton, QuoteModalProvider } from "@/components/shared/QuoteModal"
+import { Navbar } from "@/components/sections/InstitutionalSite"
+import { QuoteButton, QuoteModalProvider, type QuoteFormContent } from "@/components/shared/QuoteModal"
+import { pricePagePath } from "@/lib/device-paths"
+import { particulierPagePath, type ParticulierContent } from "@/lib/particulier"
+import type { Translations } from "@/lib/translations"
 
-interface ParticulierPageProps {
-  t: Translations
-  c: ParticulierContent
-}
+const wrap = "mx-auto w-full max-w-7xl px-5 sm:px-8"
+const section = "scroll-mt-24 py-14 md:py-[4.5rem]"
+const title = "text-balance font-display text-3xl font-extrabold leading-[1.13] tracking-tight text-[#071b39] sm:text-[2.65rem]"
+const body = "text-sm leading-relaxed text-[#41536a] sm:text-base"
+const primary = "inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[#bd2336] px-5 py-3 text-center text-sm font-bold text-white transition-colors hover:bg-[#a01b2b] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#bd2336]"
+const textLink = "inline-flex min-h-11 items-center gap-2 text-sm font-bold text-[#173f77] hover:underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#173f77]"
+const control = "block min-h-12 w-full min-w-0 rounded-xl border border-[#becbdb] bg-[#f9fbfe] px-3.5 py-2.5 text-base font-normal text-[#142a49] focus:border-[#174d89] focus:outline-2 focus:outline-offset-1 focus:outline-[#174d89] sm:text-sm"
+const situationIcons = [Home, Mountain, Building2]
 
-function SectionTitle({ children }: { children: React.ReactNode }) {
+export default function ParticulierPage({ t, c }: { t: Translations; c: ParticulierContent }) {
+  const { lang, canonical, formSubtitle, formName, formPhone, formEmail, formSubmit, formLegal, formSubject } = c
+  const quote: QuoteFormContent = { lang, canonical, formSubtitle, formName, formPhone, formEmail, formSubmit, formLegal, formSubject, formVariant: "callback" }
+
   return (
-    <div className="flex items-center gap-3">
-      <span className="h-8 w-1 shrink-0 rounded-full bg-[#E63946]" aria-hidden="true" />
-      <h2 className="font-display text-3xl font-semibold leading-tight tracking-tight text-[#1A1D23] sm:text-4xl">
-        {children}
-      </h2>
-    </div>
-  )
-}
-
-export default function ParticulierPage({ t, c }: ParticulierPageProps) {
-  return (
-    <QuoteModalProvider c={c}>
-      <div className="min-h-screen bg-white text-[#1A1D23]">
-        <Navbar t={t} />
+    <QuoteModalProvider c={quote}>
+      <div className="min-h-screen bg-white text-[#142a49]">
+        <Navbar t={{ ...t, langAltHref: particulierPagePath[lang === "fr" ? "de" : "fr"] }} currentLocaleHref={particulierPagePath[lang]} />
         <main id="main-content">
           <Hero c={c} />
-          <WhySection c={c} />
-          <ModelsSection c={c} />
-          <CompareSection c={c} />
-          <UsageSection c={c} />
-          <MaintenanceSection c={c} />
-          <FaqBlock c={c} />
-          <FinalCta c={c} />
+          <Models c={c} />
+          <Situations c={c} />
+          <Offers c={c} />
+          <PracticalGuide c={c} />
+          <section aria-labelledby="home-aed-faq" className={section + " bg-[#f5f7fc]"}>
+            <div className={wrap + " grid items-start gap-7 lg:grid-cols-[.78fr_1.22fr] lg:gap-14"}>
+              <h2 id="home-aed-faq" className={title}>{c.faqTitle}</h2>
+              <div className="divide-y divide-[#dce5f0] overflow-hidden rounded-2xl border border-[#dce5f0] bg-white">
+                {c.faq.map(({ q, a }) => (
+                  <details key={q} className="group px-5">
+                    <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 py-3.5 text-base font-bold [&::-webkit-details-marker]:hidden">
+                      {q}<ChevronDown aria-hidden="true" className="size-5 shrink-0 transition-transform group-open:rotate-180" />
+                    </summary>
+                    <p className={body + " pb-5 pr-4"}>{a}</p>
+                  </details>
+                ))}
+              </div>
+            </div>
+          </section>
+          <section aria-labelledby="home-aed-advice" className="bg-[#0a2449] py-12 text-white md:py-16">
+            <div className={wrap + " flex flex-col items-start gap-5 md:flex-row md:items-center md:justify-between"}>
+              <div>
+                <h2 id="home-aed-advice" className="text-balance font-display text-3xl font-extrabold tracking-tight sm:text-4xl">{c.finalTitle}</h2>
+                <p className="mt-3 max-w-2xl text-base leading-relaxed text-[#e0eaf8]">{c.finalText}</p>
+              </div>
+              <QuoteButton className={primary + " shrink-0"} productName="" productType="particulier">
+                {c.formSubmit}<ArrowRight aria-hidden="true" className="size-4 shrink-0" />
+              </QuoteButton>
+            </div>
+          </section>
         </main>
-        <Footer t={t} />
+        <Footer t={{ ...t, footerWhy3: c.footerRent, footerWhy4: c.footerBuy }} />
       </div>
     </QuoteModalProvider>
   )
 }
 
 function Hero({ c }: { c: ParticulierContent }) {
+  const featured = c.models[0]
+  const fr = c.lang === "fr"
+
   return (
-    <section className="relative overflow-hidden bg-[#021647] pt-24 pb-16 text-white md:pt-32 md:pb-20">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <nav
-          aria-label={c.lang === "fr" ? "Fil d'Ariane" : "Brotkrumen"}
-          className="mb-8 flex flex-wrap items-center gap-2 text-sm text-white/60"
-        >
-          <Link href={`/${c.lang}/`} className="transition-colors hover:text-white">
-            {c.breadcrumbHome}
-          </Link>
-          <span aria-hidden="true">/</span>
-          <span className="text-white/60">{c.breadcrumbParent}</span>
-          <span aria-hidden="true">/</span>
-          <span className="text-white">{c.breadcrumbCurrentShort}</span>
+    <section aria-labelledby="home-aed-title" className="overflow-hidden border-b border-[#dfe8f3] bg-[#edf3fb] bg-[radial-gradient(ellipse_at_13%_3%,#fff_0%,transparent_62%)]">
+      <div className={wrap + " pb-10 pt-5 md:pb-14 md:pt-7"}>
+        <nav aria-label={fr ? "Fil d’Ariane" : "Brotkrumennavigation"} className="flex flex-wrap items-center gap-2 text-sm text-[#465b78]">
+          <Link href={"/" + c.lang + "/"} className="hover:underline">{c.breadcrumbHome}</Link>
+          <span aria-hidden="true">›</span><span aria-current="page">{c.breadcrumbCurrent}</span>
         </nav>
-
-        <div className="max-w-3xl">
-          <h1 className="font-display text-4xl font-bold leading-[0.95] tracking-tight sm:text-5xl">
-            {c.heroTitle}
-          </h1>
-
-          <p className="hero-intro mt-6 max-w-xl text-lg leading-relaxed text-white/75">
-            {c.heroSub}
-          </p>
-
-          <div className="mt-8 flex flex-wrap gap-3">
-            {c.heroPills.map((pill) => (
-              <span
-                key={pill}
-                className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/10 px-4 py-2 text-sm text-white backdrop-blur-sm"
-              >
-                <Check className="h-3.5 w-3.5 text-[#E63946]" aria-hidden="true" />
-                {pill}
+        <div className="mt-7 grid items-center gap-8 lg:grid-cols-[1.12fr_.88fr] lg:gap-12 xl:gap-20">
+          <div className="min-w-0">
+            <h1 id="home-aed-title" className="max-w-[13ch] text-balance font-display text-[clamp(2.6rem,5.8vw,5.05rem)] font-extrabold leading-[.99] tracking-[-.055em] text-[#071b39]">
+              {c.heroTitle}
+            </h1>
+            <p className="hero-intro mt-5 max-w-xl text-base leading-relaxed text-[#3c526e] sm:text-lg">{c.heroSub}</p>
+            <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2">
+              <a href="#modeles" className={primary}>
+                {c.heroCatalog}<ArrowDown aria-hidden="true" className="size-4 shrink-0" />
+              </a>
+              <a href="#conseil" className={textLink}>
+                <Phone aria-hidden="true" className="size-4 shrink-0" />{fr ? "Parler à un conseiller" : "Beratung anfragen"}
+              </a>
+            </div>
+            <Link href={featured.href} aria-label={c.heroModel + " · " + featured.model} className="group mt-6 inline-flex min-h-20 max-w-full items-center gap-3 rounded-2xl border border-[#d9e3f0] bg-white py-2 pl-2 pr-4 text-[#071b39] shadow-sm hover:border-[#8da9cd] sm:gap-4">
+              <Image src={featured.image} alt={featured.model} width={88} height={64} className="h-16 w-[5.5rem] shrink-0 object-contain" />
+              <span className="min-w-0">
+                <span className="block text-sm font-extrabold">{featured.model}</span>
+                <span className="mt-0.5 block text-xs text-[#465b78]">{featured.priceLabel} · {c.taxLabel}</span>
               </span>
-            ))}
+              <ArrowRight aria-hidden="true" className="ml-1 size-4 shrink-0 text-[#173f77] transition-transform group-hover:translate-x-0.5" />
+            </Link>
           </div>
+          <AdviceForm c={c} />
         </div>
       </div>
     </section>
   )
 }
 
-function QuoteForm({ c }: { c: ParticulierContent }) {
+function AdviceForm({ c }: { c: ParticulierContent }) {
+  const fields = [
+    { name: "nom", label: c.formName, type: "text", autoComplete: "name", wide: true },
+    { name: "telephone", label: c.formPhone, type: "tel", autoComplete: "tel", wide: false },
+    { name: "email", label: c.formEmail, type: "email", autoComplete: "email", wide: false },
+  ]
   return (
-    <div className="rounded-lg border border-gray-200 bg-[#F8F9FC] p-6 shadow-sm sm:p-8">
-      <p className="font-display text-xl font-semibold text-[#1A1D23]">{c.formTitle}</p>
-      <p className="mt-1 text-sm text-[#4A5568]">{c.formSubtitle}</p>
-      <form
-        action="https://formspree.io/f/meendqow"
-        method="POST"
-        className="mt-6 flex flex-col gap-3"
-      >
+    <div id="conseil" className="scroll-mt-24 min-w-0 rounded-3xl border border-[#dbe4f0] bg-white p-5 shadow-[0_18px_52px_-28px_#183e72a8] sm:p-7">
+      <div className="flex items-start gap-3.5">
+        <span aria-hidden="true" className="grid size-12 shrink-0 place-items-center rounded-2xl bg-[#e9f2ff] text-[#174d89]">
+          <Phone className="size-[1.15rem]" />
+        </span>
+        <div>
+          <h2 id="home-aed-form" className="font-display text-xl font-extrabold leading-tight text-[#071b39] sm:text-2xl">{c.formTitle}</h2>
+          <p className="mt-1.5 text-sm leading-relaxed text-[#465b78]">{c.formSubtitle}</p>
+        </div>
+      </div>
+      <form aria-labelledby="home-aed-form" action="https://formspree.io/f/meendqow" method="POST" className="mt-5 grid gap-3.5 sm:grid-cols-2">
         <input type="hidden" name="_language" value={c.lang} />
         <input type="hidden" name="_subject" value={c.formSubject} />
         <input type="hidden" name="page" value={c.canonical} />
+        <input type="hidden" name="type_produit" value="particulier" />
         <input type="text" name="_gotcha" className="hidden" tabIndex={-1} autoComplete="off" />
-
-        <input
-          required
-          type="text"
-          name="nom"
-          autoComplete="name"
-          placeholder={c.formName}
-          className="w-full rounded-lg border border-gray-200 bg-white px-4 py-3 text-sm text-[#1A1D23] placeholder:text-[#4A5568]/60 transition-all focus:border-[#E63946] focus:outline-none focus:ring-1 focus:ring-[#E63946]"
-        />
-        <input
-          type="text"
-          name="ville"
-          autoComplete="address-level2"
-          placeholder={c.formCityPlaceholder}
-          className="w-full rounded-lg border border-gray-200 bg-white px-4 py-3 text-sm text-[#1A1D23] placeholder:text-[#4A5568]/60 transition-all focus:border-[#E63946] focus:outline-none focus:ring-1 focus:ring-[#E63946]"
-        />
-        <input
-          required
-          type="tel"
-          name="telephone"
-          autoComplete="tel"
-          placeholder="+41 22 518 09 36"
-          className="w-full rounded-lg border border-gray-200 bg-white px-4 py-3 text-sm text-[#1A1D23] placeholder:text-[#4A5568]/60 transition-all focus:border-[#E63946] focus:outline-none focus:ring-1 focus:ring-[#E63946]"
-        />
-        <input
-          required
-          type="email"
-          name="email"
-          autoComplete="email"
-          placeholder={c.lang === "fr" ? "jean@exemple.ch" : "max@beispiel.ch"}
-          className="w-full rounded-lg border border-gray-200 bg-white px-4 py-3 text-sm text-[#1A1D23] placeholder:text-[#4A5568]/60 transition-all focus:border-[#E63946] focus:outline-none focus:ring-1 focus:ring-[#E63946]"
-        />
-
-        <button
-          type="submit"
-          className="mt-1 flex w-full items-center justify-center gap-2 rounded-full bg-[#E63946] py-3.5 text-sm font-semibold text-white transition-all hover:bg-[#E63946]/90 hover:shadow-xl hover:shadow-[#E63946]/25 active:scale-[0.98]"
-        >
-          {c.formSubmit}
-          <ArrowRight className="h-3.5 w-3.5" />
+        <label className="grid min-w-0 gap-1.5 text-sm font-semibold sm:col-span-2">
+          <span>{c.formProject}</span>
+          <select name="besoin" defaultValue="" className={control + " truncate"}>
+            <option value="">{c.formPlaceholder}</option>
+            {c.formOptions.map((option) => <option key={option} value={option}>{option}</option>)}
+          </select>
+        </label>
+        {fields.map(({ name, label, type, autoComplete, wide }) => (
+          <label key={name} className={"grid min-w-0 gap-1.5 text-sm font-semibold" + (wide ? " sm:col-span-2" : "")}>
+            <span>{label} *</span>
+            <input required name={name} type={type} autoComplete={autoComplete} className={control} />
+          </label>
+        ))}
+        <button type="submit" className={primary + " mt-1 w-full sm:col-span-2"}>
+          {c.formSubmit}<ArrowRight aria-hidden="true" className="size-4 shrink-0" />
         </button>
-        <p className="text-center text-xs text-[#4A5568]">{c.formLegal}</p>
+        <p className="text-center text-xs leading-relaxed text-[#465b78] sm:col-span-2">{c.formLegal}</p>
       </form>
     </div>
   )
 }
 
-function WhySection({ c }: { c: ParticulierContent }) {
-  const icons = [Heart, MapPin, Home, Shield]
+function Models({ c }: { c: ParticulierContent }) {
+  const fr = c.lang === "fr"
+
   return (
-    <section className="bg-white py-16 lg:py-24" aria-labelledby="why-title">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="grid gap-12 lg:grid-cols-2 lg:gap-16">
-          <div>
-            <SectionTitle>
-              <span id="why-title">{c.whyTitle}</span>
-            </SectionTitle>
-            <div className="mt-6 space-y-4 text-base leading-relaxed text-[#4A5568]">
-              {c.whyParagraphs.map((p) => (
-                <p key={p.slice(0, 40)}>{p}</p>
-              ))}
-            </div>
-
-            <div className="mt-10 grid gap-6 sm:grid-cols-2">
-              {c.whyBenefits.map((benefit, i) => {
-                const Icon = icons[i] ?? Check
-                return (
-                  <div key={benefit.title} className="flex gap-4">
-                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#E63946]/10">
-                      <Icon className="h-5 w-5 text-[#E63946]" aria-hidden="true" />
-                    </div>
-                    <div>
-                      <h3 className="font-display text-base font-semibold tracking-tight text-[#1A1D23]">
-                        {benefit.title}
-                      </h3>
-                      <p className="mt-1 text-sm leading-relaxed text-[#4A5568]">{benefit.text}</p>
-                    </div>
-                  </div>
-                )
-              })}
-            </div>
-          </div>
-
-          <QuoteForm c={c} />
+    <section id="modeles" aria-labelledby="home-aed-models" className={section}>
+      <div className={wrap}>
+        <div className="grid gap-4 lg:grid-cols-[1fr_.85fr] lg:items-end lg:gap-12">
+          <h2 id="home-aed-models" className={title}>{c.modelsTitle}</h2>
+          <p className={body}>{c.modelsIntro}</p>
         </div>
-      </div>
-    </section>
-  )
-}
-
-function ModelsSection({ c }: { c: ParticulierContent }) {
-  return (
-    <section className="bg-white py-16 lg:py-24" aria-labelledby="models-title">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <SectionTitle>
-          <span id="models-title">{c.modelsTitle}</span>
-        </SectionTitle>
-        <p className="mt-5 max-w-3xl text-base leading-relaxed text-[#4A5568]">{c.modelsIntro}</p>
-
-        <div className="mt-10 grid gap-6 md:grid-cols-3">
+        <div className="mt-7 grid gap-4 md:grid-cols-3 lg:gap-5">
           {c.models.map((model) => (
-            <div
-              key={model.name}
-              className="flex flex-col rounded-lg border border-gray-200 bg-[#F8F9FC] p-6"
-            >
-              <div className="relative mx-auto mb-4 h-40 w-full max-w-[200px]">
-                <Image
-                  src={model.image}
-                  alt={model.imageAlt}
-                  fill
-                  className="object-contain"
-                  sizes="200px"
-                />
+            <article key={model.href} className="flex min-w-0 flex-col overflow-hidden rounded-3xl border border-[#dce5f0] bg-white shadow-sm">
+              <div className="flex h-48 items-center justify-center border-b border-[#e5ecf5] px-6 py-5 sm:h-52">
+                <Image src={model.image} width={288} height={160} alt={model.model} className="h-full w-full object-contain" />
               </div>
-              <h3 className="font-display text-xl font-semibold tracking-tight text-[#1A1D23] mb-1">
-                {model.name}
-              </h3>
-              <p className="font-display text-lg font-bold text-[#021647]">{model.price}</p>
-              <ul className="mt-4 flex-1 space-y-2">
-                {model.criteria.map((item) => (
-                  <li key={item} className="flex items-start gap-2 text-sm text-[#4A5568]">
-                    <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#E63946]" aria-hidden="true" />
-                    {item}
-                  </li>
-                ))}
-              </ul>
-              <p className="mt-5">
-                <Link
-                  href={model.linkHref}
-                  className="font-semibold text-[#0E3A82] hover:underline"
-                >
-                  {model.linkLabel}
-                </Link>
-              </p>
-            </div>
+              <div className="flex flex-1 flex-col p-5">
+                <p className="mb-2 text-sm font-semibold text-[#38628c]">{model.label}</p>
+                <h3 className="font-display text-xl font-extrabold text-[#071b39]">{model.model}</h3>
+                <p className={body + " mt-2"}>{model.use}</p>
+                <p className="mb-5 mt-3 text-sm leading-relaxed text-[#43566f]">{model.care}</p>
+                <div className="mt-auto border-t border-[#dce5f0] pt-4">
+                  <p className="font-display text-2xl font-extrabold tracking-tight text-[#071b39]">{model.priceLabel}</p>
+                  <p className="mt-0.5 text-xs text-[#465b78]">{c.taxLabel}</p>
+                  <Link href={model.href} aria-label={c.modelLink + " · " + model.model} className={textLink + " mt-1"}>
+                    {c.modelLink}<ArrowRight aria-hidden="true" className="size-4 shrink-0" />
+                  </Link>
+                </div>
+              </div>
+            </article>
+          ))}
+        </div>
+        <div className="mt-7 rounded-2xl border border-[#dce5f0] bg-[#f7faff] p-4 sm:p-6">
+          <h3 id="home-aed-comparatif" className="mb-4 font-display text-lg font-extrabold">{c.compareTitle}</h3>
+          <table role="table" aria-labelledby="home-aed-comparatif" className="block w-full text-left text-sm md:table">
+            <thead role="rowgroup" className="sr-only bg-[#102d53] text-white md:not-sr-only md:table-header-group">
+              <tr role="row">{c.compareColumns.map((column) => <th key={column} scope="col" role="columnheader" className="px-4 py-3 first:rounded-tl-lg last:rounded-tr-lg">{column}</th>)}</tr>
+            </thead>
+            <tbody role="rowgroup" className="grid gap-2.5 md:table-row-group">
+              {c.models.map((model) => (
+                <tr key={model.href} role="row" className="grid grid-cols-2 gap-2 rounded-xl bg-white p-3 md:table-row md:p-0 md:even:bg-[#edf3fb]">
+                  <th scope="row" role="rowheader" className="col-span-full font-extrabold md:px-4 md:py-3">{model.model}</th>
+                  {[model.typeLabel, model.weight, model.warranty + (fr ? " ans" : " Jahre")].map((value, index) => (
+                    <td role="cell" key={c.compareColumns[index + 1]} className="first-of-type:col-span-full md:px-4 md:py-3">
+                      <span aria-hidden="true" className="block text-xs font-semibold text-[#465b78] md:hidden">{c.compareColumns[index + 1]}</span>
+                      {value}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <Link href={pricePagePath[c.lang]} className={textLink + " mt-3"}>{c.allModels}<ArrowRight aria-hidden="true" className="size-4 shrink-0" /></Link>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+function Situations({ c }: { c: ParticulierContent }) {
+  return (
+    <section aria-labelledby="home-aed-situations" className={section + " border-y border-[#e6ece8] bg-[#f3f8f5]"}>
+      <div className={wrap}>
+        <h2 id="home-aed-situations" className={title + " max-w-[25ch]"}>{c.situationsTitle}</h2>
+        <div className="mt-7 grid gap-4 md:grid-cols-3">
+          {c.situations.map(({ title: heading, text, action }, index) => {
+            const Icon = situationIcons[index]
+            return (
+              <article key={heading} className="flex flex-col rounded-3xl border border-[#dce9df] bg-white p-5 sm:p-6">
+                <span aria-hidden="true" className="mb-4 grid size-11 place-items-center rounded-2xl bg-[#e8f2ea] text-[#2f6350]"><Icon className="size-5" /></span>
+                <h3 className="font-display text-lg font-extrabold text-[#071b39]">{heading}</h3>
+                <p className={body + " mb-4 mt-2"}>{text}</p>
+                <p className="mt-auto rounded-xl bg-[#edf5ef] px-3.5 py-3 text-sm font-semibold leading-relaxed text-[#284b3d]">{action}</p>
+              </article>
+            )
+          })}
+        </div>
+      </div>
+    </section>
+  )
+}
+
+function Offers({ c }: { c: ParticulierContent }) {
+  return (
+    <section aria-labelledby="home-aed-offers" className={section}>
+      <div className={wrap}>
+        <h2 id="home-aed-offers" className={title}>{c.offersTitle}</h2>
+        <div className="mt-7 grid gap-4 md:grid-cols-2">
+          {c.offers.map((offer) => (
+            <article key={offer.href} className="flex flex-col rounded-3xl border border-[#dce5f0] bg-[#f4f7fb] p-5 sm:p-7">
+              <h3 className="font-display text-lg font-extrabold text-[#071b39] sm:text-xl">{offer.title}</h3>
+              <p className="mt-3 font-display text-3xl font-extrabold tracking-tight text-[#071b39]">{offer.priceLabel}</p>
+              <p className="mt-1 text-sm font-semibold text-[#465b78]">{offer.terms}</p>
+              <p className={body + " mb-3 mt-3"}>{offer.text}</p>
+              <Link href={offer.href} className={textLink + " mt-auto underline"}>{offer.linkLabel}<ArrowRight aria-hidden="true" className="size-4 shrink-0" /></Link>
+            </article>
           ))}
         </div>
       </div>
@@ -250,149 +253,30 @@ function ModelsSection({ c }: { c: ParticulierContent }) {
   )
 }
 
-function CompareSection({ c }: { c: ParticulierContent }) {
+function PracticalGuide({ c }: { c: ParticulierContent }) {
   return (
-    <section className="bg-[#F8F9FC] py-16 lg:py-24" aria-labelledby="compare-title">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <SectionTitle>
-          <span id="compare-title">{c.compareTitle}</span>
-        </SectionTitle>
-        <p className="mt-5 max-w-3xl text-base leading-relaxed text-[#4A5568]">{c.compareIntro}</p>
-
-        <div className="mt-10 grid gap-6 md:grid-cols-2">
-          {c.comparePoints.map((point) => (
-            <div
-              key={point.title}
-              className="rounded-lg border border-gray-200 bg-[#F8F9FC] p-6"
-            >
-              <h3 className="font-display text-xl font-semibold tracking-tight text-[#1A1D23] mb-2">
-                {point.title}
-              </h3>
-              <p className="text-sm leading-relaxed text-[#4A5568]">{point.text}</p>
-            </div>
-          ))}
+    <section aria-labelledby="home-aed-pratique" className={section + " border-t border-[#e2e9f3]"}>
+      <div className={wrap + " grid gap-7 lg:grid-cols-[1fr_.83fr] lg:gap-12"}>
+        <div>
+          <h2 id="home-aed-pratique" className={title}>{c.checklistTitle}</h2>
+          <ol className="mt-6 grid gap-4">
+            {c.checklist.map(({ title: heading, text }, index) => (
+              <li key={heading} className="flex gap-3.5">
+                <span aria-hidden="true" className="grid size-8 shrink-0 place-items-center rounded-full bg-[#e9f1fa] text-sm font-bold text-[#173f77]">{index + 1}</span>
+                <div>
+                  <h3 className="text-base font-extrabold">{heading}</h3>
+                  <p className={body + " mt-1"}>{text}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
         </div>
-
-        <p className="mt-8 text-base text-[#4A5568]">
-          <Link href={c.compareRentalLink} className="font-semibold text-[#0E3A82] hover:underline">
-            {c.compareRentalLabel}
-          </Link>
-        </p>
-      </div>
-    </section>
-  )
-}
-
-function UsageSection({ c }: { c: ParticulierContent }) {
-  return (
-    <section className="bg-white py-16 lg:py-24" aria-labelledby="usage-title">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <SectionTitle>
-          <span id="usage-title">{c.usageTitle}</span>
-        </SectionTitle>
-
-        <div className="mt-6 max-w-3xl space-y-4 text-base leading-relaxed text-[#4A5568]">
-          {c.usageParagraphs.map((p) => (
-            <p key={p.slice(0, 40)}>{p}</p>
-          ))}
-        </div>
-
-        <ol className="mt-8 grid gap-4 sm:grid-cols-2">
-          {c.usageSteps.map((step, i) => (
-            <li
-              key={step}
-              className="flex gap-4 rounded-lg border border-gray-200 bg-[#F8F9FC] p-4"
-            >
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#E63946]/10 font-display text-sm font-bold text-[#E63946]">
-                {i + 1}
-              </span>
-              <p className="text-sm leading-relaxed text-[#4A5568]">{step}</p>
-            </li>
-          ))}
-        </ol>
-      </div>
-    </section>
-  )
-}
-
-function MaintenanceSection({ c }: { c: ParticulierContent }) {
-  return (
-    <section className="bg-[#F8F9FC] py-16 lg:py-24" aria-labelledby="maintenance-title">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <SectionTitle>
-          <span id="maintenance-title">{c.maintenanceTitle}</span>
-        </SectionTitle>
-
-        <div className="mt-6 max-w-3xl space-y-4 text-base leading-relaxed text-[#4A5568]">
-          {c.maintenanceParagraphs.map((p) => (
-            <p key={p.slice(0, 40)}>{p}</p>
-          ))}
-        </div>
-
-        <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          {c.maintenanceItems.map((item) => (
-            <div
-              key={item.title}
-              className="rounded-lg border border-gray-200 bg-[#F8F9FC] p-5"
-            >
-              <h3 className="font-display text-base font-semibold tracking-tight text-[#1A1D23] mb-2">
-                {item.title}
-              </h3>
-              <p className="text-sm leading-relaxed text-[#4A5568]">{item.text}</p>
-            </div>
-          ))}
-        </div>
-      </div>
-    </section>
-  )
-}
-
-function FaqBlock({ c }: { c: ParticulierContent }) {
-  return (
-    <section id="faq" className="bg-white py-20 md:py-28" aria-labelledby="faq-title">
-      <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
-        <div className="mb-12">
-          <SectionTitle>
-            <span id="faq-title">{c.faqTitle}</span>
-          </SectionTitle>
-        </div>
-
-        <Accordion type="single" collapsible className="rounded-lg border border-gray-200 bg-[#F8F9FC] px-2">
-          {c.faq.map((item, index) => (
-            <AccordionItem key={item.q} value={`faq-${index}`} className="border-gray-200 last:border-0">
-              <AccordionTrigger className="px-4 py-5 text-left hover:no-underline [&>svg]:shrink-0">
-                <h3 className="text-base font-medium tracking-tight text-[#1A1D23]">{item.q}</h3>
-              </AccordionTrigger>
-              <AccordionContent
-                forceMount
-                className="overflow-hidden px-4 pb-5 text-sm leading-relaxed text-[#4A5568] data-[state=closed]:hidden"
-              >
-                <div dangerouslySetInnerHTML={{ __html: item.a }} />
-              </AccordionContent>
-            </AccordionItem>
-          ))}
-        </Accordion>
-      </div>
-    </section>
-  )
-}
-
-function FinalCta({ c }: { c: ParticulierContent }) {
-  return (
-    <section className="bg-[#021647] py-16 text-white md:py-20" aria-labelledby="cta-title">
-      <div className="mx-auto max-w-4xl px-6 text-center">
-        <p id="cta-title" className="font-display text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">
-          {c.ctaTitle}
-        </p>
-        <p className="mx-auto mt-6 max-w-2xl leading-relaxed text-white/70">{c.ctaText}</p>
-        <QuoteButton
-          productName=""
-          productType="particulier"
-          className="mt-8 inline-flex h-12 items-center justify-center gap-2 rounded-full bg-[#E63946] px-7 text-sm font-medium text-white transition-all hover:bg-[#E63946]/90 hover:shadow-2xl hover:shadow-[#E63946]/30"
-        >
-          {c.ctaButton}
-          <ArrowRight className="h-4 w-4" />
-        </QuoteButton>
+        <aside aria-labelledby="home-aed-secours" className="self-start rounded-3xl border border-[#e9dfe3] bg-[#fcf2f3] p-5 sm:p-7">
+          <HeartPulse aria-hidden="true" className="mb-3 size-7 text-[#ac2235]" />
+          <h3 id="home-aed-secours" className="font-display text-xl font-extrabold text-[#071b39]">{c.emergencyTitle}</h3>
+          <p className={body + " mt-3"}>{c.emergencyText}</p>
+          <a href={c.emergencySource.href} className={textLink + " mt-3 underline"}>{c.emergencySource.label}<ArrowRight aria-hidden="true" className="size-4 shrink-0" /></a>
+        </aside>
       </div>
     </section>
   )
