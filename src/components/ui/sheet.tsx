@@ -8,6 +8,7 @@ import { cn } from "@/lib/utils"
 const Sheet = DialogPrimitive.Root
 const SheetTrigger = DialogPrimitive.Trigger
 const SheetClose = DialogPrimitive.Close
+const SheetTitle = DialogPrimitive.Title
 
 const SheetContent = React.forwardRef<
   React.ElementRef<typeof DialogPrimitive.Content>,
@@ -34,4 +35,4 @@ const SheetContent = React.forwardRef<
 ))
 SheetContent.displayName = DialogPrimitive.Content.displayName
 
-export { Sheet, SheetTrigger, SheetClose, SheetContent }
+export { Sheet, SheetTrigger, SheetClose, SheetContent, SheetTitle }

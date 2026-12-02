@@ -14,10 +14,11 @@ import {
   Phone,
 } from "lucide-react"
 import type { Translations } from "@/lib/translations"
-import { maintenancePagePath } from "@/lib/device-paths"
+import { accessoryCategories, accessoryLabels, accessoryPaths } from "@/lib/accessory-paths"
+import { maintenancePagePath, portablePagePath, shockPagePath } from "@/lib/device-paths"
 import { Button } from "@/components/ui/button"
 import { HomeBrandStrip } from "@/components/sections/HomeBrandStrip"
-import { Sheet, SheetClose, SheetContent, SheetTrigger } from "@/components/ui/sheet"
+import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet"
 import { ShimmerButton } from "@/components/premium/shimmer-button"
 
 const BelowFoldSections = dynamic(() => import("./InstitutionalBelowFold"), {
@@ -71,8 +72,19 @@ function NavHref({
 
 export function Navbar({ t, currentLocaleHref = `/${t.lang}/` }: InstitutionalSiteProps) {
   const [scrolled, setScrolled] = useState(false)
+  const fr = t.lang === "fr"
   const navItems: NavItem[] = [
     { type: "link", href: t.aboutHref, label: t.navAbout },
+    {
+      type: "dropdown",
+      label: fr ? "Nos produits" : "Produkte",
+      items: [
+        { href: shockPagePath.DAE[t.lang], label: fr ? "Défibrillateurs automatiques" : "Vollautomatische Defibrillatoren" },
+        { href: shockPagePath.DSA[t.lang], label: fr ? "Défibrillateurs semi-automatiques" : "Halbautomatische Defibrillatoren" },
+        { href: portablePagePath[t.lang], label: fr ? "Défibrillateurs portables" : "Tragbare Defibrillatoren" },
+        ...accessoryCategories.map((key) => ({ href: accessoryPaths[key][t.lang], label: accessoryLabels[key][t.lang] })),
+      ],
+    },
     {
       type: "dropdown",
       label: t.navOffers,
@@ -168,7 +180,7 @@ export function Navbar({ t, currentLocaleHref = `/${t.lang}/` }: InstitutionalSi
                   {item.label}
                   <ChevronDown size={14} className="transition-transform group-hover:rotate-180" />
                 </button>
-                <div className="invisible absolute left-0 top-full z-50 min-w-[260px] rounded-xl border border-gray-200 bg-white py-2 opacity-0 shadow-lg transition-all group-hover:visible group-hover:opacity-100">
+                <div className="invisible absolute left-0 top-full z-50 min-w-[288px] rounded-xl border border-gray-200 bg-white py-2 opacity-0 shadow-lg transition-all group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100">
                   {item.items.map((sub) => (
                     <Link
                       key={sub.href}
@@ -185,7 +197,7 @@ export function Navbar({ t, currentLocaleHref = `/${t.lang}/` }: InstitutionalSi
         </nav>
 
         <div className="hidden items-center gap-3 lg:flex">
-          <Button asChild variant="outline" size="sm">
+          <Button asChild variant="outline" size="sm" className="hidden xl:inline-flex">
             <a href="tel:+41225180936">
               <Phone size={14} />
               +41 22 518 09 36
@@ -202,10 +214,10 @@ export function Navbar({ t, currentLocaleHref = `/${t.lang}/` }: InstitutionalSi
               <Menu size={20} />
             </Button>
           </SheetTrigger>
-          <SheetContent>
+          <SheetContent className="overflow-y-auto" aria-describedby={undefined}>
             <div className="mb-8 flex items-center gap-2">
               <HeartPulse className="h-6 w-6 text-[#E63946]" />
-              <span className="font-display text-xl font-bold text-[#021647]">CardioPro</span>
+              <SheetTitle className="font-display text-xl font-bold text-[#021647]">CardioPro</SheetTitle>
             </div>
             <nav className="flex flex-col gap-2">
               {navItems.map((item) =>
