@@ -12,9 +12,10 @@ import { shockCatalogueDate } from "@/lib/shock-catalogue"
 
 const lastCatalogueUpdate = "2026-12-02"
 const lastOriginalUpdate = "2026-07-12"
+const homeUpdated = "2026-12-03"
 
 const pairs = [
-  ["/fr/", "/de/", lastCatalogueUpdate],
+  ["/fr/", "/de/", homeUpdated],
   [pricePagePath.fr, pricePagePath.de, lastCatalogueUpdate],
   [shockPagePath.DAE.fr, shockPagePath.DAE.de, shockCatalogueDate],
   [shockPagePath.DSA.fr, shockPagePath.DSA.de, shockCatalogueDate],
