@@ -1,3 +1,3 @@
 :HL["/_next/static/css/ebb2b6ccc8c16489.css","style"]
 :HL["/_next/static/css/025447a331e6e205.css","style"]
-0:{"tree":{"name":"","param":null,"prefetchHints":0,"slots":{"children":{"name":"(german)","param":null,"prefetchHints":16,"slots":{"children":{"name":"de","param":null,"prefetchHints":0,"slots":{"children":{"name":"defibrillator-halbautomatisch","param":null,"prefetchHints":0,"slots":{"children":{"name":"__PAGE__","param":null,"prefetchHints":0,"slots":null}}}}}}}}},"staleTime":300,"buildId":"MBwH9u7Fc208laM0NZfeK"}
+0:{"tree":{"name":"","param":null,"prefetchHints":0,"slots":{"children":{"name":"(german)","param":null,"prefetchHints":16,"slots":{"children":{"name":"de","param":null,"prefetchHints":0,"slots":{"children":{"name":"defibrillator-halbautomatisch","param":null,"prefetchHints":0,"slots":{"children":{"name":"__PAGE__","param":null,"prefetchHints":0,"slots":null}}}}}}}}},"staleTime":300,"buildId":"cmjvl6L2zRNLegnmNGA1m"}
