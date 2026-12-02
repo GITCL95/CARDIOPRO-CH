@@ -6,8 +6,8 @@ import { useState } from "react"
 import type { Locale } from "@/lib/translations"
 
 const brands = [
-  { name: "HeartSine", file: "heartsine.png", width: 151, height: 33 },
-  { name: "ZOLL", file: "zoll.webp", width: 120, height: 60 },
+  { name: "HeartSine", file: "heartsine-480.png", width: 151, height: 33 },
+  { name: "ZOLL", file: "zoll-360.webp", width: 120, height: 60 },
   { name: "MEDIANA", file: "mediana.png", width: 152, height: 28 },
   { name: "Bexen Cardio", file: "bexen.png", width: 158, height: 27 },
   { name: "Physio-Control", file: "physio.png", width: 60, height: 60 },
