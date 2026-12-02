@@ -1,0 +1,3 @@
+:HL["/_next/static/css/ebb2b6ccc8c16489.css","style"]
+:HL["/_next/static/css/e5faf74f845fa232.css","style"]
+0:{"tree":{"name":"","param":null,"prefetchHints":0,"slots":{"children":{"name":"(french)","param":null,"prefetchHints":16,"slots":{"children":{"name":"fr","param":null,"prefetchHints":0,"slots":{"children":{"name":"defibrillateur-automatique","param":null,"prefetchHints":0,"slots":{"children":{"name":"__PAGE__","param":null,"prefetchHints":0,"slots":null}}}}}}}}},"staleTime":300,"buildId":"ehYSom0UqTp4Hq98nFLKj"}

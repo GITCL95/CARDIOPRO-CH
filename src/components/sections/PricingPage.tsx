@@ -13,7 +13,7 @@ import {
   Users,
 } from "lucide-react"
 import type { Translations } from "@/lib/translations"
-import { devicePath, pricePagePath } from "@/lib/device-paths"
+import { devicePath, pricePagePath, shockPagePath } from "@/lib/device-paths"
 import {
   formatChfPrice,
   type PricingContent,
@@ -28,7 +28,7 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion"
 import { cn } from "@/lib/utils"
-import { DevisButton, QuoteModalProvider } from "@/components/shared/QuoteModal"
+import { DevisButton, QuoteButton, QuoteModalProvider } from "@/components/shared/QuoteModal"
 
 type BudgetFilter = "all" | "lt1200" | "1200-1500" | "1500-1800" | "gt1800"
 type TypeFilter = "all" | PricingProduct["type"]
@@ -67,6 +67,7 @@ function FilterPill({
   return (
     <button
       type="button"
+      aria-pressed={active}
       onClick={onClick}
       className={cn(
         "rounded-full border px-4 py-2.5 text-sm font-semibold transition-all duration-150",
@@ -81,10 +82,12 @@ function FilterPill({
 }
 
 export default function PricingPage({ t, c }: PricingPageProps) {
+  const currentPath = c.shockType ? shockPagePath[c.shockType][c.lang] : pricePagePath[c.lang]
+
   return (
     <QuoteModalProvider c={c}>
       <div className="min-h-screen bg-white text-[#1A1D23]">
-        <Navbar t={{ ...t, langAltHref: c.langAltHref }} currentLocaleHref={pricePagePath[c.lang]} />
+        <Navbar t={{ ...t, langAltHref: c.langAltHref }} currentLocaleHref={currentPath} />
         <main id="main-content">
           <Hero c={c} />
           <ProductGrid c={c} />
@@ -117,15 +120,15 @@ function Hero({ c }: { c: PricingContent }) {
               <span className="text-white/70">{c.breadcrumbCurrentShort}</span>
             </nav>
 
-            <span className="mb-5 inline-flex items-center gap-2 rounded-full bg-[#E63946]/10 px-3 py-1.5 text-xs font-semibold uppercase tracking-widest text-[#E63946]">
+            {c.heroBadge && <span className="mb-5 inline-flex items-center gap-2 rounded-full bg-[#E63946]/10 px-3 py-1.5 text-xs font-semibold uppercase tracking-widest text-[#E63946]">
               <span className="relative flex h-2 w-2">
                 <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#E63946] opacity-75" />
                 <span className="relative inline-flex h-2 w-2 rounded-full bg-[#E63946]" />
               </span>
               {c.heroBadge}
-            </span>
+            </span>}
 
-            <h1 className="font-display text-4xl font-bold leading-tight tracking-tight sm:text-5xl">
+            <h1 className="break-words font-display text-4xl font-bold leading-tight tracking-tight sm:text-5xl">
               {c.heroTitleLine1}
               <br />
               <span className="text-[#E63946]">{c.heroTitleHighlight}</span>
@@ -134,6 +137,12 @@ function Hero({ c }: { c: PricingContent }) {
             <p className="hero-intro mt-5 max-w-lg text-lg leading-relaxed text-white/75">{c.heroSub}</p>
 
             <p className="mt-8 font-display text-2xl font-bold text-white">{c.introTitle}</p>
+            {c.shockType && (
+              <a href="#modeles" className="mt-5 inline-flex min-h-11 items-center gap-2 text-sm font-bold text-white underline underline-offset-4">
+                {c.lang === "fr" ? "Voir les modèles" : "Modelle ansehen"}
+                <ArrowRight className="size-4 shrink-0" aria-hidden="true" />
+              </a>
+            )}
           </div>
 
           <div className="lg:pt-4">
@@ -160,15 +169,17 @@ function HeroQuoteForm({ c }: { c: PricingContent }) {
         <input type="hidden" name="_language" value={c.lang} />
         <input type="hidden" name="_subject" value={c.formSubject} />
         <input type="hidden" name="page" value={c.canonical} />
+        {c.shockType && <input type="hidden" name="type_produit" value={c.shockType} />}
         <input type="text" name="_gotcha" className="hidden" tabIndex={-1} autoComplete="off" />
 
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <label className="mb-1 block text-xs font-medium text-white/60">
+            <label htmlFor="catalog-quote-name" className="mb-1 block text-xs font-medium text-white/75">
               {c.formName} *
             </label>
             <input
               required
+              id="catalog-quote-name"
               type="text"
               name="nom"
               autoComplete="name"
@@ -177,11 +188,12 @@ function HeroQuoteForm({ c }: { c: PricingContent }) {
             />
           </div>
           <div>
-            <label className="mb-1 block text-xs font-medium text-white/60">
+            <label htmlFor="catalog-quote-phone" className="mb-1 block text-xs font-medium text-white/75">
               {c.formPhone} *
             </label>
             <input
               required
+              id="catalog-quote-phone"
               type="tel"
               name="telephone"
               autoComplete="tel"
@@ -192,11 +204,12 @@ function HeroQuoteForm({ c }: { c: PricingContent }) {
         </div>
 
         <div>
-          <label className="mb-1 block text-xs font-medium text-white/60">
+          <label htmlFor="catalog-quote-email" className="mb-1 block text-xs font-medium text-white/75">
             {c.formEmail} *
           </label>
           <input
             required
+            id="catalog-quote-email"
             type="email"
             name="email"
             autoComplete="email"
@@ -206,9 +219,10 @@ function HeroQuoteForm({ c }: { c: PricingContent }) {
         </div>
 
         <div>
-          <label className="mb-1 block text-xs font-medium text-white/60">{c.formModel}</label>
+          <label htmlFor="catalog-quote-model" className="mb-1 block text-xs font-medium text-white/75">{c.formModel}</label>
           <select
             name="modele"
+            id="catalog-quote-model"
             className="w-full rounded-lg border border-white/20 bg-white/10 px-3 py-2.5 text-sm text-white transition-all focus:border-white/50 focus:outline-none"
           >
             <option value="" className="bg-white text-[#021647]">
@@ -216,7 +230,7 @@ function HeroQuoteForm({ c }: { c: PricingContent }) {
             </option>
             {c.products.map((p) => (
               <option key={p.id} value={p.id} className="bg-white text-[#021647]">
-                {p.model} — {p.price === null ? (c.lang === "fr" ? "Sur devis" : "Auf Anfrage") : `${formatPrice(p.price)} ${c.priceVat}`}
+                {p.model} — {p.price === null ? (c.lang === "fr" ? "Sur devis" : "Auf Anfrage") : `${formatPrice(p.price)} ${c.priceVat}${p.indicativePrice ? (c.lang === "fr" ? " · indicatif" : " · Richtpreis") : ""}`}
               </option>
             ))}
             <option value="conseil" className="bg-white text-[#021647]">
@@ -235,6 +249,28 @@ function HeroQuoteForm({ c }: { c: PricingContent }) {
         <p className="text-center text-xs text-white/60">{c.formLegal}</p>
       </form>
     </div>
+  )
+}
+
+function CatalogueNavigation({ c }: { c: PricingContent }) {
+  const fr = c.lang === "fr"
+  const links = [
+    { key: undefined, label: fr ? "Tous les défibrillateurs" : "Alle Defibrillatoren", href: pricePagePath[c.lang] },
+    { key: "DAE", label: fr ? "Défibrillateurs automatiques" : "Vollautomatische Defibrillatoren", href: shockPagePath.DAE[c.lang] },
+    { key: "DSA", label: fr ? "Défibrillateurs semi-automatiques" : "Halbautomatische Defibrillatoren", href: shockPagePath.DSA[c.lang] },
+  ]
+
+  return (
+    <nav aria-label={fr ? "Catalogues par mode de choc" : "Kataloge nach Schockmodus"} className="mb-6 flex flex-wrap gap-2">
+      {links.map(({ key, label, href }) => (
+        <Link key={href} href={href} aria-current={key === c.shockType ? "page" : undefined} className={cn(
+          "inline-flex min-h-11 items-center rounded-full border px-4 py-2 text-sm font-bold",
+          key === c.shockType ? "border-[#021647] bg-[#021647] text-white" : "border-[#ccd7e6] bg-white text-[#0e3a82] hover:border-[#0e3a82]",
+        )}>
+          {label}
+        </Link>
+      ))}
+    </nav>
   )
 }
 
@@ -269,7 +305,7 @@ function ProductGrid({ c }: { c: PricingContent }) {
 
   const filtered = useMemo(() => {
     return c.products.filter((p) => {
-      if (type !== "all" && p.type !== type) return false
+      if (type !== "all" && p.type !== type && (type === "version" || !p.shockOptions?.includes(type))) return false
       if (brand !== "all" && p.brand !== brand) return false
       const price = p.price
       if (price === null) return budget === "all"
@@ -282,10 +318,10 @@ function ProductGrid({ c }: { c: PricingContent }) {
   }, [c.products, type, brand, budget])
 
   return (
-    <section id="modeles" className="bg-[#F8F9FC] py-16 lg:py-24" aria-labelledby="grid-title">
+    <section id="modeles" className="scroll-mt-24 bg-[#F8F9FC] py-16 lg:py-24" aria-labelledby="grid-title">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="mb-10 text-center">
-          <SectionEyebrow>{c.lang === "fr" ? "Nos produits" : "Unsere Produkte"}</SectionEyebrow>
+          {!c.shockType && <SectionEyebrow>{c.lang === "fr" ? "Nos produits" : "Unsere Produkte"}</SectionEyebrow>}
           <h2
             id="grid-title"
             className="font-display text-3xl font-bold leading-snug text-[#1A1D23] sm:text-4xl"
@@ -298,8 +334,9 @@ function ProductGrid({ c }: { c: PricingContent }) {
           />
         </div>
 
-        <div className="mb-8 space-y-4 rounded-lg border border-gray-200 bg-white p-5">
-          <FilterRow label={c.filterType}>
+        <CatalogueNavigation c={c} />
+        <div className="mb-5 space-y-4 rounded-lg border border-gray-200 bg-white p-5">
+          {!c.shockType && <FilterRow label={c.filterType}>
             <FilterPill active={type === "all"} onClick={() => setType("all")}>
               {c.typeAll}
             </FilterPill>
@@ -312,9 +349,9 @@ function ProductGrid({ c }: { c: PricingContent }) {
             <FilterPill active={type === "version"} onClick={() => setType("version")}>
               {c.lang === "fr" ? "Selon la version" : "Je nach Ausführung"}
             </FilterPill>
-          </FilterRow>
+          </FilterRow>}
 
-          <div className="h-px bg-gray-200" />
+          {!c.shockType && <div className="h-px bg-gray-200" />}
 
           <FilterRow label={c.filterBrand}>
             <FilterPill active={brand === "all"} onClick={() => setBrand("all")}>
@@ -337,6 +374,10 @@ function ProductGrid({ c }: { c: PricingContent }) {
             ))}
           </FilterRow>
         </div>
+
+        <p className="mb-5 text-sm text-[#4A5568]" role="status">
+          {filtered.length === 1 ? c.resultsOne : c.resultsMany.replace("{n}", String(filtered.length))}
+        </p>
 
         {filtered.length === 0 ? (
           <p className="text-center text-[#4A5568]">{c.noResults}</p>
@@ -437,7 +478,7 @@ function ProductCard({ product, c }: { product: PricingProduct; c: PricingConten
             {fr ? "Voir la fiche produit" : "Produktdetails ansehen"}
           </Link>
           <DevisButton
-            product={product}
+            product={c.shockType ? { ...product, type: c.shockType } : product}
             className="w-full rounded-full bg-[#E63946] py-2.5 text-center text-sm font-bold text-white transition-all duration-200 hover:bg-[#E63946]/90"
           >
             {c.cardCta}
@@ -490,7 +531,7 @@ function ComparisonTable({ c }: { c: PricingContent }) {
           <p className="mx-auto mt-3 max-w-xl text-sm text-[#4A5568]">{c.comparisonNote}</p>
         </div>
 
-        <div className="overflow-x-auto rounded-lg border border-gray-200">
+        <div role="region" aria-labelledby="comparison-title" tabIndex={0} className="overflow-x-auto rounded-lg border border-gray-200">
           <table className="w-full min-w-[760px] text-sm">
             <thead>
               <tr className="bg-[#021647] text-white">
@@ -648,6 +689,8 @@ function FaqBlock({ c }: { c: PricingContent }) {
 }
 
 function FinalCta({ c, contactHref }: { c: PricingContent; contactHref: string }) {
+  const ctaClass = "inline-flex items-center justify-center gap-2 rounded-full bg-[#E63946] px-8 py-4 text-sm font-bold transition-all duration-200 hover:bg-[#E63946]/90"
+
   return (
     <section className="bg-[#021647] py-16 text-white md:py-20" aria-labelledby="cta-title">
       <div className="mx-auto max-w-4xl px-4 text-center sm:px-6 lg:px-8">
@@ -661,13 +704,15 @@ function FinalCta({ c, contactHref }: { c: PricingContent; contactHref: string }
         </h2>
         <p className="mx-auto mt-4 max-w-xl text-lg text-white/75">{c.ctaText}</p>
         <div className="mt-8 flex flex-wrap justify-center gap-4">
-          <a
-            href={contactHref}
-            className="inline-flex items-center gap-2 rounded-full bg-[#E63946] px-8 py-4 text-sm font-bold transition-all duration-200 hover:bg-[#E63946]/90"
-          >
-            {c.ctaButton}
-            <ArrowRight className="h-4 w-4" />
-          </a>
+          {c.shockType ? (
+            <QuoteButton productName="" productType={c.shockType} className={ctaClass}>
+              {c.ctaButton}<ArrowRight className="size-4" aria-hidden="true" />
+            </QuoteButton>
+          ) : (
+            <a href={contactHref} className={ctaClass}>
+              {c.ctaButton}<ArrowRight className="size-4" aria-hidden="true" />
+            </a>
+          )}
           <a
             href={`tel:${c.ctaPhone.replace(/\s/g, "")}`}
             className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-transparent px-8 py-4 text-sm font-semibold transition-all duration-200 hover:bg-white/10"

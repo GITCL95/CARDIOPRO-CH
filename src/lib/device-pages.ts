@@ -15,6 +15,7 @@ const documents: Record<string, string> = {
   Stryker: "https://www.stryker.com/content/dam/stryker/ems/resources/operating-instructions/3321515-008_lpcr2_operating_instructions_with_cprinsight.pdf",
   Primedic: "https://www.primedic.com/en/heartsave-mypad/",
   Defibtech: "https://www.defibtech.com/products/",
+  "AMI Italia": "https://www.amiitalia.com/prodotto/smarty-saver/",
   "Cardiac Science": "https://zollwebstore.com/aed/powerheart-g5-aed",
 }
 

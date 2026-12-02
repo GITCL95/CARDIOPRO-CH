@@ -10,7 +10,7 @@ import {
   WEBSITE_ID,
 } from "@/lib/schema"
 import { productsDe, productsFr, pricingRangeChf } from "@/lib/pricing-products"
-import { devicePath } from "@/lib/device-paths"
+import { devicePath, type ShockType } from "@/lib/device-paths"
 
 /**
  * Grille tarifaire CHF CardioPro Suisse.
@@ -40,6 +40,7 @@ export interface PricingProduct {
   model: string
   brand: string
   type: "DAE" | "DSA" | "version"
+  shockOptions?: readonly ShockType[]
   typeLabel: string
   tagline: string
   price: number | null
@@ -77,6 +78,7 @@ export interface PricingContent {
   langAlt: Locale
   langAltLabel: string
   langAltHref: string
+  shockType?: ShockType
 
   // SEO
   metaTitle: string
@@ -311,7 +313,7 @@ const fr: PricingContent = {
     },
     {
       title: "Maintenance & consommables",
-      text: `Comptez CHF 150.– à CHF 300.– par an hors TVA pour la vérification et les consommables. <a href="/fr/location-defibrillateur/" ${linkClass}>En location, tout est inclus</a>. À prévoir à l'achat : électrodes tous les 2 à 4 ans, batterie tous les 4 à 5 ans.`,
+      text: `Comptez CHF 150.– à CHF 300.– par an hors TVA pour la vérification et les consommables. La <a href="/fr/location-defibrillateur/" ${linkClass}>location</a> est proposée hors maintenance. Les échéances des électrodes et de la batterie dépendent du modèle.`,
     },
   ],
 
@@ -534,7 +536,7 @@ const de: PricingContent = {
     },
     {
       title: "Wartung & Verbrauchsmaterial",
-      text: `Rechnen Sie mit CHF 150.– bis CHF 300.– pro Jahr exkl. MwSt. für Prüfung und Verbrauchsmaterial. <a href="/de/defibrillator-mieten/" ${linkClass}>Bei Miete ist alles inklusive</a>. Beim Kauf einplanen: Elektroden alle 2 bis 4 Jahre, Batterie alle 4 bis 5 Jahre.`,
+      text: `Rechnen Sie mit CHF 150.– bis CHF 300.– pro Jahr exkl. MwSt. für Prüfung und Verbrauchsmaterial. Die <a href="/de/defibrillator-mieten/" ${linkClass}>Miete</a> wird ohne Wartung angeboten. Die Fristen für Elektroden und Batterie hängen vom Modell ab.`,
     },
   ],
 
@@ -633,7 +635,10 @@ export const pricingContent: Record<Locale, PricingContent> = { fr, de }
 /**
  * Construit le bloc JSON-LD (@graph) de la page prix.
  */
-export function buildPricingJsonLd(c: PricingContent) {
+export function buildPricingJsonLd(
+  c: PricingContent,
+  dates: { published: string; modified: string } = { published: CONTENT_DATE_PUBLISHED, modified: CONTENT_DATE_MODIFIED },
+) {
   const inLanguage = c.lang === "fr" ? "fr-CH" : "de-CH"
 
   return {
@@ -642,14 +647,14 @@ export function buildPricingJsonLd(c: PricingContent) {
       buildOrganizationSchema(c.lang),
       buildWebsiteSchema(),
       {
-        "@type": "WebPage",
+        "@type": c.shockType ? "CollectionPage" : "WebPage",
         "@id": `${c.canonical}#webpage`,
         url: c.canonical,
         name: c.metaTitle,
         description: c.metaDescription,
         inLanguage,
-        datePublished: CONTENT_DATE_PUBLISHED,
-        dateModified: CONTENT_DATE_MODIFIED,
+        datePublished: dates.published,
+        dateModified: dates.modified,
         isPartOf: { "@id": WEBSITE_ID },
         breadcrumb: { "@id": `${c.canonical}#breadcrumb` },
         mainEntity: { "@id": `${c.canonical}#catalogue` },

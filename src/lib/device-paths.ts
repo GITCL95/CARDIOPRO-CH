@@ -6,6 +6,19 @@ export const pricePagePath = {
   de: "/de/defibrillator-kaufen/",
 } as const
 
+export type ShockType = "DAE" | "DSA"
+
+export const shockPagePath = {
+  DAE: {
+    fr: "/fr/defibrillateur-automatique/",
+    de: "/de/defibrillator-vollautomatisch/",
+  },
+  DSA: {
+    fr: "/fr/defibrillateur-semi-automatique/",
+    de: "/de/defibrillator-halbautomatisch/",
+  },
+} as const
+
 const nameSlugs: Record<string, string> = {
   "philips-hs1": "philips-heartstart-hs1",
   "philips-frx": "philips-heartstart-frx",
