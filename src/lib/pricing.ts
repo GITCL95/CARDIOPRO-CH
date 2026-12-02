@@ -24,6 +24,11 @@ export function formatChfPrice(value: number): string {
 }
 
 const { minPrice, maxPrice, minCost4y, maxCost4y, count, estimateCount } = pricingRangeChf
+const minimumPriceInTitle = minPrice.toLocaleString("fr-FR")
+const pricingTitles = {
+  fr: `Prix des défibrillateurs en Suisse dès ${minimumPriceInTitle} CHF HT`,
+  de: `Defibrillator-Preise in der Schweiz ab CHF ${minimumPriceInTitle} netto`,
+}
 const cost4yRangeLabel = `${formatChfPrice(minCost4y)} et ${formatChfPrice(maxCost4y)}`
 const cost4yRangeLabelDe = `${formatChfPrice(minCost4y)} und ${formatChfPrice(maxCost4y)}`
 
@@ -186,10 +191,10 @@ const fr: PricingContent = {
   langAltLabel: "DE",
   langAltHref: "/de/defibrillator-kaufen/",
 
-  metaTitle: "Prix défibrillateur Suisse : dès CHF 1 090.– HT | CardioPro",
+  metaTitle: pricingTitles.fr,
   metaDescription: `Comparez ${count} défibrillateurs en Suisse dès ${formatChfPrice(minPrice)} hors TVA. Prix, garanties, coûts estimés sur 4 ans et devis par modèle.`,
   canonical: "https://www.cardiopro.ch/fr/defibrillateur-prix/",
-  ogTitle: "Prix défibrillateur Suisse : dès CHF 1 090.– HT | CardioPro",
+  ogTitle: pricingTitles.fr,
   ogDescription: `Comparez ${count} défibrillateurs en Suisse dès ${formatChfPrice(minPrice)} hors TVA.`,
 
   breadcrumbHome: "Accueil",
@@ -409,10 +414,10 @@ const de: PricingContent = {
   langAltLabel: "FR",
   langAltHref: "/fr/defibrillateur-prix/",
 
-  metaTitle: "Defibrillator kaufen Schweiz: ab CHF 1 090.– netto | CardioPro",
+  metaTitle: pricingTitles.de,
   metaDescription: `${count} Defibrillatoren in der Schweiz vergleichen. Ab ${formatChfPrice(minPrice)} exkl. MwSt. Kaufpreise, Garantie, geschätzte Folgekosten und Offerten.`,
   canonical: "https://www.cardiopro.ch/de/defibrillator-kaufen/",
-  ogTitle: "Defibrillator kaufen Schweiz: ab CHF 1 090.– netto | CardioPro",
+  ogTitle: pricingTitles.de,
   ogDescription: `${count} Defibrillatoren in der Schweiz ab ${formatChfPrice(minPrice)} exkl. MwSt. vergleichen.`,
 
   breadcrumbHome: "Startseite",
