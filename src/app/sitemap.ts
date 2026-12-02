@@ -1,9 +1,10 @@
 import type { MetadataRoute } from "next"
 import { associationPagePath, associationUpdated } from "@/lib/association"
-import { devicePath, maintenancePagePath, pricePagePath, shockPagePath, swissHost } from "@/lib/device-paths"
+import { devicePath, maintenancePagePath, portablePagePath, pricePagePath, shockPagePath, swissHost } from "@/lib/device-paths"
 import { enterprisePagePath, enterpriseUpdated } from "@/lib/enterprise"
 import { maintenanceUpdated } from "@/lib/maintenance"
 import { particulierPagePath, particulierUpdated } from "@/lib/particulier"
+import { portableCatalogueDate } from "@/lib/portable-catalogue"
 import { productsFr } from "@/lib/pricing-products"
 import { shockCatalogueDate } from "@/lib/shock-catalogue"
 
@@ -15,6 +16,7 @@ const pairs = [
   [pricePagePath.fr, pricePagePath.de, lastCatalogueUpdate],
   [shockPagePath.DAE.fr, shockPagePath.DAE.de, shockCatalogueDate],
   [shockPagePath.DSA.fr, shockPagePath.DSA.de, shockCatalogueDate],
+  [portablePagePath.fr, portablePagePath.de, portableCatalogueDate],
   ["/fr/location-defibrillateur/", "/de/defibrillator-mieten/", lastOriginalUpdate],
   [maintenancePagePath.fr, maintenancePagePath.de, maintenanceUpdated],
   [enterprisePagePath.fr, enterprisePagePath.de, enterpriseUpdated],

@@ -77,7 +77,7 @@ export function shockCatalogueContent(lang: Locale, mode: ShockType): PricingCon
 
   return {
     ...base,
-    shockType: mode,
+    catalogueType: mode,
     canonical: swissHost + path,
     langAltHref: shockPagePath[mode][alt],
     metaTitle, metaDescription, ogTitle: metaTitle, ogDescription: metaDescription,

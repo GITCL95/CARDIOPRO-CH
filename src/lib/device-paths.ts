@@ -12,6 +12,12 @@ export const maintenancePagePath = {
 } as const
 
 export type ShockType = "DAE" | "DSA"
+export type CatalogueType = ShockType | "portable"
+
+export const portablePagePath = {
+  fr: "/fr/defibrillateur-portable/",
+  de: "/de/defibrillator-tragbar/",
+} as const
 
 export const shockPagePath = {
   DAE: {

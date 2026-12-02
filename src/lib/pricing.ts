@@ -10,7 +10,7 @@ import {
   WEBSITE_ID,
 } from "@/lib/schema"
 import { productsDe, productsFr, pricingRangeChf } from "@/lib/pricing-products"
-import { devicePath, maintenancePagePath, type ShockType } from "@/lib/device-paths"
+import { devicePath, maintenancePagePath, type CatalogueType, type ShockType } from "@/lib/device-paths"
 
 /**
  * Grille tarifaire CHF CardioPro Suisse.
@@ -49,6 +49,7 @@ export interface PricingProduct {
   warranty: number
   ip: string
   weight: string
+  portableSize?: { weight: string; dimensions: string }
   features: string[]
   image: string
   electrodesLabel: string
@@ -78,7 +79,12 @@ export interface PricingContent {
   langAlt: Locale
   langAltLabel: string
   langAltHref: string
-  shockType?: ShockType
+  catalogueType?: CatalogueType
+  portableComparison?: {
+    columns: [string, string, string, string, string]
+    sourcesLabel: string
+    sources: { label: string; href: string }[]
+  }
 
   // SEO
   metaTitle: string
@@ -647,7 +653,7 @@ export function buildPricingJsonLd(
       buildOrganizationSchema(c.lang),
       buildWebsiteSchema(),
       {
-        "@type": c.shockType ? "CollectionPage" : "WebPage",
+        "@type": c.catalogueType ? "CollectionPage" : "WebPage",
         "@id": `${c.canonical}#webpage`,
         url: c.canonical,
         name: c.metaTitle,
@@ -658,6 +664,7 @@ export function buildPricingJsonLd(
         isPartOf: { "@id": WEBSITE_ID },
         breadcrumb: { "@id": `${c.canonical}#breadcrumb` },
         mainEntity: { "@id": `${c.canonical}#catalogue` },
+        ...(c.portableComparison ? { citation: c.portableComparison.sources.map(({ href }) => href) } : {}),
         speakable: {
           "@type": "SpeakableSpecification",
           cssSelector: ["h1", ".hero-intro"],

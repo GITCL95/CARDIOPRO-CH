@@ -8,12 +8,14 @@ import {
   Check,
   CreditCard,
   Phone,
+  Ruler,
+  Scale,
   ShieldCheck,
   Truck,
   Users,
 } from "lucide-react"
 import type { Translations } from "@/lib/translations"
-import { devicePath, pricePagePath, shockPagePath } from "@/lib/device-paths"
+import { devicePath, portablePagePath, pricePagePath, shockPagePath } from "@/lib/device-paths"
 import {
   formatChfPrice,
   type PricingContent,
@@ -82,7 +84,9 @@ function FilterPill({
 }
 
 export default function PricingPage({ t, c }: PricingPageProps) {
-  const currentPath = c.shockType ? shockPagePath[c.shockType][c.lang] : pricePagePath[c.lang]
+  const currentPath = c.catalogueType === "portable"
+    ? portablePagePath[c.lang]
+    : c.catalogueType ? shockPagePath[c.catalogueType][c.lang] : pricePagePath[c.lang]
 
   return (
     <QuoteModalProvider c={c}>
@@ -91,7 +95,7 @@ export default function PricingPage({ t, c }: PricingPageProps) {
         <main id="main-content">
           <Hero c={c} />
           <ProductGrid c={c} />
-          <ComparisonTable c={c} />
+          {c.portableComparison ? <PortableComparison c={c} comparison={c.portableComparison} /> : <ComparisonTable c={c} />}
           <WhyBuy c={c} />
           <ChooseSection c={c} />
           <FaqBlock c={c} />
@@ -137,7 +141,7 @@ function Hero({ c }: { c: PricingContent }) {
             <p className="hero-intro mt-5 max-w-lg text-lg leading-relaxed text-white/75">{c.heroSub}</p>
 
             <p className="mt-8 font-display text-2xl font-bold text-white">{c.introTitle}</p>
-            {c.shockType && (
+            {c.catalogueType && (
               <a href="#modeles" className="mt-5 inline-flex min-h-11 items-center gap-2 text-sm font-bold text-white underline underline-offset-4">
                 {c.lang === "fr" ? "Voir les modèles" : "Modelle ansehen"}
                 <ArrowRight className="size-4 shrink-0" aria-hidden="true" />
@@ -169,7 +173,7 @@ function HeroQuoteForm({ c }: { c: PricingContent }) {
         <input type="hidden" name="_language" value={c.lang} />
         <input type="hidden" name="_subject" value={c.formSubject} />
         <input type="hidden" name="page" value={c.canonical} />
-        {c.shockType && <input type="hidden" name="type_produit" value={c.shockType} />}
+        {c.catalogueType && <input type="hidden" name="type_produit" value={c.catalogueType} />}
         <input type="text" name="_gotcha" className="hidden" tabIndex={-1} autoComplete="off" />
 
         <div className="grid grid-cols-2 gap-3">
@@ -258,14 +262,15 @@ function CatalogueNavigation({ c }: { c: PricingContent }) {
     { key: undefined, label: fr ? "Tous les défibrillateurs" : "Alle Defibrillatoren", href: pricePagePath[c.lang] },
     { key: "DAE", label: fr ? "Défibrillateurs automatiques" : "Vollautomatische Defibrillatoren", href: shockPagePath.DAE[c.lang] },
     { key: "DSA", label: fr ? "Défibrillateurs semi-automatiques" : "Halbautomatische Defibrillatoren", href: shockPagePath.DSA[c.lang] },
+    { key: "portable", label: fr ? "Défibrillateurs portables" : "Tragbare Defibrillatoren", href: portablePagePath[c.lang] },
   ]
 
   return (
-    <nav aria-label={fr ? "Catalogues par mode de choc" : "Kataloge nach Schockmodus"} className="mb-6 flex flex-wrap gap-2">
+    <nav aria-label={fr ? "Catalogues de défibrillateurs" : "Defibrillator-Kataloge"} className="mb-6 flex flex-wrap gap-2">
       {links.map(({ key, label, href }) => (
-        <Link key={href} href={href} aria-current={key === c.shockType ? "page" : undefined} className={cn(
+        <Link key={href} href={href} aria-current={key === c.catalogueType ? "page" : undefined} className={cn(
           "inline-flex min-h-11 items-center rounded-full border px-4 py-2 text-sm font-bold",
-          key === c.shockType ? "border-[#021647] bg-[#021647] text-white" : "border-[#ccd7e6] bg-white text-[#0e3a82] hover:border-[#0e3a82]",
+          key === c.catalogueType ? "border-[#021647] bg-[#021647] text-white" : "border-[#ccd7e6] bg-white text-[#0e3a82] hover:border-[#0e3a82]",
         )}>
           {label}
         </Link>
@@ -278,6 +283,7 @@ function ProductGrid({ c }: { c: PricingContent }) {
   const [type, setType] = useState<TypeFilter>("all")
   const [brand, setBrand] = useState("all")
   const [budget, setBudget] = useState<BudgetFilter>("all")
+  const showTypeFilter = !c.catalogueType || c.catalogueType === "portable"
 
   const brands = useMemo(
     () => Array.from(new Set(c.products.map((p) => p.brand))),
@@ -321,7 +327,7 @@ function ProductGrid({ c }: { c: PricingContent }) {
     <section id="modeles" className="scroll-mt-24 bg-[#F8F9FC] py-16 lg:py-24" aria-labelledby="grid-title">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="mb-10 text-center">
-          {!c.shockType && <SectionEyebrow>{c.lang === "fr" ? "Nos produits" : "Unsere Produkte"}</SectionEyebrow>}
+          {!c.catalogueType && <SectionEyebrow>{c.lang === "fr" ? "Nos produits" : "Unsere Produkte"}</SectionEyebrow>}
           <h2
             id="grid-title"
             className="font-display text-3xl font-bold leading-snug text-[#1A1D23] sm:text-4xl"
@@ -336,7 +342,7 @@ function ProductGrid({ c }: { c: PricingContent }) {
 
         <CatalogueNavigation c={c} />
         <div className="mb-5 space-y-4 rounded-lg border border-gray-200 bg-white p-5">
-          {!c.shockType && <FilterRow label={c.filterType}>
+          {showTypeFilter && <FilterRow label={c.filterType}>
             <FilterPill active={type === "all"} onClick={() => setType("all")}>
               {c.typeAll}
             </FilterPill>
@@ -351,7 +357,7 @@ function ProductGrid({ c }: { c: PricingContent }) {
             </FilterPill>
           </FilterRow>}
 
-          {!c.shockType && <div className="h-px bg-gray-200" />}
+          {showTypeFilter && <div className="h-px bg-gray-200" />}
 
           <FilterRow label={c.filterBrand}>
             <FilterPill active={brand === "all"} onClick={() => setBrand("all")}>
@@ -459,9 +465,21 @@ function ProductCard({ product, c }: { product: PricingProduct; c: PricingConten
           {product.price !== null && <span className="mb-0.5 text-sm text-[#4A5568]">{c.priceVat}{product.indicativePrice && (fr ? " · indicatif" : " · Richtpreis")}</span>}
         </div>
 
+        {product.portableSize && (
+          <dl className="grid grid-cols-[.8fr_1.2fr] gap-2 rounded-xl border border-[#dbe6f2] bg-[#f0f5fb] p-2.5 text-[#173d68]">
+            <div>
+              <dt className="flex items-center gap-1 text-xs font-semibold"><Scale className="size-3.5" aria-hidden="true" />{fr ? "Poids" : "Gewicht"}</dt>
+              <dd className="mt-1 text-sm font-extrabold">{product.portableSize.weight}</dd>
+            </div>
+            <div>
+              <dt className="flex items-center gap-1 text-xs font-semibold"><Ruler className="size-3.5" aria-hidden="true" />{fr ? "Dimensions" : "Abmessungen"}</dt>
+              <dd className="mt-1 text-sm font-extrabold">{product.portableSize.dimensions}</dd>
+            </div>
+          </dl>
+        )}
         <p className="border-b border-gray-200 pb-3 text-sm text-[#4A5568]">
           {c.lang === "fr" ? "Garantie" : "Garantie"} {product.warranty}{" "}
-          {c.lang === "fr" ? "ans" : "Jahre"} · {product.ip} · {product.weight}
+          {c.lang === "fr" ? "ans" : "Jahre"} · {product.ip}{product.portableSize ? "" : " · " + product.weight}
         </p>
 
         <ul className="flex-1 space-y-2">
@@ -478,7 +496,7 @@ function ProductCard({ product, c }: { product: PricingProduct; c: PricingConten
             {fr ? "Voir la fiche produit" : "Produktdetails ansehen"}
           </Link>
           <DevisButton
-            product={c.shockType ? { ...product, type: c.shockType } : product}
+            product={c.catalogueType ? { ...product, type: c.catalogueType } : product}
             className="w-full rounded-full bg-[#E63946] py-2.5 text-center text-sm font-bold text-white transition-all duration-200 hover:bg-[#E63946]/90"
           >
             {c.cardCta}
@@ -490,6 +508,57 @@ function ProductCard({ product, c }: { product: PricingProduct; c: PricingConten
         </div>
       </div>
     </article>
+  )
+}
+
+function PortableComparison({ c, comparison }: { c: PricingContent; comparison: NonNullable<PricingContent["portableComparison"]> }) {
+  return (
+    <section aria-labelledby="comparison-title" className="bg-white py-14 lg:py-20">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <h2 id="comparison-title" className="text-center font-display text-3xl font-extrabold tracking-tight text-[#021647] sm:text-4xl">{c.comparisonTitle}</h2>
+        <p className="mx-auto mb-7 mt-3 max-w-2xl text-center text-sm leading-relaxed text-[#4a5568]">{c.comparisonNote}</p>
+        <div className="rounded-2xl md:overflow-hidden md:border md:border-[#dbe5f1]">
+          <table role="table" aria-labelledby="comparison-title" className="block w-full border-separate border-spacing-0 text-left text-sm md:table">
+            <thead role="rowgroup" className="sr-only bg-[#102d54] text-white md:not-sr-only md:table-header-group">
+              <tr role="row">
+                {comparison.columns.map((label) => <th key={label} role="columnheader" scope="col" className="px-4 py-4 font-bold">{label}</th>)}
+              </tr>
+            </thead>
+            <tbody role="rowgroup" className="grid gap-2.5 md:table-row-group">
+              {c.products.map((product) => (
+                <tr key={product.id} role="row" className="grid grid-cols-2 gap-2 rounded-xl border border-[#dae5f1] bg-white p-3 text-[#213b60] md:table-row md:border-0 md:p-0 md:even:bg-[#eff4fb]">
+                  <th scope="row" role="rowheader" className="col-span-2 align-top md:px-4 md:py-4">
+                    <Link href={devicePath(product.id, c.lang)} className="font-extrabold text-[#0e3a82] hover:underline">{product.model}</Link>
+                  </th>
+                  {[
+                    product.portableSize?.weight,
+                    product.portableSize?.dimensions,
+                    product.typeLabel,
+                    product.price === null ? (c.lang === "fr" ? "Sur devis" : "Auf Anfrage") : formatPrice(product.price),
+                  ].map((value, index) => (
+                    <td key={comparison.columns[index + 1]} role="cell" className="align-top md:px-4 md:py-4">
+                      <span aria-hidden="true" className="block text-xs font-semibold text-[#4a5568] md:hidden">{comparison.columns[index + 1]}</span>
+                      {value}
+                      {index === 3 && product.indicativePrice && (
+                        <span className="block text-xs">{c.lang === "fr" ? "Tarif indicatif" : "Richtpreis"}</span>
+                      )}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p className="mt-4 max-w-4xl text-sm leading-relaxed text-[#4a5568]">{c.comparisonFootnote}</p>
+        <nav aria-label={comparison.sourcesLabel} className="mt-3 flex flex-wrap gap-x-5 gap-y-2">
+          {comparison.sources.map(({ href, label }) => (
+            <a key={href} href={href} className="inline-flex min-h-9 items-center gap-1.5 text-sm font-bold text-[#0e3a82] underline underline-offset-4">
+              {label}<ArrowRight className="size-3.5" aria-hidden="true" />
+            </a>
+          ))}
+        </nav>
+      </div>
+    </section>
   )
 }
 
@@ -582,7 +651,7 @@ function ComparisonTable({ c }: { c: PricingContent }) {
 }
 
 function WhyBuy({ c }: { c: PricingContent }) {
-  const icons = [Truck, ShieldCheck, CreditCard, Users]
+  const icons = c.portableComparison ? [Scale, Ruler, ShieldCheck, Users] : [Truck, ShieldCheck, CreditCard, Users]
   return (
     <section className="bg-[#F8F9FC] py-16 lg:py-20" aria-labelledby="why-title">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -637,7 +706,7 @@ function ChooseSection({ c }: { c: PricingContent }) {
             {c.chooseTitle}
           </h2>
         </div>
-        <div className="grid gap-8 sm:grid-cols-2">
+        <div className={cn("grid sm:grid-cols-2", c.portableComparison ? "gap-6 lg:grid-cols-3" : "gap-8")}>
           {c.choose.map((block) => (
             <div key={block.title} className="rounded-lg border border-gray-200 bg-white p-6">
               <h3 className="mb-3 font-display text-lg font-semibold text-[#1A1D23]">
@@ -704,8 +773,8 @@ function FinalCta({ c, contactHref }: { c: PricingContent; contactHref: string }
         </h2>
         <p className="mx-auto mt-4 max-w-xl text-lg text-white/75">{c.ctaText}</p>
         <div className="mt-8 flex flex-wrap justify-center gap-4">
-          {c.shockType ? (
-            <QuoteButton productName="" productType={c.shockType} className={ctaClass}>
+          {c.catalogueType ? (
+            <QuoteButton productName="" productType={c.catalogueType} className={ctaClass}>
               {c.ctaButton}<ArrowRight className="size-4" aria-hidden="true" />
             </QuoteButton>
           ) : (
