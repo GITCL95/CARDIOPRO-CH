@@ -14,6 +14,7 @@ import {
   Phone,
 } from "lucide-react"
 import type { Translations } from "@/lib/translations"
+import { maintenancePagePath } from "@/lib/device-paths"
 import { Button } from "@/components/ui/button"
 import { HomeBrandStrip } from "@/components/sections/HomeBrandStrip"
 import { Sheet, SheetClose, SheetContent, SheetTrigger } from "@/components/ui/sheet"
@@ -78,6 +79,7 @@ export function Navbar({ t, currentLocaleHref = `/${t.lang}/` }: InstitutionalSi
       items: [
         { href: t.pricingHref, label: t.navPrices },
         { href: t.rentalHref, label: t.navRental },
+        { href: maintenancePagePath[t.lang], label: t.lang === "fr" ? "Maintenance" : "Wartung" },
       ],
     },
     {

@@ -6,6 +6,11 @@ export const pricePagePath = {
   de: "/de/defibrillator-kaufen/",
 } as const
 
+export const maintenancePagePath = {
+  fr: "/fr/maintenance-defibrillateur/",
+  de: "/de/defibrillator-wartung/",
+} as const
+
 export type ShockType = "DAE" | "DSA"
 
 export const shockPagePath = {

@@ -19,6 +19,7 @@ import {
   Zap,
 } from "lucide-react"
 import type { Translations } from "@/lib/translations"
+import { maintenancePagePath } from "@/lib/device-paths"
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -301,6 +302,12 @@ function AdvantagesSection({ t }: BelowFoldProps) {
                   </CardHeader>
                   <CardContent>
                     <p className="leading-7 text-[#4A5568]">{text as string}</p>
+                    {Icon === Wrench && (
+                      <Link href={maintenancePagePath[t.lang]} className="mt-2 inline-flex min-h-10 items-center gap-2 text-sm font-bold text-[#0e3a82] hover:underline">
+                        {t.lang === "fr" ? "Maintenance de défibrillateur" : "Defibrillator-Wartung"}
+                        <ArrowRight className="size-4" aria-hidden="true" />
+                      </Link>
+                    )}
                   </CardContent>
                 </Card>
               </motion.div>

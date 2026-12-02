@@ -10,7 +10,7 @@ import {
   WEBSITE_ID,
 } from "@/lib/schema"
 import { productsDe, productsFr, pricingRangeChf } from "@/lib/pricing-products"
-import { devicePath, type ShockType } from "@/lib/device-paths"
+import { devicePath, maintenancePagePath, type ShockType } from "@/lib/device-paths"
 
 /**
  * Grille tarifaire CHF CardioPro Suisse.
@@ -313,7 +313,7 @@ const fr: PricingContent = {
     },
     {
       title: "Maintenance & consommables",
-      text: `Comptez CHF 150.– à CHF 300.– par an hors TVA pour la vérification et les consommables. La <a href="/fr/location-defibrillateur/" ${linkClass}>location</a> est proposée hors maintenance. Les échéances des électrodes et de la batterie dépendent du modèle.`,
+      text: `Les échéances des électrodes et de la batterie dépendent du modèle. Consultez la <a href="${maintenancePagePath.fr}" ${linkClass}>maintenance de défibrillateur</a> pour préparer un devis. La location est proposée hors maintenance.`,
     },
   ],
 
@@ -536,7 +536,7 @@ const de: PricingContent = {
     },
     {
       title: "Wartung & Verbrauchsmaterial",
-      text: `Rechnen Sie mit CHF 150.– bis CHF 300.– pro Jahr exkl. MwSt. für Prüfung und Verbrauchsmaterial. Die <a href="/de/defibrillator-mieten/" ${linkClass}>Miete</a> wird ohne Wartung angeboten. Die Fristen für Elektroden und Batterie hängen vom Modell ab.`,
+      text: `Die Fristen für Elektroden und Batterie hängen vom Modell ab. Informieren Sie sich zur <a href="${maintenancePagePath.de}" ${linkClass}>Defibrillator-Wartung</a>, um eine Offerte vorzubereiten. Die Miete gilt ohne Wartung.`,
     },
   ],
 

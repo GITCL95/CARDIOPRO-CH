@@ -1,4 +1,5 @@
 import type { Locale } from "@/lib/translations"
+import { maintenancePagePath } from "@/lib/device-paths"
 import { formatChfPrice, priceCurrency } from "@/lib/pricing"
 import { eurToChf, pricingRangeChf } from "@/lib/pricing-products"
 import { rentalDurationLabel, rentalMaintenance, rentalMonthlyChf, rentalStartingPrice, type RentalMonths } from "@/lib/rental-rates"
@@ -351,7 +352,7 @@ const fr: RentalContent = {
     },
     {
       title: "Maintenance & consommables",
-      text: `Coût annuel : ${formatChfPrice(eurToChf(150))} à ${formatChfPrice(eurToChf(300))} hors TVA (vérification + consommables). La maintenance est hors forfait en location. Le devis précise les conditions de remplacement des électrodes et de la batterie.`,
+      text: `La maintenance est à prévoir séparément. Consultez les prestations et <a href="${maintenancePagePath.fr}" ${linkClass}>demandez un devis de maintenance</a> selon la référence de votre appareil. Le devis précise les conditions de remplacement des électrodes et de la batterie.`,
       image: `${IMG}/content/prix_rightDef_4.svg`,
       imageAlt: "Maintenance et consommables — icône CardioPro",
     },
@@ -517,7 +518,7 @@ const de: RentalContent = {
     },
     {
       title: "Wartung & Verbrauchsmaterial",
-      text: `Jährliche Kosten: ${formatChfPrice(eurToChf(150))} bis ${formatChfPrice(eurToChf(300))} netto (Prüfung + Verbrauchsmaterial). Die Miete gilt ohne Wartung. Die Offerte nennt die Bedingungen für den Ersatz von Elektroden und Batterie.`,
+      text: `Die Miete gilt ohne Wartung. Sehen Sie sich die Leistungen an und fragen Sie eine <a href="${maintenancePagePath.de}" ${linkClass}>Wartungsofferte</a> für Ihr Modell an. Die Offerte nennt die Bedingungen für den Ersatz von Elektroden und Batterie.`,
       image: `${IMG}/content/prix_rightDef_4.svg`,
       imageAlt: "Wartung und Verbrauchsmaterial — Icon CardioPro",
     },

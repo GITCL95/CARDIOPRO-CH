@@ -4,6 +4,7 @@ import { ArrowDown, ArrowRight, ChevronDown, ExternalLink, ShieldCheck } from "l
 import { Footer } from "@/components/sections/InstitutionalBelowFold"
 import { Navbar } from "@/components/sections/InstitutionalSite"
 import { QuoteButton, QuoteModalProvider } from "@/components/shared/QuoteModal"
+import { maintenancePagePath } from "@/lib/device-paths"
 import { enterprisePagePath, enterpriseUpdated, type EnterpriseContent } from "@/lib/enterprise"
 import type { Translations } from "@/lib/translations"
 
@@ -189,6 +190,10 @@ function Offers({ c }: { c: EnterpriseContent }) {
             </article>
           ))}
         </div>
+        <Link href={maintenancePagePath[c.lang]} className="mt-5 inline-flex min-h-11 items-center gap-2 text-sm font-bold text-[#0e3a82] underline underline-offset-4">
+          {c.lang === "fr" ? "Prévoir la maintenance de votre défibrillateur" : "Wartung Ihres Defibrillators planen"}
+          <ArrowRight className="size-4 shrink-0" aria-hidden="true" />
+        </Link>
       </div>
     </section>
   )
