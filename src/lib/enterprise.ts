@@ -1,47 +1,86 @@
+import { devicePath, pricePagePath, swissHost } from "@/lib/device-paths"
+import { formatChfPrice, priceCurrency, pricingContent } from "@/lib/pricing"
+import { pricingRangeChf } from "@/lib/pricing-products"
 import { rentalMonthlyChf, rentalStartingPrice } from "@/lib/rental-rates"
-import type { Locale } from "@/lib/translations"
-import { formatChfPrice, priceCurrency } from "@/lib/pricing"
-import { eurToChf, pricingRangeChf } from "@/lib/pricing-products"
-import {
-  buildFaqSchema,
-  buildOrganizationSchema,
-  buildWebsiteSchema,
-  CONTENT_DATE_MODIFIED,
-  CONTENT_DATE_PUBLISHED,
-  ORGANIZATION_ID,
-  WEBSITE_ID,
-} from "@/lib/schema"
+import { buildFaqSchema, buildOrganizationSchema, buildWebsiteSchema, CONTENT_DATE_PUBLISHED, ORGANIZATION_ID, WEBSITE_ID } from "@/lib/schema"
 import type { QuoteFormContent } from "@/components/shared/QuoteModal"
+import type { Locale } from "@/lib/translations"
 
-const linkClass = 'class="font-semibold text-[#0E3A82] hover:underline"'
-const IMG = "https://cardiopro.fr/images"
+export const enterprisePagePath = {
+  fr: "/fr/defibrillateur-entreprise/",
+  de: "/de/defibrillator-betriebe/",
+} as const
 
-const { minPrice } = pricingRangeChf
+export const enterpriseUpdated = "2026-12-02"
 
-export interface FaqItem {
-  q: string
-  a: string
+const rentalPath = { fr: "/fr/location-defibrillateur/", de: "/de/defibrillator-mieten/" } as const
+const { minPrice, count } = pricingRangeChf
+
+const sources = {
+  fr: [
+    { label: "Fedlex · art. 36 OLT 3", href: "https://www.fedlex.admin.ch/eli/cc/1993/2553_2553_2553/fr#art_36" },
+    { label: "SECO · commentaire de l’art. 36", href: "https://www.seco.admin.ch/dam/fr/sd-web/RGhNMVfJ3hM2/ArGV3-Artikel-36-SECO-AB-2024-FR.pdf" },
+    { label: "Suva · recommandations sur les DAE", href: "https://www.suva.ch/fr-ch/prevention/regles-vitales-et-dispositions/directive-msst/recommandation-achat-utilisation-defibrillateurs" },
+    { label: "CFST · mise à jour de la directive MSST 6508", href: "https://www.ekas.admin.ch/fr/mise-a-jour-des-annexes-de-la-directive-msst" },
+    { label: "SRC · lignes directrices et calendrier", href: "https://www.resuscitation.ch/fr/guidelines-2025" },
+    { label: "SECO · inspections cantonales du travail", href: "https://www.seco.admin.ch/fr/inspections-cantonales-du-travail" },
+  ],
+  de: [
+    { label: "Fedlex · Art. 36 ArGV 3", href: "https://www.fedlex.admin.ch/eli/cc/1993/2553_2553_2553/de#art_36" },
+    { label: "SECO · Wegleitung zu Art. 36", href: "https://www.seco.admin.ch/dam/de/sd-web/RGhNMVfJ3hM2/ArGV3-Artikel-36-SECO-AB-2024-DE.pdf" },
+    { label: "Suva · Empfehlungen zu Defibrillatoren", href: "https://www.suva.ch/de-ch/praevention/lebenswichtige-regeln-und-bestimmungen/asa-richtlinie/empfehlung-kauf-einsatz-defibrillatoren" },
+    { label: "EKAS · Überarbeitung der ASA-Richtlinie 6508", href: "https://www.ekas.admin.ch/de/anhaenge-der-asa-richtlinie-ueberarbeitet" },
+    { label: "SRC · Guidelines und Zeitplan", href: "https://www.resuscitation.ch/guidelines-2025" },
+    { label: "SECO · kantonale Arbeitsinspektorate", href: "https://www.seco.admin.ch/dam/de/sd-web/vLbZRvQBIDoZ/Durchfuehrungsorgane-Adressen-kant-Arbeitsinspektion-SECO-2026-D-F-I.pdf" },
+  ],
 }
 
-export interface SegmentCard {
-  title: string
-  text: string
-  model: string
+const duties = {
+  fr: [
+    { title: "Organisation des premiers secours", text: "L’employeur prévoit des moyens adaptés aux risques, à la taille et à l’emplacement du site. Le matériel doit être accessible et signalé. Du personnel formé et des locaux adaptés sont prévus lorsque la situation l’exige." },
+    { title: "Quand envisager un défibrillateur", text: "La Suva recommande d’envisager un DAE dans les lieux très fréquentés. Tenez aussi compte des risques du site, de l’accès des secours et des horaires de travail. Intégrez le DAE au plan d’urgence s’il est installé." },
+    { title: "Secouristes et délai d’intervention", text: "Le SECO fixe comme objectif l’arrivée des secouristes sur les lieux de l’incident dans les trois minutes pendant l’activité. Leur formation couvre le maniement du DAE lorsque l’entreprise en dispose." },
+  ],
+  de: [
+    { title: "Erste Hilfe organisieren", text: "Der Arbeitgeber stellt Mittel bereit, die zu den Gefährdungen, zur Grösse und zur Lage des Betriebs passen. Die Ausrüstung muss erreichbar und gekennzeichnet sein. Bei Bedarf sind geschultes Personal und geeignete Räume vorzusehen." },
+    { title: "Wann ein Defibrillator sinnvoll ist", text: "Die Suva empfiehlt, einen AED an stark frequentierten Orten in Erwägung zu ziehen. Berücksichtigen Sie Gefährdungen, den Zugang für Rettungsdienste und die Arbeitszeiten. Binden Sie einen vorhandenen AED ins Notfallkonzept ein." },
+    { title: "Ersthelfende und Einsatzzeit", text: "Das SECO nennt als Ziel, dass Ersthelfende während der Betriebszeiten innerhalb von drei Minuten am Ereignisort eintreffen. Ist ein AED vorhanden, gehört seine Handhabung zur Ausbildung der Ersthelfenden." },
+  ],
 }
 
-export interface ServiceCard {
-  title: string
-  text: string
+const timeline = {
+  fr: [
+    { date: "2024", title: "Commentaire de l’article 36", text: "Le SECO détaille le plan de premiers secours, la disponibilité des moyens et les compétences des secouristes.", source: sources.fr[1] },
+    { date: "2025", title: "Révision des annexes de la directive MSST", text: "La CFST a adopté le 23 octobre 2025 la révision des annexes de la directive 6508. La mise à jour concerne notamment l’identification des dangers particuliers.", source: sources.fr[3] },
+    { date: "2026", title: "Transition des cours reconnus", text: "En février 2026, le SRC a ouvert les démarches de reconnaissance des cours selon ses lignes directrices 2025 et la mise à jour des instructeurs.", source: sources.fr[4] },
+    { date: "2027", title: "Cours reconnus selon les lignes directrices 2025", text: "La période transitoire pour dispenser les cours selon les lignes directrices 2021 se termine le 31 décembre 2026. Le cadre fédéral publié au 2 décembre 2026 n’instaure aucune nouvelle obligation générale d’achat d’un DAE pour 2027.", source: sources.fr[4] },
+  ],
+  de: [
+    { date: "2024", title: "Wegleitung zu Artikel 36", text: "Das SECO erläutert das Erste-Hilfe-Konzept, die Verfügbarkeit der Einsatzmittel und die Kompetenzen der Ersthelfenden.", source: sources.de[1] },
+    { date: "2025", title: "Überarbeitete Anhänge der ASA-Richtlinie", text: "Die EKAS verabschiedete am 23. Oktober 2025 die überarbeiteten Anhänge der Richtlinie 6508. Die Änderungen betreffen unter anderem die Ermittlung besonderer Gefährdungen.", source: sources.de[3] },
+    { date: "2026", title: "Umstellung der anerkannten Kurse", text: "Im Februar 2026 startete der SRC das Anerkennungsverfahren für Kurse nach den Guidelines 2025 und die Weiterbildung der Instruktorinnen und Instruktoren.", source: sources.de[4] },
+    { date: "2027", title: "Anerkannte Kurse nach den Guidelines 2025", text: "Die Übergangsfrist für Kurse nach den Guidelines 2021 endet am 31. Dezember 2026. Das bis zum 2. Dezember 2026 publizierte Bundesrecht sieht für 2027 keine neue allgemeine Pflicht zur Anschaffung eines AED vor.", source: sources.de[4] },
+  ],
 }
 
-export interface BuyRentCard {
-  title: string
-  price: string
-  features: string[]
-  linkHref: string
-  linkLabel: string
-  featured?: boolean
-  badge?: string
+const productExamples = [
+  { id: "heartsine-360p", label: "HeartSine 360P",
+    fr: { context: "Bureaux et commerces", detail: "Format compact, avec batterie et électrodes réunies dans une cartouche." },
+    de: { context: "Büros und Geschäfte", detail: "Kompaktes Gerät mit Batterie und Elektroden in einer gemeinsamen Kassette." } },
+  { id: "reanibex-100", label: "Bexen Reanibex 100",
+    fr: { context: "Plusieurs sites", detail: "Version connectée pour suivre l’état du matériel à distance, selon la configuration retenue." },
+    de: { context: "Mehrere Standorte", detail: "Vernetzte Ausführung zur Fernüberwachung des Gerätezustands, abhängig von der Konfiguration." } },
+  { id: "zoll-aed-3", label: "ZOLL AED 3",
+    fr: { context: "Équipes de premiers secours", detail: "Écran couleur et retour d’information pendant les compressions thoraciques." },
+    de: { context: "Betriebliche Ersthelfende", detail: "Farbdisplay und Rückmeldung bei der Herzdruckmassage." } },
+] as const
+
+function featuredProducts(lang: Locale) {
+  return productExamples.map(({ id, label, ...copy }) => {
+    const product = pricingContent[lang].products.find((item) => item.id === id)
+    if (!product) throw new Error(`Référence introuvable dans le catalogue suisse : ${id}`)
+    return { label, ...copy[lang], href: devicePath(id, lang), image: product.image }
+  })
 }
 
 export interface EnterpriseContent extends QuoteFormContent {
@@ -49,503 +88,157 @@ export interface EnterpriseContent extends QuoteFormContent {
   metaDescription: string
   ogTitle: string
   ogDescription: string
-
-  breadcrumbHome: string
-  breadcrumbParent: string
-  breadcrumbCurrentShort: string
-
   heroTitle: string
   heroSub: string
-  heroPills: string[]
-
+  breadcrumbHome: string
   formTitle: string
   formCompany: string
-  formCompanyPlaceholder: string
-
-  whyTitle: string
-  whyParagraphs: string[]
-  whyBenefits: { title: string; text: string }[]
-
-  distributorTitle: string
-  distributors: { alt: string; src: string }[]
-
-  buyRentTitle: string
-  buyRentIntro: string
-  buyRentCards: BuyRentCard[]
-
-  segmentsTitle: string
-  segmentsIntro: string
-  segments: SegmentCard[]
-
+  formNeed: string
+  formChoices: string[]
   legalTitle: string
-  legalBluf: string
-  legalParagraphs: string[]
-
-  servicesTitle: string
-  services: ServiceCard[]
-
-  stats: { value: string; label: string }[]
-  clientsTitle: string
-  clients: { alt: string; src: string }[]
-
+  legalAnswer: string
+  duties: typeof duties[Locale]
+  timeline: typeof timeline[Locale]
+  sources: typeof sources[Locale]
+  offersTitle: string
+  offers: { title: string; price: string; terms: string; usage: string; href: string; label: string }[]
+  sitesTitle: string
+  siteColumns: string[]
+  sites: string[][]
+  productsTitle: string
+  products: ReturnType<typeof featuredProducts>
+  checklistTitle: string
+  checklist: { title: string; text: string }[]
   faqTitle: string
-  faq: FaqItem[]
-
-  ctaTitle: string
-  ctaText: string
-  ctaButton: string
+  faq: { q: string; a: string }[]
+  finalTitle: string
 }
 
-const legalFr = {
-  bluf:
-    "Non : il n'existe aucune obligation fédérale d'installer un défibrillateur en entreprise en Suisse. La SUVA, la Fondation Suisse de Cardiologie et le Swiss Resuscitation Council recommandent toutefois l'équipement des lieux à forte fréquentation.",
-  p1:
-    "Contrairement à la France (décret 2018-1186), la Suisse n'impose pas l'installation d'un DAE par une loi fédérale unique. La compétence relève en partie des cantons et des exigences sectorielles. L'OLT3 (Ordonnance 3 relative à la Loi sur le travail), article 36, encadre les premiers secours en entreprise : depuis 2017, le DAE n'est plus listé dans le matériel indicatif minimal.",
-  p2:
-    "L'employeur reste néanmoins tenu de protéger la santé de ses collaborateurs (art. 328 CO, LTr). La SUVA recommande l'installation d'un défibrillateur dans les entreprises à fort effectif ou éloignées des secours. Le médecin du travail se prononce au cas par cas dans le cadre de la directive MSST. Validez votre situation avec votre conseiller SUVA ou votre juriste.",
+const legalAnswer = {
+  fr: "L’art. 36 OLT 3 impose d’organiser les premiers secours en fonction de chaque établissement. Il n’impose pas l’achat d’un défibrillateur à toutes les entreprises. Évaluez les besoins de votre site et adressez-vous à l’inspection cantonale compétente pour les exigences propres à votre activité.",
+  de: "Art. 36 ArGV 3 verlangt eine dem Betrieb angepasste Erste Hilfe. Eine allgemeine Pflicht zur Anschaffung eines Defibrillators für sämtliche Betriebe gibt es nicht. Prüfen Sie den Bedarf Ihres Standorts. Bei branchenspezifischen Fragen hilft das zuständige kantonale Arbeitsinspektorat.",
 }
 
-const legalDe = {
-  bluf:
-    "Nein: In der Schweiz gibt es keine bundesweite Pflicht, einen Defibrillator im Betrieb zu installieren. SUVA, Schweizerische Herzstiftung und Swiss Resuscitation Council empfehlen dennoch die Ausstattung stark frequentierter Orte.",
-  p1:
-    "Anders als in Frankreich (Décret 2018-1186) schreibt die Schweiz keinen AED flächendeckend per Bundesgesetz vor. Zuständigkeiten liegen teils bei Kantonen und Branchen. Die OLT3 (Verordnung 3 zum Arbeitsgesetz), Art. 36, regelt die Erste Hilfe im Betrieb: seit 2017 ist der AED nicht mehr im Mindest-Inventar aufgeführt.",
-  p2:
-    "Der Arbeitgeber muss die Gesundheit der Mitarbeitenden schützen (Art. 328 OR, ArG). Die SUVA empfiehlt AED in Betrieben mit vielen Mitarbeitenden oder entfernt von Rettungsdiensten. Der Betriebsarzt entscheidet im Rahmen der MSST-Richtlinie. Klären Sie Ihre Situation mit SUVA-Berater oder Rechtsberater.",
+const titles = {
+  fr: "Défibrillateur pour entreprise | Obligation, achat et location",
+  de: "Defibrillator für Betriebe | Pflicht, Kauf und Miete",
 }
-
-const distributors = [
-  { alt: "HeartSine", src: `${IMG}/distrubuteur_agree/heartsine.webp` },
-  { alt: "Mediana", src: `${IMG}/distrubuteur_agree/MEDIANA.webp` },
-  { alt: "ZOLL Medical", src: `${IMG}/distrubuteur_agree/ZOLL.webp` },
-  { alt: "Bexen Cardio", src: `${IMG}/distrubuteur_agree/BEXEN.webp` },
-  { alt: "Noah Medical", src: `${IMG}/distrubuteur_agree/NOAH_MEDICAL.webp` },
-  { alt: "Physio-Control", src: `${IMG}/distrubuteur_agree/physio_control_logo.webp` },
-]
-
-const clients = [
-  { alt: "Base aérienne de Vélizy Villacoublay", src: `${IMG}/clients/logo-velizy.webp` },
-  { alt: "CPAM Drôme", src: `${IMG}/clients/logo-cpam.webp` },
-  { alt: "Hitachi", src: `${IMG}/clients/logo-hitachi.webp` },
-  { alt: "Emmaüs", src: `${IMG}/clients/logo-emmaus.webp` },
-  { alt: "Circet France", src: `${IMG}/clients/logo-circet.webp` },
-]
+const descriptions = {
+  fr: "Défibrillateur pour entreprise. Vérifiez les obligations de premiers secours, comparez achat et location et choisissez un DAE adapté à vos locaux.",
+  de: "Defibrillator für Betriebe. Prüfen Sie die Erste-Hilfe-Pflichten, vergleichen Sie Kauf und Miete und finden Sie einen AED für Ihren Standort.",
+}
+const buyPrice = { fr: `Dès ${formatChfPrice(minPrice)} HT`, de: `Ab ${formatChfPrice(minPrice)} exkl. MwSt.` }
+const rentPrice = { fr: `Dès ${rentalMonthlyChf[60]} CHF HT/mois`, de: `Ab CHF ${rentalMonthlyChf[60]} pro Monat exkl. MwSt.` }
+const rentTerms = { fr: "Sur 60 mois, hors maintenance.", de: "Bei 60 Monaten Laufzeit, ohne Wartung." }
 
 const fr: EnterpriseContent = {
   lang: "fr",
-  canonical: "https://www.cardiopro.ch/fr/defibrillateur-entreprise/",
-
-  metaTitle: "Défibrillateur entreprise Suisse : achat ou location | CardioPro",
-  metaDescription:
-    `Défibrillateur pour entreprise. Achat dès ${formatChfPrice(minPrice)} HT ou location ${rentalStartingPrice.fr}. Demandez un devis.`,
-  ogTitle: "Défibrillateur entreprise Suisse : achat ou location | CardioPro",
-  ogDescription:
-    `Défibrillateur pour entreprise. Achat dès ${formatChfPrice(minPrice)} HT ou location ${rentalStartingPrice.fr}. Demandez un devis.`,
-
+  canonical: swissHost + enterprisePagePath.fr,
+  metaTitle: titles.fr, metaDescription: descriptions.fr, ogTitle: titles.fr, ogDescription: descriptions.fr,
+  heroTitle: "Défibrillateur pour entreprise",
+  heroSub: "Vérifiez ce que votre entreprise doit prévoir pour les premiers secours. Comparez l’achat et la location et choisissez un DAE adapté à vos bureaux, à votre atelier ou à plusieurs sites.",
   breadcrumbHome: "Accueil",
-  breadcrumbParent: "Nos Offres",
-  breadcrumbCurrentShort: "Défibrillateur entreprise",
-
-  heroTitle: "Défibrillateur pour entreprise en Suisse : achat ou location",
-  heroSub: `Équipez votre entreprise d'un défibrillateur dès ${formatChfPrice(minPrice)} hors TVA à l'achat ou en location ${rentalStartingPrice.fr}. Livraison sous 48h. Plus de 20 000 professionnels équipés, devis sous 24h.`,
-  heroPills: ["20 000+ professionnels", "Livraison 48h", "Devis 24h"],
-
-  formTitle: "Devis gratuit en 24h",
-  formSubtitle: "Sans engagement • Réponse garantie",
-  formName: "Nom complet",
-  formCompany: "Entreprise / Établissement",
-  formCompanyPlaceholder: "Entreprise / Établissement",
-  formPhone: "Téléphone",
-  formEmail: "Adresse email professionnelle",
-  formSubmit: "Recevoir mon devis gratuit",
-  formLegal: "🔒 Vos données restent confidentielles",
+  formTitle: "Demander un devis",
+  formSubtitle: "Conseil pour votre site et devis sans engagement.",
+  formName: "Nom complet", formCompany: "Entreprise", formPhone: "Téléphone",
+  formEmail: "E-mail professionnel", formNeed: "Votre projet",
+  formChoices: ["Conseil sur le choix du DAE", "Achat", "Location", "Équipement de plusieurs sites"],
+  formSubmit: "Recevoir mon devis", formLegal: "Vos coordonnées servent à répondre à votre demande.",
   formSubject: "Devis CardioPro Suisse — Défibrillateur entreprise (FR)",
-
-  whyTitle: "Pourquoi équiper votre entreprise ?",
-  whyParagraphs: [
-    `En cas d'arrêt cardiaque au travail, chaque minute compte : sans défibrillation précoce, les chances de survie chutent de 10 % par minute. Équiper vos locaux d'un DAE montre un engagement employeur concret et renforce votre image de structure responsable.`,
-    `En Suisse, il n'existe pas d'obligation fédérale, mais la SUVA et la Fondation Suisse de Cardiologie recommandent l'installation dans les entreprises à fort effectif. L'employeur a un devoir général de protection (art. 328 CO, LTr) : un DAE s'inscrit dans une démarche de prévention documentée. Validez les exigences cantonales avec votre médecin du travail.`,
+  legalTitle: "Un défibrillateur est-il obligatoire en entreprise ?",
+  legalAnswer: legalAnswer.fr,
+  duties: duties.fr, timeline: timeline.fr, sources: sources.fr,
+  offersTitle: "Acheter ou louer pour votre entreprise",
+  offers: [
+    { title: "Achat", price: buyPrice.fr, terms: "Vous êtes propriétaire de l’appareil.", usage: "À envisager pour un poste permanent. Prévoyez les consommables, l’entretien et les accessoires selon le modèle et le site.", href: pricePagePath.fr, label: `Comparer les ${count} références` },
+    { title: "Location", price: rentPrice.fr, terms: rentTerms.fr, usage: "Huit durées de 1 à 60 mois. Comparez les mensualités et les conditions de remplacement des consommables dans le devis.", href: rentalPath.fr, label: "Voir les huit formules de location" },
   ],
-  whyBenefits: [
-    { title: "Minutes qui comptent", text: "Un DAE accessible à moins de 3 minutes de marche peut doubler les chances de survie en cas d'arrêt cardiaque sur le lieu de travail." },
-    { title: "Image employeur", text: "Un équipement visible et signalé rassure collaborateurs, clients et visiteurs. C'est un signal fort de prévention et de responsabilité sociale." },
-    { title: "Cadre légal suisse", text: "Pas d'obligation fédérale, mais recommandations SUVA, SRC et directive MSST. Anticipez les attentes de votre canton et de votre assurance accident." },
-    { title: "Budget maîtrisé", text: `Achat dès ${formatChfPrice(minPrice)} hors TVA ou location ${rentalStartingPrice.fr}.` },
+  sitesTitle: "Quel équipement pour votre site ?",
+  siteColumns: ["Type de site", "Points à vérifier", "Équipement à envisager"],
+  sites: [
+    ["Bureau ou PME", "Accès depuis les espaces occupés, visibilité et couverture des horaires.", "Un modèle compact à un point de passage repéré, selon les trajets réels."],
+    ["Atelier, entrepôt ou industrie", "Zones isolées, équipes de nuit, poussière, humidité ou variations de température.", "Un DAE et une protection adaptés aux conditions de stockage. Vérifiez la couverture de chaque zone."],
+    ["Chantier ou site temporaire", "Déplacement des équipes, accès des secours et durée du besoin.", "Une formule de location et un point de rangement défini dans le plan de secours du chantier."],
+    ["Bâtiment à plusieurs étages ou multisite", "Temps de trajet, accès par badge, horaires différents et responsables par bâtiment.", "Répartissez le matériel après un test des trajets. Un suivi à distance peut faciliter la gestion des équipements."],
   ],
-
-  distributorTitle: "Distributeur agréé",
-  distributors,
-
-  buyRentTitle: "Achat ou location : les deux solutions pour votre entreprise",
-  buyRentIntro:
-    "Selon votre trésorerie et votre horizon, l'achat ou la location répondent à des besoins différents. CardioPro vous accompagne dans les deux cas avec livraison 48h et conseil personnalisé.",
-  buyRentCards: [
-    {
-      title: "Achat",
-      price: `Dès ${formatChfPrice(minPrice)} hors TVA`,
-      features: [
-        "Propriété de l'appareil",
-        "31 modèles comparés",
-        "Livraison 48h offerte",
-        "Investissement amortissable",
-      ],
-      linkHref: "/fr/defibrillateur-prix/",
-      linkLabel: "comparez les prix des 31 défibrillateurs",
-    },
-    {
-      title: "Location",
-      price: rentalStartingPrice.fr,
-      features: [
-        "Électrodes et batterie à la livraison",
-        "Mensualités fixes",
-        "8 formules de 1 à 60 mois",
-        "Livraison 48h incluse",
-      ],
-      linkHref: "/fr/location-defibrillateur/",
-      linkLabel: "découvrez les 8 formules de location",
-      featured: true,
-      badge: "Le plus populaire",
-    },
+  productsTitle: "Trois modèles à comparer",
+  products: featuredProducts("fr"),
+  checklistTitle: "Préparer l’installation en quatre étapes",
+  checklist: [
+    { title: "Évaluer chaque site", text: "Repérez les zones occupées, les horaires, les dangers particuliers et les accès pour les secours." },
+    { title: "Choisir l’emplacement", text: "Testez les trajets. Identifiez un emplacement visible et accessible pendant l’activité. Vérifiez les températures de stockage admises par le fabricant." },
+    { title: "Informer et former", text: "Inscrivez le DAE dans le plan d’urgence, indiquez son emplacement aux équipes et prévoyez la formation des secouristes." },
+    { title: "Organiser les contrôles", text: "Désignez un responsable, suivez les dates des électrodes et de la batterie et prévoyez la remise en service après utilisation." },
   ],
-
-  segmentsTitle: "Quel défibrillateur selon votre structure ?",
-  segmentsIntro:
-    "Chaque type d'établissement a des contraintes différentes : effectif, environnement, budget. Voici nos recommandations par segment.",
-  segments: [
-    {
-      title: "PME & bureaux",
-      text: "Pour un bureau ou une PME de 10 à 50 personnes, un DAE compact et silencieux suffit. Installation murale dans un lieu de passage, signalétique claire.",
-      model: "Modèle recommandé : HeartSine 360P ou iAED-S1",
-    },
-    {
-      title: "Industrie & chantiers",
-      text: "Environnements poussiéreux ou humides : privilégiez un indice IP56 et un boîtier extérieur. Idéal pour halls de production, ateliers et chantiers temporaires.",
-      model: "Modèle recommandé : HeartSine 500P (IP56)",
-    },
-    {
-      title: "Associations & clubs sportifs",
-      text: `Salles de sport, gymnases et clubs : un DAE accessible au public, utilisable sans formation préalable. <a href="/fr/defibrillateur-association/" ${linkClass}>Solutions pour associations et clubs sportifs</a>.`,
-      model: "Modèle recommandé : HeartSine 360P",
-    },
-    {
-      title: "Cabinets médicaux",
-      text: "Arztpraxis et cabinets paramédicaux : fiabilité, garantie longue et conformité CE/FDA. Le semi-automatique convient si du personnel formé est présent.",
-      model: "Modèle recommandé : Mediana A16 ou Schiller FRED PA-1",
-    },
-    {
-      title: "Communes & collectivités",
-      text: "Mairies, écoles et bâtiments publics : la location longue durée lisse le budget communal. Plusieurs appareils peuvent être nécessaires sur les grands sites.",
-      model: "Modèle recommandé : HeartSine 500P — location 48 ou 60 mois",
-    },
-  ],
-
-  legalTitle: "Défibrillateur obligatoire en Suisse ?",
-  legalBluf: legalFr.bluf,
-  legalParagraphs: [legalFr.p1, legalFr.p2],
-
-  servicesTitle: "Installation, formation et maintenance",
-  services: [
-    {
-      title: "Livraison 48h + fixation murale",
-      text: "Expédition sous 48h partout en Suisse. Pack complet : DAE, électrodes, batterie, boîtier mural et signalétique réglementaire. Prêt à l'emploi dès réception.",
-    },
-    {
-      title: "Prise en main de l'équipe",
-      text: "Le DAE entièrement automatique s'utilise sans formation préalable grâce aux instructions vocales. La SUVA recommande toutefois une sensibilisation des secouristes d'entreprise si un appareil est installé.",
-    },
-    {
-      title: "Maintenance & consommables",
-      text: `À l'achat, prévoyez ${formatChfPrice(eurToChf(150))} à ${formatChfPrice(eurToChf(300))} hors TVA/an pour la maintenance. La <a href="/fr/location-defibrillateur/" ${linkClass}>location de défibrillateur</a> est proposée hors maintenance. Les électrodes et la batterie sont fournies à la livraison.`,
-    },
-  ],
-
-  stats: [
-    { value: "20 000+", label: "Professionnels équipés" },
-    { value: "48h", label: "Livraison partout en Suisse" },
-    { value: "24h", label: "Réponse devis" },
-  ],
-  clientsTitle: "Ils nous font confiance",
-  clients,
-
-  faqTitle: "Questions fréquentes — défibrillateur entreprise",
+  faqTitle: "Questions des entreprises",
   faq: [
-    {
-      q: "Un défibrillateur est-il obligatoire en entreprise en Suisse ?",
-      a: `${legalFr.bluf} L'OLT3 (art. 36) encadre les premiers secours ; le DAE n'y figure plus depuis 2017. L'employeur a un devoir de protection (art. 328 CO). La SUVA recommande l'équipement des entreprises à fort effectif. Validez avec votre médecin du travail et votre conseiller SUVA.`,
-    },
-    {
-      q: "Combien coûte un défibrillateur pour une entreprise ?",
-      a: `Comptez dès ${formatChfPrice(minPrice)} hors TVA à l'achat (boîtier et signalétique inclus) ou en location ${rentalStartingPrice.fr}. <a href="/fr/defibrillateur-prix/" ${linkClass}>Comparez les prix des 31 défibrillateurs</a> pour trouver le modèle adapté à votre budget.`,
-    },
-    {
-      q: "Vaut-il mieux acheter ou louer pour son entreprise ?",
-      a: `L'achat convient si vous disposez d'un budget immédiat et souhaitez amortir l'investissement. La location répartit le budget sur la durée choisie, hors maintenance. <a href="/fr/location-defibrillateur/" ${linkClass}>Découvrez les 8 formules de location</a> et comparez avec nos <a href="/fr/defibrillateur-prix/" ${linkClass}>prix d'achat</a>.`,
-    },
-    {
-      q: "La location est-elle déductible fiscalement ?",
-      a: "Oui, en principe : chaque mensualité de location est généralement comptabilisée en charge d'exploitation, contrairement à l'achat qui s'immobilise et s'amortit. Les modalités exactes dépendent de votre canton et de votre régime fiscal. Validez avec votre fiduciaire.",
-    },
-    {
-      q: "Quel défibrillateur pour une PME ou un bureau ?",
-      a: "Pour un bureau ou une PME, un DAE compact et silencieux suffit : HeartSine 360P ou iAED-S1 dès CHF 1 090.– hors TVA. Installez-le dans un lieu de passage accessible en moins de 3 minutes de marche depuis tout point du bâtiment.",
-    },
-    {
-      q: "Quel défibrillateur pour une association ou un club sportif ?",
-      a: `Les clubs sportifs et associations bénéficient d'un DAE entièrement automatique, utilisable sans formation : HeartSine 360P recommandé. Consultez notre page <a href="/fr/defibrillateur-association/" ${linkClass}>défibrillateur association et club sportif</a> pour les formules adaptées aux budgets associatifs.`,
-    },
-    {
-      q: "Existe-t-il des subventions pour les entreprises ?",
-      a: "Certaines communes, cantons ou assurances proposent des aides ponctuelles, mais il n'existe pas de programme fédéral uniforme. Les conditions varient selon votre localisation. Une page dédiée aux subventions sera bientôt disponible sur <a href=\"/fr/subventions-defibrillateur/\" class=\"font-semibold text-[#0E3A82] hover:underline\">/fr/subventions-defibrillateur/</a>. Renseignez-vous auprès de votre commune ou de votre assureur accident.",
-    },
-    {
-      q: "Faut-il former les employés ?",
-      a: "Non pour utiliser un DAE automatique : l'appareil guide vocalement chaque étape. Cependant, la SUVA recommande que les secouristes d'entreprise soient sensibilisés si un DAE est installé. CardioPro propose des formations conformes aux recommandations du Swiss Resuscitation Council (SRC).",
-    },
-    {
-      q: "Où installer le défibrillateur dans les locaux ?",
-      a: "Installez le DAE dans un lieu visible et accessible, à moins de 3 minutes de marche depuis tout point du bâtiment. Évitez les pièces fermées à clé. Le boîtier mural avec signalétique réglementaire doit être placé à hauteur d'adulte, sans obstacle.",
-    },
-    {
-      q: "Combien de défibrillateurs pour un grand site ?",
-      a: "La règle des 3 minutes de marche s'applique : un grand site industriel ou un campus peut nécessiter plusieurs appareils. CardioPro réalise un audit gratuit de vos locaux pour déterminer le nombre et l'emplacement optimal des DAE.",
-    },
-    {
-      q: "Qui assure la maintenance ?",
-      a: `À l'achat, CardioPro assure le SAV avec intervention sous 72h. Les consommables (électrodes, batterie) sont à votre charge. En <a href="/fr/location-defibrillateur/" ${linkClass}>location</a>, la maintenance est à prévoir séparément. Le devis précise les conditions de renouvellement des consommables.`,
-    },
-    {
-      q: "Quel délai de livraison en Suisse ?",
-      a: "CardioPro livre sous 48h partout en Suisse romande et alémanique. Le pack arrive prêt à l'emploi : défibrillateur, électrodes, batterie, boîtier mural et signalétique. Devis personnalisé sous 24h.",
-    },
+    { q: "Un défibrillateur est-il obligatoire sur le lieu de travail ?", a: legalAnswer.fr },
+    { q: "Combien coûte un défibrillateur pour entreprise ?", a: `Les prix d’achat commencent à ${formatChfPrice(minPrice)} HT. La location commence ${rentalStartingPrice.fr}. Le devis détaille les accessoires et les prestations.` },
+    { q: "Comment déterminer le nombre de DAE ?", a: "Examinez les zones occupées, les étages, les horaires et les accès. Testez le temps nécessaire pour rejoindre les différents secteurs et intégrer le DAE à l’intervention. Le plan de premiers secours guide la répartition." },
+    { q: "Faut-il former les secouristes au DAE ?", a: "Le commentaire du SECO prévoit que la formation des secouristes couvre le maniement du DAE si l’entreprise en dispose. Informez aussi les équipes de l’emplacement du matériel et du plan d’urgence." },
+    { q: "La maintenance est-elle incluse dans la location ?", a: "Les huit formules de location sont hors maintenance. Les électrodes et la batterie sont fournies à la livraison. Le devis précise leurs conditions de renouvellement." },
+    { q: "Que change 2027 pour la formation ?", a: "La période transitoire pour dispenser les cours reconnus par le SRC selon les lignes directrices 2021 prend fin le 31 décembre 2026. Dès 2027, le référentiel de cours est celui des lignes directrices 2025." },
   ],
-
-  ctaTitle: "Équipez votre entreprise dès aujourd'hui",
-  ctaText: `Achat dès ${formatChfPrice(minPrice)} hors TVA ou location ${rentalStartingPrice.fr}. Livraison 48h et conseil personnalisé.`,
-  ctaButton: "Demander un devis gratuit",
+  finalTitle: "Un devis adapté à vos locaux et à vos équipes",
 }
 
 const de: EnterpriseContent = {
   lang: "de",
-  canonical: "https://www.cardiopro.ch/de/defibrillator-betriebe/",
-
-  metaTitle: "Defibrillator für Betriebe: Kauf oder Miete | CardioPro",
-  metaDescription:
-    `Defibrillator für Betriebe. Kauf ab ${formatChfPrice(minPrice)} netto oder Miete ${rentalStartingPrice.de}. Jetzt Offerte anfragen.`,
-  ogTitle: "Defibrillator für Betriebe: Kauf oder Miete | CardioPro",
-  ogDescription:
-    `Defibrillator für Betriebe. Kauf ab ${formatChfPrice(minPrice)} netto oder Miete ${rentalStartingPrice.de}. Jetzt Offerte anfragen.`,
-
+  canonical: swissHost + enterprisePagePath.de,
+  metaTitle: titles.de, metaDescription: descriptions.de, ogTitle: titles.de, ogDescription: descriptions.de,
+  heroTitle: "Defibrillator für Betriebe",
+  heroSub: "Klären Sie, was Ihr Unternehmen für die Erste Hilfe vorsehen muss. Vergleichen Sie Kauf und Miete und wählen Sie einen passenden AED für Ihr Büro, Ihre Werkstatt oder mehrere Standorte.",
   breadcrumbHome: "Startseite",
-  breadcrumbParent: "Unsere Angebote",
-  breadcrumbCurrentShort: "Defibrillator für Betriebe",
-
-  heroTitle: "Defibrillator für Betriebe und Firmen in der Schweiz",
-  heroSub: `Statten Sie Ihren Betrieb mit einem Defibrillator aus: ab ${formatChfPrice(minPrice)} netto beim Kauf oder Miete ${rentalStartingPrice.de}. Lieferung innerhalb von 48 Stunden. Über 20 000 Profis ausgestattet, Angebot innerhalb 24h.`,
-  heroPills: ["20 000+ Profis", "Lieferung 48h", "Angebot 24h"],
-
-  formTitle: "Kostenloses Angebot in 24h",
-  formSubtitle: "Unverbindlich · Antwort garantiert",
-  formName: "Vollständiger Name",
-  formCompany: "Unternehmen / Einrichtung",
-  formCompanyPlaceholder: "Unternehmen / Einrichtung",
-  formPhone: "Telefon",
-  formEmail: "Geschäftliche E-Mail-Adresse",
-  formSubmit: "Mein kostenloses Angebot erhalten",
-  formLegal: "🔒 Ihre Daten bleiben vertraulich",
+  formTitle: "Offerte anfragen",
+  formSubtitle: "Beratung für Ihren Standort und eine unverbindliche Offerte.",
+  formName: "Vollständiger Name", formCompany: "Unternehmen", formPhone: "Telefon",
+  formEmail: "Geschäftliche E-Mail", formNeed: "Ihr Vorhaben",
+  formChoices: ["Beratung zur AED-Auswahl", "Kauf", "Miete", "Ausstattung mehrerer Standorte"],
+  formSubmit: "Offerte erhalten", formLegal: "Wir verwenden Ihre Kontaktdaten zur Beantwortung Ihrer Anfrage.",
   formSubject: "Angebot CardioPro Schweiz — Defibrillator Betriebe (DE)",
-
-  whyTitle: "Warum Ihren Betrieb ausstatten?",
-  whyParagraphs: [
-    `Bei einem Herzstillstand am Arbeitsplatz zählt jede Minute: ohne frühe Defibrillation sinken die Überlebenschancen um 10 % pro Minute. Ein AED in Ihren Räumlichkeiten zeigt konkretes Engagement und stärkt Ihr Image als verantwortungsvoller Arbeitgeber.`,
-    `In der Schweiz gibt es keine bundesweite Pflicht, aber SUVA und Schweizerische Herzstiftung empfehlen die Installation in Betrieben mit vielen Mitarbeitenden. Der Arbeitgeber hat eine Schutzpflicht (Art. 328 OR, ArG): ein AED gehört zu einer dokumentierten Präventionsstrategie. Klären Sie kantonale Anforderungen mit Ihrem Betriebsarzt.`,
+  legalTitle: "Ist ein Defibrillator im Betrieb Pflicht?",
+  legalAnswer: legalAnswer.de,
+  duties: duties.de, timeline: timeline.de, sources: sources.de,
+  offersTitle: "Kauf oder Miete für Ihren Betrieb",
+  offers: [
+    { title: "Kauf", price: buyPrice.de, terms: "Das Gerät gehört Ihrem Betrieb.", usage: "Geeignet für einen dauerhaften Standort. Planen Sie Verbrauchsmaterial, Wartung und Zubehör passend zum Gerät und Einsatzort ein.", href: pricePagePath.de, label: `${count} Modelle vergleichen` },
+    { title: "Miete", price: rentPrice.de, terms: rentTerms.de, usage: "Acht Laufzeiten von 1 bis 60 Monaten. Vergleichen Sie die Monatsraten und die Bedingungen für den Ersatz des Verbrauchsmaterials in der Offerte.", href: rentalPath.de, label: "Die acht Mietlaufzeiten ansehen" },
   ],
-  whyBenefits: [
-    { title: "Minuten, die zählen", text: "Ein AED in weniger als 3 Gehminuten erreichbar kann die Überlebenschancen bei Herzstillstand am Arbeitsplatz verdoppeln." },
-    { title: "Arbeitgeberimage", text: "Sichtbare Ausstattung beruhigt Mitarbeitende, Kunden und Besucher. Ein starkes Signal für Prävention und soziale Verantwortung." },
-    { title: "Rechtlicher Rahmen CH", text: "Keine Bundespflicht, aber SUVA-, SRC- und MSST-Empfehlungen. Antizipieren Sie Erwartungen Ihres Kantons und Ihrer Unfallversicherung." },
-    { title: "Kontrolliertes Budget", text: `Kauf ab ${formatChfPrice(minPrice)} netto oder Miete ${rentalStartingPrice.de}.` },
+  sitesTitle: "Welche Ausstattung passt zu Ihrem Standort?",
+  siteColumns: ["Standort", "Was Sie prüfen sollten", "Mögliche Ausstattung"],
+  sites: [
+    ["Büro oder KMU", "Zugang von den belegten Bereichen, Sichtbarkeit und Abdeckung der Arbeitszeiten.", "Ein kompaktes Gerät an einem gut erkennbaren Durchgang, passend zu den tatsächlichen Wegen."],
+    ["Werkstatt, Lager oder Industrie", "Abgelegene Bereiche, Nachtschichten, Staub, Feuchtigkeit oder Temperaturschwankungen.", "Ein AED mit geeignetem Schutz für die Lagerbedingungen. Prüfen Sie die Abdeckung aller Bereiche."],
+    ["Baustelle oder temporärer Standort", "Wechselnde Einsatzorte, Zugang für Rettungsdienste und Dauer des Bedarfs.", "Eine passende Mietlaufzeit und ein im Rettungskonzept festgelegter Aufbewahrungsort."],
+    ["Mehrere Stockwerke oder Standorte", "Laufwege, Zugangskarten, unterschiedliche Arbeitszeiten und Zuständigkeiten je Gebäude.", "Verteilen Sie die Geräte nach einer Überprüfung der Wege. Eine Fernüberwachung kann die Geräteverwaltung erleichtern."],
   ],
-
-  distributorTitle: "Autorisierter Händler",
-  distributors,
-
-  buyRentTitle: "Kauf oder Miete: zwei Lösungen für Ihren Betrieb",
-  buyRentIntro:
-    "Je nach Liquidität und Planungshorizont eignen sich Kauf oder Miete. CardioPro begleitet Sie in beiden Fällen mit Lieferung 48h und persönlicher Beratung.",
-  buyRentCards: [
-    {
-      title: "Kauf",
-      price: `Ab ${formatChfPrice(minPrice)} netto`,
-      features: [
-        "Eigentum am Gerät",
-        "31 Modelle verglichen",
-        "Lieferung 48h inklusive",
-        "Abschreibbares Investment",
-      ],
-      linkHref: "/de/defibrillator-kaufen/",
-      linkLabel: "vergleichen Sie die Preise von 31 Defibrillatoren",
-    },
-    {
-      title: "Miete",
-      price: rentalStartingPrice.de,
-      features: [
-        "Elektroden und Batterie bei Lieferung",
-        "Feste Monatsraten",
-        "8 Laufzeiten von 1 bis 60 Monaten",
-        "Lieferung 48h inklusive",
-      ],
-      linkHref: "/de/defibrillator-mieten/",
-      linkLabel: "entdecken Sie die 8 Mietformeln",
-      featured: true,
-      badge: "Am beliebtesten",
-    },
+  productsTitle: "Drei Modelle im Vergleich",
+  products: featuredProducts("de"),
+  checklistTitle: "Installation in vier Schritten vorbereiten",
+  checklist: [
+    { title: "Jeden Standort beurteilen", text: "Ermitteln Sie die genutzten Bereiche, die Arbeitszeiten, besondere Gefährdungen und den Zugang für Rettungsdienste." },
+    { title: "Aufstellungsort wählen", text: "Prüfen Sie die Wege. Wählen Sie einen sichtbaren, während der Betriebszeiten zugänglichen Ort. Beachten Sie die Lagerbedingungen des Herstellers." },
+    { title: "Informieren und schulen", text: "Nehmen Sie den AED ins Notfallkonzept auf, informieren Sie die Teams über den Standort und planen Sie die Ausbildung der Ersthelfenden." },
+    { title: "Kontrollen organisieren", text: "Bestimmen Sie eine verantwortliche Person, kontrollieren Sie die Fristen für Elektroden und Batterie und planen Sie die Wiederinbetriebnahme nach einem Einsatz." },
   ],
-
-  segmentsTitle: "Welcher Defibrillator für Ihre Struktur?",
-  segmentsIntro:
-    "Jeder Einrichtungstyp hat andere Anforderungen: Belegschaft, Umgebung, Budget. Hier unsere Empfehlungen nach Segment.",
-  segments: [
-    {
-      title: "KMU & Büros",
-      text: "Für ein Büro oder KMU mit 10 bis 50 Personen genügt ein kompakter, leiser AED. Wandmontage an einem Durchgangsort mit klarer Beschilderung.",
-      model: "Empfohlenes Modell: HeartSine 360P oder iAED-S1",
-    },
-    {
-      title: "Industrie & Baustellen",
-      text: "Staubige oder feuchte Umgebungen: IP56 und Außengehäuse bevorzugen. Ideal für Produktionshallen, Werkstätten und temporäre Baustellen.",
-      model: "Empfohlenes Modell: HeartSine 500P (IP56)",
-    },
-    {
-      title: "Vereine & Sportclubs",
-      text: `Sporthallen und Vereine: ein AED für die Öffentlichkeit, ohne Vorschulung nutzbar. <a href="/de/defibrillator-vereine/" ${linkClass}>Lösungen für Vereine und Sportclubs</a>.`,
-      model: "Empfohlenes Modell: HeartSine 360P",
-    },
-    {
-      title: "Arztpraxen",
-      text: "Arztpraxen und paramedizinische Praxen: Zuverlässigkeit, lange Garantie und CE/FDA-Konformität. Halbautomatisch, wenn geschultes Personal anwesend ist.",
-      model: "Empfohlenes Modell: Mediana A16 oder Schiller FRED PA-1",
-    },
-    {
-      title: "Gemeinden & Kollektivitäten",
-      text: "Gemeindehäuser, Schulen und öffentliche Gebäude: Langzeitmiete glättet das Budget. Große Standorte können mehrere Geräte benötigen.",
-      model: "Empfohlenes Modell: HeartSine 500P — Miete 48 oder 60 Monate",
-    },
-  ],
-
-  legalTitle: "Defibrillator-Pflicht in der Schweiz?",
-  legalBluf: legalDe.bluf,
-  legalParagraphs: [legalDe.p1, legalDe.p2],
-
-  servicesTitle: "Installation, Schulung und Wartung",
-  services: [
-    {
-      title: "Lieferung 48h + Wandmontage",
-      text: "Versand innerhalb 48h in der ganzen Schweiz. Komplettpaket: AED, Elektroden, Batterie, Wandgehäuse und Beschilderung. Sofort einsatzbereit.",
-    },
-    {
-      title: "Einführung für das Team",
-      text: "Der vollautomatische AED ist ohne Vorschulung nutzbar dank Sprachanweisungen. Die SUVA empfiehlt dennoch eine Sensibilisierung der Betriebssanitäter, wenn ein Gerät installiert ist.",
-    },
-    {
-      title: "Wartung & Verbrauchsmaterial",
-      text: `Beim Kauf rechnen Sie mit ${formatChfPrice(eurToChf(150))} bis ${formatChfPrice(eurToChf(300))} netto/Jahr für Wartung. Die <a href="/de/defibrillator-mieten/" ${linkClass}>Defibrillator-Miete</a> gilt ohne Wartung. Elektroden und Batterie sind bei Lieferung dabei.`,
-    },
-  ],
-
-  stats: fr.stats.map((s, i) => ({
-    value: s.value,
-    label: ["Ausgestattete Profis", "Lieferung in der ganzen Schweiz", "Angebotsantwort"][i],
-  })),
-  clientsTitle: "Sie vertrauen uns",
-  clients,
-
-  faqTitle: "Häufige Fragen — Defibrillator für Betriebe",
+  faqTitle: "Häufige Fragen von Betrieben",
   faq: [
-    {
-      q: "Ist ein Defibrillator im Betrieb in der Schweiz Pflicht?",
-      a: `${legalDe.bluf} Die OLT3 (Art. 36) regelt Erste Hilfe; der AED steht seit 2017 nicht mehr im Mindest-Inventar. Der Arbeitgeber hat eine Schutzpflicht (Art. 328 OR). SUVA empfiehlt AED in Betrieben mit vielen Mitarbeitenden. Klären Sie mit Betriebsarzt und SUVA-Berater.`,
-    },
-    {
-      q: "Was kostet ein Defibrillator für ein Unternehmen?",
-      a: `Ab ${formatChfPrice(minPrice)} netto beim Kauf (Gehäuse und Beschilderung inklusive) oder Miete ${rentalStartingPrice.de}. <a href="/de/defibrillator-kaufen/" ${linkClass}>Vergleichen Sie die Preise von 31 Defibrillatoren</a> für das passende Modell.`,
-    },
-    {
-      q: "Kaufen oder mieten für meinen Betrieb?",
-      a: `Kauf eignet sich bei sofortigem Budget und Abschreibungswunsch. Die Miete verteilt das Budget über die gewählte Laufzeit, ohne Wartung. <a href="/de/defibrillator-mieten/" ${linkClass}>Entdecken Sie die 8 Mietformeln</a> und vergleichen Sie mit unseren <a href="/de/defibrillator-kaufen/" ${linkClass}>Kaufpreisen</a>.`,
-    },
-    {
-      q: "Ist die Miete steuerlich absetzbar?",
-      a: "Grundsätzlich ja: jede Mietrate wird in der Regel als Betriebsaufwand verbucht, im Gegensatz zum aktivierten Kauf mit Abschreibung. Die genauen Modalitäten hängen von Kanton und Steuerregime ab. Klären Sie mit Ihrem Treuhänder.",
-    },
-    {
-      q: "Welcher Defibrillator für ein KMU oder Büro?",
-      a: "Für Büro oder KMU genügt ein kompakter, leiser AED: HeartSine 360P oder iAED-S1 ab CHF 1 090.– netto. Installieren Sie ihn an einem Ort, der von überall im Gebäude in weniger als 3 Gehminuten erreichbar ist.",
-    },
-    {
-      q: "Welcher Defibrillator für einen Verein oder Sportclub?",
-      a: `Sportvereine profitieren von einem vollautomatischen AED ohne Vorschulung: HeartSine 360P empfohlen. Sehen Sie unsere Seite <a href="/de/defibrillator-vereine/" ${linkClass}>Defibrillator für Vereine und Sportvereine</a> für vereinsgerechte Formeln.`,
-    },
-    {
-      q: "Gibt es Subventionen für Unternehmen?",
-      a: "Einige Gemeinden, Kantone oder Versicherungen bieten punktuelle Hilfen, aber kein einheitliches Bundesprogramm. Die Bedingungen variieren je nach Standort. Eine Subventionsseite folgt unter /de/subventionen-defibrillator/. Erkundigen Sie sich bei Ihrer Gemeinde oder Unfallversicherung.",
-    },
-    {
-      q: "Müssen Mitarbeitende geschult werden?",
-      a: "Nein für den vollautomatischen AED: das Gerät führt Schritt für Schritt an. SUVA empfiehlt jedoch Sensibilisierung der Betriebssanitäter bei installiertem AED. CardioPro bietet Schulungen gemäss Swiss Resuscitation Council (SRC).",
-    },
-    {
-      q: "Wo den Defibrillator in den Räumlichkeiten installieren?",
-      a: "Installieren Sie den AED sichtbar und zugänglich, weniger als 3 Gehminuten von jedem Punkt im Gebäude. Vermeiden Sie verschlossene Räume. Das Wandgehäuse mit Beschilderung sollte auf Erwachsenenhöhe ohne Hindernis stehen.",
-    },
-    {
-      q: "Wie viele Defibrillatoren für einen grossen Standort?",
-      a: "Die 3-Minuten-Regel gilt: ein grosser Industriestandort oder Campus kann mehrere Geräte benötigen. CardioPro erstellt eine kostenlose Standortanalyse für Anzahl und Platzierung.",
-    },
-    {
-      q: "Wer übernimmt die Wartung?",
-      a: `Beim Kauf übernimmt CardioPro den SAV mit Intervention innerhalb 72h. Verbrauchsmaterial liegt bei Ihnen. Bei der <a href="/de/defibrillator-mieten/" ${linkClass}>Miete</a> ist die Wartung separat einzuplanen. Die Offerte nennt die Ersatzbedingungen für Verbrauchsmaterial.`,
-    },
-    {
-      q: "Welche Lieferzeit in der Schweiz?",
-      a: "CardioPro liefert innerhalb 48h in der ganzen Schweiz. Das Paket ist einsatzbereit: Defibrillator, Elektroden, Batterie, Wandgehäuse und Beschilderung. Persönliches Angebot innerhalb 24h.",
-    },
+    { q: "Ist ein Defibrillator am Arbeitsplatz Pflicht?", a: legalAnswer.de },
+    { q: "Was kostet ein Defibrillator für Betriebe?", a: `Der Kaufpreis beginnt bei ${formatChfPrice(minPrice)} exkl. MwSt. Die Miete beginnt ${rentalStartingPrice.de}. Zubehör und Leistungen sind in der Offerte aufgeführt.` },
+    { q: "Wie viele AED braucht mein Betrieb?", a: "Prüfen Sie genutzte Bereiche, Stockwerke, Arbeitszeiten und Zugänge. Testen Sie, wie lange es dauert, die Bereiche zu erreichen und den AED beim Einsatz einzubeziehen. Das Erste-Hilfe-Konzept bestimmt die Verteilung." },
+    { q: "Müssen Ersthelfende im Umgang mit dem AED geschult sein?", a: "Nach der SECO-Wegleitung gehört die Handhabung des AED zur Ausbildung der Ersthelfenden, wenn ein Gerät vorhanden ist. Informieren Sie auch die Teams über den Standort und das Notfallkonzept." },
+    { q: "Ist die Wartung in der Miete inbegriffen?", a: "Die acht Mietlaufzeiten gelten ohne Wartung. Elektroden und Batterie sind bei Lieferung dabei. Die Ersatzbedingungen stehen in der Offerte." },
+    { q: "Was ändert sich 2027 bei der Ausbildung?", a: "Die Übergangsfrist für die Durchführung SRC-anerkannter Kurse nach den Guidelines 2021 endet am 31. Dezember 2026. Ab 2027 gelten für diese Kurse die Guidelines 2025." },
   ],
-
-  ctaTitle: "Statten Sie Ihren Betrieb noch heute aus",
-  ctaText: `Kauf ab ${formatChfPrice(minPrice)} netto oder Miete ${rentalStartingPrice.de}. Lieferung 48h und persönliche Beratung.`,
-  ctaButton: "Kostenloses Angebot anfordern",
+  finalTitle: "Eine Offerte passend zu Ihren Räumen und Teams",
 }
 
 export const enterpriseContent: Record<Locale, EnterpriseContent> = { fr, de }
 
-function buildEnterpriseBreadcrumbSchema(c: EnterpriseContent) {
-  return {
-    "@type": "BreadcrumbList",
-    "@id": `${c.canonical}#breadcrumb`,
-    itemListElement: [
-      {
-        "@type": "ListItem",
-        position: 1,
-        name: c.breadcrumbHome,
-        item: `https://www.cardiopro.ch/${c.lang}/`,
-      },
-      {
-        "@type": "ListItem",
-        position: 2,
-        name: c.breadcrumbParent,
-      },
-      {
-        "@type": "ListItem",
-        position: 3,
-        name: c.breadcrumbCurrentShort,
-        item: c.canonical,
-      },
-    ],
-  }
-}
-
 export function buildEnterpriseJsonLd(c: EnterpriseContent) {
-  const inLanguage = c.lang === "fr" ? "fr-CH" : "de-CH"
+  const isFr = c.lang === "fr"
+  const breadcrumbId = `${c.canonical}#breadcrumb`
+  const serviceId = `${c.canonical}#service`
 
   return {
     "@context": "https://schema.org",
@@ -558,73 +251,45 @@ export function buildEnterpriseJsonLd(c: EnterpriseContent) {
         url: c.canonical,
         name: c.metaTitle,
         description: c.metaDescription,
-        inLanguage,
+        inLanguage: isFr ? "fr-CH" : "de-CH",
         datePublished: CONTENT_DATE_PUBLISHED,
-        dateModified: CONTENT_DATE_MODIFIED,
+        dateModified: enterpriseUpdated,
         isPartOf: { "@id": WEBSITE_ID },
         about: { "@id": ORGANIZATION_ID },
-        breadcrumb: { "@id": `${c.canonical}#breadcrumb` },
-        mainEntity: { "@id": `${c.canonical}#service` },
-        speakable: {
-          "@type": "SpeakableSpecification",
-          cssSelector: ["h1", ".hero-intro"],
-        },
+        breadcrumb: { "@id": breadcrumbId },
+        mainEntity: { "@id": serviceId },
+        citation: c.sources.map(({ href }) => href),
       },
-      buildEnterpriseBreadcrumbSchema(c),
+      {
+        "@type": "BreadcrumbList",
+        "@id": breadcrumbId,
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: c.breadcrumbHome, item: `${swissHost}/${c.lang}/` },
+          { "@type": "ListItem", position: 2, name: c.heroTitle, item: c.canonical },
+        ],
+      },
       {
         "@type": "Service",
-        "@id": `${c.canonical}#service`,
-        name:
-          c.lang === "fr"
-            ? "Équipement d'entreprises en défibrillateurs"
-            : "Defibrillator-Ausstattung für Betriebe",
+        "@id": serviceId,
+        name: c.heroTitle,
         description: c.metaDescription,
-        serviceType:
-          c.lang === "fr"
-            ? "Vente et location de dispositifs médicaux"
-            : "Verkauf und Miete von Medizinprodukten",
         provider: { "@id": ORGANIZATION_ID },
         areaServed: { "@type": "Country", name: "Switzerland" },
-        audience: {
-          "@type": "BusinessAudience",
-          name:
-            c.lang === "fr"
-              ? "Entreprises, associations et collectivités suisses"
-              : "Schweizer Unternehmen, Vereine und Kollektivitäten",
-        },
+        audience: { "@type": "BusinessAudience", name: isFr ? "Entreprises" : "Betriebe" },
         hasOfferCatalog: {
           "@type": "OfferCatalog",
-          name:
-            c.lang === "fr"
-              ? "Offres défibrillateur entreprise"
-              : "Defibrillator-Angebote für Betriebe",
-          itemListElement: [
-            {
-              "@type": "Offer",
-              name: c.lang === "fr" ? "Achat" : "Kauf",
-              price: String(minPrice),
-              priceCurrency,
-              description:
-                c.lang === "fr"
-                  ? `Achat dès ${formatChfPrice(minPrice)} hors TVA`
-                  : `Kauf ab ${formatChfPrice(minPrice)} netto`,
-            },
-            {
-              "@type": "Offer",
-              name: c.lang === "fr" ? "Location" : "Miete",
-              price: String(rentalMonthlyChf[60]),
-              priceCurrency,
-              description:
-                c.lang === "fr"
-                  ? `Location ${rentalStartingPrice.fr}`
-                  : `Miete ${rentalStartingPrice.de}`,
-            },
-          ],
+          name: c.offersTitle,
+          itemListElement: c.offers.map((offer, index) => ({
+            "@type": "Offer",
+            name: offer.title,
+            url: swissHost + offer.href,
+            price: index === 0 ? minPrice : rentalMonthlyChf[60],
+            priceCurrency,
+            description: `${offer.price}. ${offer.terms}`,
+          })),
         },
       },
       buildFaqSchema(c.canonical, c.lang, c.faq),
     ],
   }
 }
-
-export { formatChfPrice }

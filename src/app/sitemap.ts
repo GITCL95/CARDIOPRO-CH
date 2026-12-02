@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next"
 import { devicePath, pricePagePath, swissHost } from "@/lib/device-paths"
+import { enterprisePagePath, enterpriseUpdated } from "@/lib/enterprise"
 import { productsFr } from "@/lib/pricing-products"
 
 const lastCatalogueUpdate = "2026-12-02"
@@ -9,7 +10,7 @@ const pairs = [
   ["/fr/", "/de/", lastCatalogueUpdate],
   [pricePagePath.fr, pricePagePath.de, lastCatalogueUpdate],
   ["/fr/location-defibrillateur/", "/de/defibrillator-mieten/", lastOriginalUpdate],
-  ["/fr/defibrillateur-entreprise/", "/de/defibrillator-betriebe/", lastOriginalUpdate],
+  [enterprisePagePath.fr, enterprisePagePath.de, enterpriseUpdated],
   ["/fr/defibrillateur-particulier/", "/de/defibrillator-privat/", lastOriginalUpdate],
   ["/fr/defibrillateur-association/", "/de/defibrillator-vereine/", lastOriginalUpdate],
   ["/fr/a-propos/", "/de/ueber-uns/", lastOriginalUpdate],
