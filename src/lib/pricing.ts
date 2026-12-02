@@ -26,8 +26,8 @@ export function formatChfPrice(value: number): string {
 const { minPrice, maxPrice, minCost4y, maxCost4y, count, estimateCount } = pricingRangeChf
 const minimumPriceInTitle = minPrice.toLocaleString("fr-FR")
 const pricingTitles = {
-  fr: `Prix des défibrillateurs en Suisse dès ${minimumPriceInTitle} CHF HT`,
-  de: `Defibrillator-Preise in der Schweiz ab CHF ${minimumPriceInTitle} netto`,
+  fr: `Prix des défibrillateurs dès ${minimumPriceInTitle} CHF HT`,
+  de: `Defibrillator-Preise ab CHF ${minimumPriceInTitle} netto`,
 }
 const cost4yRangeLabel = `${formatChfPrice(minCost4y)} et ${formatChfPrice(maxCost4y)}`
 const cost4yRangeLabelDe = `${formatChfPrice(minCost4y)} und ${formatChfPrice(maxCost4y)}`
