@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next"
+import { associationPagePath, associationUpdated } from "@/lib/association"
 import { devicePath, pricePagePath, swissHost } from "@/lib/device-paths"
 import { enterprisePagePath, enterpriseUpdated } from "@/lib/enterprise"
 import { productsFr } from "@/lib/pricing-products"
@@ -12,7 +13,7 @@ const pairs = [
   ["/fr/location-defibrillateur/", "/de/defibrillator-mieten/", lastOriginalUpdate],
   [enterprisePagePath.fr, enterprisePagePath.de, enterpriseUpdated],
   ["/fr/defibrillateur-particulier/", "/de/defibrillator-privat/", lastOriginalUpdate],
-  ["/fr/defibrillateur-association/", "/de/defibrillator-vereine/", lastOriginalUpdate],
+  [associationPagePath.fr, associationPagePath.de, associationUpdated],
   ["/fr/a-propos/", "/de/ueber-uns/", lastOriginalUpdate],
   ["/fr/contact/", "/de/kontakt/", lastOriginalUpdate],
 ] as const

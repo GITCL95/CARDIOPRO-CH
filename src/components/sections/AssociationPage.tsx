@@ -1,49 +1,152 @@
-"use client"
-
+import Image from "next/image"
 import Link from "next/link"
-import { ArrowRight, Check, Heart, Shield, Trophy, Users } from "lucide-react"
-import type { Translations } from "@/lib/translations"
-import type { AssociationContent } from "@/lib/association"
-import { Navbar } from "@/components/sections/InstitutionalSite"
+import { ArrowDown, ArrowRight, ChevronDown, ExternalLink, HeartPulse, MapPin, ShieldCheck, Wallet } from "lucide-react"
 import { Footer } from "@/components/sections/InstitutionalBelowFold"
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from "@/components/ui/accordion"
-import { cn } from "@/lib/utils"
+import { Navbar } from "@/components/sections/InstitutionalSite"
 import { QuoteButton, QuoteModalProvider } from "@/components/shared/QuoteModal"
+import { associationPagePath, type AssociationContent } from "@/lib/association"
+import type { Translations } from "@/lib/translations"
 
-interface AssociationPageProps {
-  t: Translations
-  c: AssociationContent
+const container = "mx-auto max-w-7xl px-5 sm:px-8"
+const section = "scroll-mt-24 py-14 md:py-20"
+const title = "max-w-[26ch] font-display text-3xl font-extrabold leading-[1.12] tracking-tight text-[#021647] sm:text-[2.6rem]"
+const primary = "inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[#c42634] px-6 py-3 text-sm font-bold text-white transition-colors hover:bg-[#a51e2a] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#c42634]"
+const field = "block min-h-12 w-full rounded-lg border border-[#b7c4d7] bg-[#f9fbff] px-3 py-2.5 text-base text-[#152849] focus:border-[#0e3a82] focus:outline-2 focus:outline-offset-1 focus:outline-[#0e3a82] sm:text-sm"
+const badges = {
+  blue: "bg-[#eaf1fb] text-[#214a7d]",
+  green: "bg-[#e5f3ea] text-[#235a40]",
+  amber: "bg-[#fff0d5] text-[#754708]",
 }
 
-function SectionTitle({ children }: { children: React.ReactNode }) {
-  return (
-    <div className="flex items-center gap-3">
-      <span className="h-8 w-1 shrink-0 rounded-full bg-[#E63946]" aria-hidden="true" />
-      <h2 className="font-display text-3xl font-semibold leading-tight tracking-tight text-[#1A1D23] sm:text-4xl">
-        {children}
-      </h2>
-    </div>
-  )
-}
+export default function AssociationPage({ t, c }: { t: Translations; c: AssociationContent }) {
+  const fr = c.lang === "fr"
+  const { lang, canonical, formSubtitle, formName, formPhone, formEmail, formSubmit, formLegal, formSubject } = c
+  const quote = { lang, canonical, formSubtitle, formName, formPhone, formEmail, formSubmit, formLegal, formSubject }
 
-export default function AssociationPage({ t, c }: AssociationPageProps) {
   return (
-    <QuoteModalProvider c={c}>
-      <div className="min-h-screen bg-white text-[#1A1D23]">
-        <Navbar t={t} />
+    <QuoteModalProvider c={quote}>
+      <div className="min-h-screen bg-white text-[#1a2f4d]">
+        <Navbar t={{ ...t, langAltHref: associationPagePath[fr ? "de" : "fr"] }} currentLocaleHref={associationPagePath[c.lang]} />
         <main id="main-content">
           <Hero c={c} />
-          <WhySection c={c} />
-          <BuyRentSection c={c} />
-          <SportsSection c={c} />
-          <FundingSection c={c} />
-          <FaqBlock c={c} />
-          <FinalCta c={c} />
+          <section id="obligation" aria-labelledby="club-obligation" className={section}>
+            <div className={container}>
+              <div className="grid gap-5 lg:grid-cols-[0.8fr_1fr] lg:items-center lg:gap-12">
+                <div>
+                  <p className="mb-3 text-sm font-semibold text-[#4c5f78]">{c.reviewed}</p>
+                  <h2 id="club-obligation" className={title}>{c.rules.title}</h2>
+                </div>
+                <div className="flex gap-3 rounded-2xl border border-[#dce7f5] bg-[#eef4fc] p-5 sm:p-6">
+                  <ShieldCheck className="mt-0.5 size-5 shrink-0 text-[#234e86]" aria-hidden="true" />
+                  <p className="text-base leading-relaxed text-[#1e3557]">{c.legalAnswer}</p>
+                </div>
+              </div>
+              <GuideTable guide={c.rules} labelledBy="club-obligation" />
+              <div className="mt-8 rounded-3xl bg-[#08224b] px-5 py-7 text-white sm:px-8 sm:py-8">
+                <h3 className="font-display text-2xl font-extrabold tracking-tight sm:text-3xl">{c.updatesTitle}</h3>
+                <div className="mt-5 grid gap-3 lg:grid-cols-3">
+                  {c.updates.map(({ date, title, text, sources }) => (
+                    <article key={title} className="rounded-xl border border-[#526684] bg-[#f0f5ff]/5 p-5">
+                      <p className="text-sm font-bold text-[#ffc0bd]">{date}</p>
+                      <h4 className="mt-2 text-lg font-bold leading-snug">{title}</h4>
+                      <p className="mt-2 text-sm leading-relaxed text-[#e1eaf7]">{text}</p>
+                      <div className="mt-3">
+                        {sources.map((source) => <Reference key={source.href} source={source} inverse />)}
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </section>
+          <section id="aides" aria-labelledby="club-funding" className={section + " border-y border-[#e0eae7] bg-[#f1f7f5]"}>
+            <div className={container}>
+              <Wallet className="mb-4 size-7 text-[#346b54]" aria-hidden="true" />
+              <h2 id="club-funding" className={title}>{c.funding.title}</h2>
+              <p className="mt-4 max-w-3xl text-base leading-relaxed text-[#374e53]">{c.fundingIntro}</p>
+              <GuideTable guide={c.funding} labelledBy="club-funding" funding />
+            </div>
+          </section>
+          <section id="equipement" aria-labelledby="club-equipment" className={section}>
+            <div className={container}>
+              <MapPin className="mb-4 size-7 text-[#234e86]" aria-hidden="true" />
+              <h2 id="club-equipment" className={title}>{c.sites.title}</h2>
+              <GuideTable guide={c.sites} labelledBy="club-equipment" />
+              <h3 className="mt-10 font-display text-2xl font-bold text-[#021647]">{c.productsTitle}</h3>
+              <div className="mt-5 grid gap-4 md:grid-cols-3">
+                {c.products.map((product) => (
+                  <article key={product.href} className="flex flex-col overflow-hidden rounded-2xl border border-[#dbe4f1] bg-white shadow-sm">
+                    <div className="flex h-44 items-center justify-center border-b border-[#e5ecf6] bg-white px-5 py-4">
+                      <Image src={product.image} width={280} height={144} alt={product.label} className="h-full w-full object-contain" />
+                    </div>
+                    <div className="flex flex-1 flex-col p-5">
+                      <h4 className="font-display text-xl font-bold text-[#021647]">{product.label}</h4>
+                      <p className="mb-4 mt-2 text-sm leading-relaxed text-[#43566f]">{product.text}</p>
+                      <Link href={product.href} aria-label={c.productLink + " · " + product.label} className="mt-auto inline-flex min-h-11 items-center gap-2 text-sm font-bold text-[#173e76] hover:underline">
+                        {c.productLink}<ArrowRight className="size-4" aria-hidden="true" />
+                      </Link>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            </div>
+          </section>
+          <section id="offres" aria-labelledby="club-offers" className={section + " bg-[#f1f5fc]"}>
+            <div className={container}>
+              <h2 id="club-offers" className={title}>{c.offersTitle}</h2>
+              <div className="mt-7 grid gap-4 md:grid-cols-2">
+                {c.offers.map((offer) => (
+                  <article key={offer.href} className="flex flex-col rounded-2xl border border-[#d6e1f0] bg-white p-5 shadow-sm sm:p-7">
+                    <h3 className="font-display text-xl font-bold text-[#021647]">{offer.title}</h3>
+                    <p className="mt-4 font-display text-[clamp(1.4rem,2.8vw,2.1rem)] font-extrabold leading-tight text-[#021647]">{offer.price}</p>
+                    <p className="mt-1 text-sm font-semibold text-[#475b76]">{offer.terms}</p>
+                    <p className="mb-5 mt-4 text-sm leading-relaxed text-[#43566f]">{offer.text}</p>
+                    <Link href={offer.href} className="mt-auto inline-flex min-h-11 items-center gap-2 text-sm font-bold text-[#173e76] hover:underline">
+                      {offer.linkLabel}<ArrowRight className="size-4" aria-hidden="true" />
+                    </Link>
+                  </article>
+                ))}
+              </div>
+            </div>
+          </section>
+          <section aria-labelledby="club-checklist" className={section}>
+            <div className={container}>
+              <h2 id="club-checklist" className={title}>{c.checklistTitle}</h2>
+              <ol className="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                {c.checklist.map(({ title, text }, index) => (
+                  <li key={title} className="rounded-2xl border border-[#dbe4f1] p-5">
+                    <span aria-hidden="true" className="mb-4 grid size-9 place-items-center rounded-full bg-[#08224b] text-sm font-bold text-white">{index + 1}</span>
+                    <h3 className="font-display text-base font-bold text-[#021647]">{title}</h3>
+                    <p className="mt-2 text-sm leading-relaxed text-[#43566f]">{text}</p>
+                  </li>
+                ))}
+              </ol>
+              <div className="mt-12 grid gap-6 border-t border-[#dae4f2] pt-10 lg:grid-cols-[0.75fr_1.25fr] lg:gap-12">
+                <h2 className={title}>{c.faqTitle}</h2>
+                <div className="divide-y divide-[#dae4f2] rounded-2xl border border-[#dae4f2] bg-[#f8faff]">
+                  {c.faq.map(({ q, a }) => (
+                    <details key={q} className="group px-4 sm:px-5">
+                      <summary className="flex cursor-pointer list-none items-center justify-between gap-3 py-4 text-sm font-bold text-[#021647] [&::-webkit-details-marker]:hidden">
+                        {q}<ChevronDown className="size-5 shrink-0 group-open:rotate-180" aria-hidden="true" />
+                      </summary>
+                      <p className="pb-4 text-sm leading-relaxed text-[#43566f]">{a}</p>
+                    </details>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </section>
+          <section aria-labelledby="club-quote" className="bg-[#08224b] py-14 text-white md:py-16">
+            <div className={container + " flex flex-col items-start gap-6 lg:flex-row lg:items-center lg:justify-between"}>
+              <div>
+                <h2 id="club-quote" className="font-display text-3xl font-extrabold tracking-tight sm:text-4xl">{c.finalTitle}</h2>
+                <p className="mt-3 max-w-2xl text-base leading-relaxed text-[#e1eaf7]">{c.finalText}</p>
+              </div>
+              <QuoteButton productName="" productType="association" className={primary + " shrink-0"}>
+                {c.formSubmit}<ArrowRight className="size-4" aria-hidden="true" />
+              </QuoteButton>
+            </div>
+          </section>
         </main>
         <Footer t={t} />
       </div>
@@ -52,323 +155,125 @@ export default function AssociationPage({ t, c }: AssociationPageProps) {
 }
 
 function Hero({ c }: { c: AssociationContent }) {
+  const fr = c.lang === "fr"
+  const shortcuts = ["#obligation", "#aides", "#offres"]
+
   return (
-    <section className="relative overflow-hidden bg-[#021647] pt-24 pb-16 text-white md:pt-32 md:pb-20">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <nav
-          aria-label={c.lang === "fr" ? "Fil d'Ariane" : "Brotkrumen"}
-          className="mb-8 flex flex-wrap items-center gap-2 text-sm text-white/60"
-        >
-          <Link href={`/${c.lang}/`} className="transition-colors hover:text-white">
-            {c.breadcrumbHome}
-          </Link>
-          <span aria-hidden="true">/</span>
-          <span className="text-white/60">{c.breadcrumbParent}</span>
-          <span aria-hidden="true">/</span>
-          <span className="text-white">{c.breadcrumbCurrentShort}</span>
+    <section className="bg-[#031638] bg-[radial-gradient(ellipse_at_78%_20%,#173d6f_0%,transparent_60%)] text-white" aria-labelledby="club-title">
+      <div className={container + " pb-9 pt-7 md:pb-12 md:pt-9"}>
+        <nav aria-label={fr ? "Fil d’Ariane" : "Brotkrumennavigation"} className="flex flex-wrap items-center gap-2 text-sm text-[#cfdaed]">
+          <Link className="hover:underline" href={"/" + c.lang + "/"}>{c.breadcrumbHome}</Link>
+          <span aria-hidden="true">›</span>
+          <span aria-current="page">{c.breadcrumbCurrent}</span>
         </nav>
-
-        <div className="max-w-3xl">
-          <h1 className="font-display text-4xl font-bold leading-[0.95] tracking-tight sm:text-5xl">
-            {c.heroTitle}
-          </h1>
-
-          <p className="hero-intro mt-6 max-w-xl text-lg leading-relaxed text-white/75">
-            {c.heroSub}
-          </p>
-
-          <div className="mt-8 flex flex-wrap gap-3">
-            {c.heroPills.map((pill) => (
-              <span
-                key={pill}
-                className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/10 px-4 py-2 text-sm text-white backdrop-blur-sm"
-              >
-                <Check className="h-3.5 w-3.5 text-[#E63946]" aria-hidden="true" />
-                {pill}
-              </span>
-            ))}
+        <div className="mt-7 grid items-center gap-8 lg:grid-cols-[1fr_0.83fr] lg:gap-16">
+          <div>
+            <h1 id="club-title" className="max-w-[17ch] text-balance font-display text-[clamp(2.25rem,5vw,4.2rem)] font-extrabold leading-[1.04] tracking-tight">{c.heroTitle}</h1>
+            <p className="hero-intro mt-5 max-w-lg text-base leading-relaxed text-[#dce7f8] sm:text-lg">{c.heroSub}</p>
+            <a href="#devis" className="mt-5 inline-flex min-h-11 items-center gap-2 font-bold underline decoration-[#7186a6] underline-offset-4 hover:text-[#ffd1d5]">
+              {c.formTitle}<ArrowRight className="size-4" aria-hidden="true" />
+            </a>
           </div>
+          <HeroForm c={c} />
         </div>
+        <nav aria-label={fr ? "Dans cette page" : "Auf dieser Seite"} className="mt-8 grid gap-2 border-t border-[#516584] pt-5 sm:grid-cols-3">
+          {c.shortcuts.map((label, index) => (
+            <a key={label} href={shortcuts[index]} className="flex min-h-12 items-center justify-between gap-2 rounded-lg border border-[#526684] bg-white/5 px-4 py-2 text-sm font-bold text-[#eff5ff] hover:bg-white/15">
+              {label}<ArrowDown className="size-4 shrink-0" aria-hidden="true" />
+            </a>
+          ))}
+        </nav>
       </div>
     </section>
   )
 }
 
-function QuoteForm({ c }: { c: AssociationContent }) {
+function HeroForm({ c }: { c: AssociationContent }) {
+  const fields = [
+    { name: "nom", label: c.formName, type: "text", autoComplete: "name" },
+    { name: "entreprise", label: c.formCompany, type: "text", autoComplete: "organization" },
+    { name: "telephone", label: c.formPhone, type: "tel", autoComplete: "tel" },
+    { name: "email", label: c.formEmail, type: "email", autoComplete: "email" },
+  ]
   return (
-    <div className="rounded-lg border border-gray-200 bg-[#F8F9FC] p-6 shadow-sm sm:p-8">
-      <p className="font-display text-xl font-semibold text-[#1A1D23]">{c.formTitle}</p>
-      <p className="mt-1 text-sm text-[#4A5568]">{c.formSubtitle}</p>
-      <form
-        action="https://formspree.io/f/meendqow"
-        method="POST"
-        className="mt-6 flex flex-col gap-3"
-      >
+    <div id="devis" className="scroll-mt-24 rounded-2xl bg-white p-5 text-[#152849] shadow-xl sm:p-7">
+      <div className="flex items-start gap-3">
+        <div aria-hidden="true" className="grid size-10 shrink-0 place-items-center rounded-xl bg-[#edf3fc] text-[#173e76]">
+          <HeartPulse className="size-5" />
+        </div>
+        <div>
+          <p className="font-display text-lg font-extrabold leading-tight sm:text-xl">{c.formTitle}</p>
+          <p className="mt-1 text-sm leading-snug text-[#465b77]">{c.formSubtitle}</p>
+        </div>
+      </div>
+      <form action="https://formspree.io/f/meendqow" method="POST" aria-label={c.formTitle} className="mt-6 grid gap-x-4 gap-y-4 sm:grid-cols-2">
         <input type="hidden" name="_language" value={c.lang} />
         <input type="hidden" name="_subject" value={c.formSubject} />
         <input type="hidden" name="page" value={c.canonical} />
         <input type="text" name="_gotcha" className="hidden" tabIndex={-1} autoComplete="off" />
-
-        <input
-          required
-          type="text"
-          name="nom"
-          autoComplete="name"
-          placeholder={c.formName}
-          className="w-full rounded-lg border border-gray-200 bg-white px-4 py-3 text-sm text-[#1A1D23] placeholder:text-[#4A5568]/60 transition-all focus:border-[#E63946] focus:outline-none focus:ring-1 focus:ring-[#E63946]"
-        />
-        <input
-          required
-          type="text"
-          name="association"
-          autoComplete="organization"
-          placeholder={c.formAssociationPlaceholder}
-          className="w-full rounded-lg border border-gray-200 bg-white px-4 py-3 text-sm text-[#1A1D23] placeholder:text-[#4A5568]/60 transition-all focus:border-[#E63946] focus:outline-none focus:ring-1 focus:ring-[#E63946]"
-        />
-        <input
-          required
-          type="tel"
-          name="telephone"
-          autoComplete="tel"
-          placeholder="+41 22 518 09 36"
-          className="w-full rounded-lg border border-gray-200 bg-white px-4 py-3 text-sm text-[#1A1D23] placeholder:text-[#4A5568]/60 transition-all focus:border-[#E63946] focus:outline-none focus:ring-1 focus:ring-[#E63946]"
-        />
-        <input
-          required
-          type="email"
-          name="email"
-          autoComplete="email"
-          placeholder={c.lang === "fr" ? "contact@club.ch" : "kontakt@verein.ch"}
-          className="w-full rounded-lg border border-gray-200 bg-white px-4 py-3 text-sm text-[#1A1D23] placeholder:text-[#4A5568]/60 transition-all focus:border-[#E63946] focus:outline-none focus:ring-1 focus:ring-[#E63946]"
-        />
-
-        <button
-          type="submit"
-          className="mt-1 flex w-full items-center justify-center gap-2 rounded-full bg-[#E63946] py-3.5 text-sm font-semibold text-white transition-all hover:bg-[#E63946]/90 hover:shadow-xl hover:shadow-[#E63946]/25 active:scale-[0.98]"
-        >
-          {c.formSubmit}
-          <ArrowRight className="h-3.5 w-3.5" />
+        {fields.map(({ name, label, type, autoComplete }) => (
+          <label key={name} className="grid gap-1.5 text-sm font-semibold">
+            <span>{label} *</span>
+            <input required name={name} type={type} autoComplete={autoComplete} className={field} />
+          </label>
+        ))}
+        <label className="grid gap-1.5 text-sm font-semibold sm:col-span-2">
+          <span>{c.formNeed}</span>
+          <select name="besoin" defaultValue="" className={field}>
+            <option value="">{c.formPlaceholder}</option>
+            {c.formChoices.map((choice) => <option key={choice} value={choice}>{choice}</option>)}
+          </select>
+        </label>
+        <button type="submit" className={primary + " mt-1 w-full sm:col-span-2"}>
+          {c.formSubmit}<ArrowRight className="size-4 shrink-0" aria-hidden="true" />
         </button>
-        <p className="text-center text-xs text-[#4A5568]">{c.formLegal}</p>
+        <p className="text-center text-xs text-[#465b77] sm:col-span-2">{c.formLegal}</p>
       </form>
     </div>
   )
 }
 
-function WhySection({ c }: { c: AssociationContent }) {
-  const icons = [Trophy, Heart, Users, Shield]
+function Reference({ source, inverse = false }: { source: { href: string; label: string }; inverse?: boolean }) {
   return (
-    <section className="bg-white py-16 lg:py-24" aria-labelledby="why-title">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="grid gap-12 lg:grid-cols-2 lg:gap-16">
-          <div>
-            <SectionTitle>
-              <span id="why-title">{c.whyTitle}</span>
-            </SectionTitle>
-            <div className="mt-6 space-y-4 text-base leading-relaxed text-[#4A5568]">
-              {c.whyParagraphs.map((p) => (
-                <p key={p.slice(0, 40)}>{p}</p>
-              ))}
-            </div>
-
-            <div className="mt-10 grid gap-6 sm:grid-cols-2">
-              {c.whyBenefits.map((benefit, i) => {
-                const Icon = icons[i] ?? Check
-                return (
-                  <div key={benefit.title} className="flex gap-4">
-                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#E63946]/10">
-                      <Icon className="h-5 w-5 text-[#E63946]" aria-hidden="true" />
-                    </div>
-                    <div>
-                      <h3 className="font-display text-base font-semibold tracking-tight text-[#1A1D23]">
-                        {benefit.title}
-                      </h3>
-                      <p className="mt-1 text-sm leading-relaxed text-[#4A5568]">{benefit.text}</p>
-                    </div>
-                  </div>
-                )
-              })}
-            </div>
-          </div>
-
-          <QuoteForm c={c} />
-        </div>
-      </div>
-    </section>
+    <a href={source.href} className={"inline-flex items-center gap-1.5 text-xs font-bold underline decoration-current underline-offset-4 " + (inverse ? "text-[#dceaff] hover:text-white" : "text-[#244d85] hover:text-[#0a2b5a]")}>
+      {source.label}<ExternalLink className="size-3 shrink-0" aria-hidden="true" />
+    </a>
   )
 }
 
-function BuyRentSection({ c }: { c: AssociationContent }) {
+function GuideTable({ guide, labelledBy, funding = false }: { guide: AssociationContent["rules"]; labelledBy: string; funding?: boolean }) {
+  const head = funding ? "bg-[#174737]" : "bg-[#08224b]"
+  const alt = funding ? "md:even:bg-[#f0f7f3]" : "md:even:bg-[#f4f7fc]"
+  const stackedLabel = "mb-1 block text-xs font-bold text-[#47627f] md:hidden"
+
   return (
-    <section className="bg-white py-16 lg:py-24" aria-labelledby="buy-rent-title">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <SectionTitle>
-          <span id="buy-rent-title">{c.buyRentTitle}</span>
-        </SectionTitle>
-        <p className="mt-5 max-w-3xl text-base leading-relaxed text-[#4A5568]">{c.buyRentIntro}</p>
-
-        <div className="mt-10 grid gap-6 md:grid-cols-2">
-          {c.buyRentCards.map((card) => (
-            <div
-              key={card.title}
-              className={cn(
-                "relative rounded-lg border bg-[#F8F9FC] p-8",
-                card.featured ? "border-[#E63946]" : "border-gray-200",
-              )}
-            >
-              {card.badge && (
-                <span className="mb-4 inline-flex rounded-full bg-[#E63946]/10 px-2 py-1 text-[11px] font-semibold uppercase tracking-wider text-[#E63946]">
-                  {card.badge}
-                </span>
-              )}
-              <h3 className="font-display text-xl font-semibold tracking-tight text-[#1A1D23]">
-                {card.title}
-              </h3>
-              <p className="mt-2 font-display text-2xl font-bold text-[#021647]">{card.price}</p>
-              <ul className="mt-6 space-y-3">
-                {card.features.map((feature) => (
-                  <li key={feature} className="flex items-start gap-2 text-sm text-[#4A5568]">
-                    <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#E63946]" aria-hidden="true" />
-                    {feature}
-                  </li>
-                ))}
-              </ul>
-              <p className="mt-6">
-                <Link
-                  href={card.linkHref}
-                  className="font-semibold text-[#0E3A82] hover:underline"
-                >
-                  {card.linkLabel}
-                </Link>
-              </p>
-            </div>
+    <div className="mt-6 rounded-2xl md:overflow-hidden md:border md:border-[#dbe4f1]">
+      <table role="table" aria-labelledby={labelledBy} className="block w-full border-separate border-spacing-0 text-left text-sm md:table">
+        <thead role="rowgroup" className={"sr-only text-white md:not-sr-only md:table-header-group " + head}>
+          <tr role="row">
+            {guide.columns.map((column) => <th key={column} role="columnheader" scope="col" className="px-5 py-4 font-bold first:w-[23%]">{column}</th>)}
+          </tr>
+        </thead>
+        <tbody role="rowgroup" className="grid gap-3 md:table-row-group">
+          {guide.rows.map(({ label, detail, action, source, badge }) => (
+            <tr key={label} role="row" className={"grid gap-3 rounded-xl border border-[#dbe4f1] bg-white p-4 md:table-row md:border-0 md:p-0 [&_td]:md:border-b [&_td]:md:border-[#dbe4f1] [&_th]:md:border-b [&_th]:md:border-[#dbe4f1] last:[&_td]:md:border-b-0 last:[&_th]:md:border-b-0 " + alt}>
+              <th role="rowheader" scope="row" className="block align-top text-base font-bold text-[#021647] md:table-cell md:px-5 md:py-4 md:text-sm">
+                {label}
+                {badge && <span className={"mt-1.5 block w-fit rounded-full px-2.5 py-1 text-xs font-bold " + badges[badge.tone]}>{badge.label}</span>}
+              </th>
+              <td role="cell" className="block align-top leading-relaxed md:table-cell md:px-5 md:py-4">
+                <span aria-hidden="true" className={stackedLabel}>{guide.columns[1]}</span>
+                {detail}
+                {source && <div className="mt-1.5"><Reference source={source} /></div>}
+              </td>
+              <td role="cell" className="block align-top leading-relaxed md:table-cell md:px-5 md:py-4">
+                <span aria-hidden="true" className={stackedLabel}>{guide.columns[2]}</span>
+                {action}
+              </td>
+            </tr>
           ))}
-        </div>
-      </div>
-    </section>
-  )
-}
-
-function SportsSection({ c }: { c: AssociationContent }) {
-  return (
-    <section className="bg-[#F8F9FC] py-16 lg:py-24" aria-labelledby="sports-title">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <SectionTitle>
-          <span id="sports-title">{c.sportsTitle}</span>
-        </SectionTitle>
-        <p className="mt-5 max-w-3xl text-base leading-relaxed text-[#4A5568]">{c.sportsIntro}</p>
-
-        <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {c.sports.map((sport) => (
-            <div
-              key={sport.title}
-              className="rounded-lg border border-gray-200 bg-[#F8F9FC] p-6"
-            >
-              <h3 className="mb-2 font-display text-xl font-semibold tracking-tight text-[#1A1D23]">
-                {sport.title}
-              </h3>
-              <p className="text-sm leading-relaxed text-[#4A5568]">{sport.text}</p>
-              <p className="mt-3 text-sm font-medium text-[#021647]">{sport.model}</p>
-              {sport.linkHref && sport.linkLabel && (
-                <p className="mt-2">
-                  <Link
-                    href={sport.linkHref}
-                    className="text-sm font-semibold text-[#0E3A82] hover:underline"
-                  >
-                    {sport.linkLabel}
-                  </Link>
-                </p>
-              )}
-            </div>
-          ))}
-        </div>
-      </div>
-    </section>
-  )
-}
-
-function FundingSection({ c }: { c: AssociationContent }) {
-  return (
-    <section className="bg-white py-16 lg:py-24" aria-labelledby="funding-title">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <SectionTitle>
-          <span id="funding-title">{c.fundingTitle}</span>
-        </SectionTitle>
-
-        <div className="mt-6 max-w-3xl space-y-4 text-base leading-relaxed text-[#4A5568]">
-          {c.fundingParagraphs.map((p) => (
-            <p key={p.slice(0, 40)}>{p}</p>
-          ))}
-        </div>
-
-        <div className="mt-10 grid gap-6 sm:grid-cols-2">
-          {c.fundingOptions.map((option) => (
-            <div
-              key={option.title}
-              className="rounded-lg border border-gray-200 bg-[#F8F9FC] p-6"
-            >
-              <h3 className="mb-2 font-display text-xl font-semibold tracking-tight text-[#1A1D23]">
-                {option.title}
-              </h3>
-              <p
-                className="text-sm leading-relaxed text-[#4A5568]"
-                dangerouslySetInnerHTML={{ __html: option.text }}
-              />
-            </div>
-          ))}
-        </div>
-      </div>
-    </section>
-  )
-}
-
-function FaqBlock({ c }: { c: AssociationContent }) {
-  return (
-    <section id="faq" className="bg-[#F8F9FC] py-20 md:py-28" aria-labelledby="faq-title">
-      <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
-        <div className="mb-12">
-          <SectionTitle>
-            <span id="faq-title">{c.faqTitle}</span>
-          </SectionTitle>
-        </div>
-
-        <Accordion type="single" collapsible className="rounded-lg border border-gray-200 bg-[#F8F9FC] px-2">
-          {c.faq.map((item, index) => (
-            <AccordionItem key={item.q} value={`faq-${index}`} className="border-gray-200 last:border-0">
-              <AccordionTrigger className="px-4 py-5 text-left hover:no-underline [&>svg]:shrink-0">
-                <h3 className="text-base font-medium tracking-tight text-[#1A1D23]">{item.q}</h3>
-              </AccordionTrigger>
-              <AccordionContent
-                forceMount
-                className="overflow-hidden px-4 pb-5 text-sm leading-relaxed text-[#4A5568] data-[state=closed]:hidden"
-              >
-                <div dangerouslySetInnerHTML={{ __html: item.a }} />
-              </AccordionContent>
-            </AccordionItem>
-          ))}
-        </Accordion>
-      </div>
-    </section>
-  )
-}
-
-function FinalCta({ c }: { c: AssociationContent }) {
-  return (
-    <section className="bg-[#021647] py-16 text-white md:py-20" aria-labelledby="cta-title">
-      <div className="mx-auto max-w-4xl px-6 text-center">
-        <p id="cta-title" className="font-display text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">
-          {c.ctaTitle}
-        </p>
-        <p className="mx-auto mt-6 max-w-2xl leading-relaxed text-white/70">{c.ctaText}</p>
-        <QuoteButton
-          productName=""
-          productType="association"
-          className="mt-8 inline-flex h-12 items-center justify-center gap-2 rounded-full bg-[#E63946] px-7 text-sm font-medium text-white transition-all hover:bg-[#E63946]/90 hover:shadow-2xl hover:shadow-[#E63946]/30"
-        >
-          {c.ctaButton}
-          <ArrowRight className="h-4 w-4" />
-        </QuoteButton>
-      </div>
-    </section>
+        </tbody>
+      </table>
+    </div>
   )
 }
