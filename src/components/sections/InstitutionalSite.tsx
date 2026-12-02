@@ -1,7 +1,6 @@
 "use client"
 
 import dynamic from "next/dynamic"
-import Image from "next/image"
 import Link from "next/link"
 import { useEffect, useState } from "react"
 import {
@@ -295,12 +294,15 @@ function Hero({ t }: InstitutionalSiteProps) {
         </div>
 
         <figure className="min-w-0 overflow-hidden rounded-2xl border border-white/30 bg-[#eef2f8] p-2 shadow-2xl sm:rounded-[1.6rem] sm:p-3">
-          <Image
-            src="/images/hero-aed-studio.webp"
+          <img
+            src="/images/hero-aed-studio-768.webp"
+            srcSet="/images/hero-aed-studio-480.webp 480w, /images/hero-aed-studio-768.webp 768w, /images/hero-aed-studio-1024.webp 1024w, /images/hero-aed-studio-1280.webp 1280w"
+            sizes="(min-width: 1280px) 562px, (min-width: 1024px) calc(50vw - 78px), (min-width: 640px) calc(100vw - 74px), calc(100vw - 58px)"
             alt={photoAlt}
             width={1536}
             height={1024}
-            priority
+            fetchPriority="high"
+            decoding="async"
             className="h-auto w-full rounded-xl sm:rounded-[1.1rem]"
           />
         </figure>
