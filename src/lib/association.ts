@@ -1,6 +1,7 @@
+import { rentalMonthlyChf, rentalStartingPrice } from "@/lib/rental-rates"
 import type { Locale } from "@/lib/translations"
 import { formatChfPrice, priceCurrency } from "@/lib/pricing"
-import { eurToChf, pricingRangeChf } from "@/lib/pricing-products"
+import { pricingRangeChf } from "@/lib/pricing-products"
 import {
   buildFaqSchema,
   buildOrganizationSchema,
@@ -16,8 +17,6 @@ const linkClass = 'class="font-semibold text-[#0E3A82] hover:underline"'
 const IMG = "https://cardiopro.fr/images"
 
 const { minPrice } = pricingRangeChf
-const lowPrice = eurToChf(29)
-const shortRentalLow = eurToChf(119)
 
 export interface FaqItem {
   q: string
@@ -119,17 +118,17 @@ const fr: AssociationContent = {
 
   metaTitle: "Défibrillateur association et club sportif Suisse | CardioPro",
   metaDescription:
-    "Défibrillateur pour votre association ou club sportif en Suisse : location dès CHF 129.–/mois hors TVA ou achat dès CHF 1 090.–. Livraison 48h, devis 24h.",
+    `Défibrillateur pour votre club. Achat dès ${formatChfPrice(minPrice)} HT ou location ${rentalStartingPrice.fr}. Demandez un devis.`,
   ogTitle: "Défibrillateur association et club sportif Suisse | CardioPro",
   ogDescription:
-    "Défibrillateur pour votre association ou club sportif en Suisse : location dès CHF 129.–/mois hors TVA ou achat dès CHF 1 090.–. Livraison 48h, devis 24h.",
+    `Défibrillateur pour votre club. Achat dès ${formatChfPrice(minPrice)} HT ou location ${rentalStartingPrice.fr}. Demandez un devis.`,
 
   breadcrumbHome: "Accueil",
   breadcrumbParent: "Nos Offres",
   breadcrumbCurrentShort: "Défibrillateur association",
 
   heroTitle: "Défibrillateur pour association et club sportif en Suisse",
-  heroSub: `Équipez votre association d'un défibrillateur dès ${formatChfPrice(lowPrice)}/mois en location ou ${formatChfPrice(minPrice)} hors TVA à l'achat — la solution adaptée aux budgets associatifs.`,
+  heroSub: `Équipez votre association d'un défibrillateur en location ${rentalStartingPrice.fr}, ou à l’achat dès ${formatChfPrice(minPrice)} hors TVA.`,
   heroPills: ["Budget associatif", "Livraison 48h", "Devis 24h"],
 
   formTitle: "Devis gratuit en 24h",
@@ -152,7 +151,7 @@ const fr: AssociationContent = {
     { title: "Effort & terrain", text: "Football, hockey, athlétisme : l'effort intense peut déclencher un arrêt cardiaque. Un DAE à proximité du terrain ou du gymnase complète la présence des secouristes bénévoles." },
     { title: "Minutes décisives", text: "Dans les zones rurales ou en soirée, l'ambulance met plus de temps à arriver. Un DAE sur place permet d'agir immédiatement en attendant le 144." },
     { title: "Sérénité des familles", text: "Parents, bénévoles et jeunes licenciés sont rassurés par un équipement visible et signalé. C'est un signal fort de responsabilité du comité." },
-    { title: "Budget maîtrisé", text: `La location dès ${formatChfPrice(lowPrice)}/mois hors TVA évite d'immobiliser la trésorerie du club. Les cotisations peuvent financer la mensualité.` },
+    { title: "Budget maîtrisé", text: `La location ${rentalStartingPrice.fr} permet au club de répartir le coût sur la durée choisie. Les cotisations peuvent financer la mensualité.` },
   ],
 
   distributorTitle: "Distributeur agréé",
@@ -160,13 +159,13 @@ const fr: AssociationContent = {
 
   buyRentTitle: "Location ou achat pour votre association",
   buyRentIntro:
-    "La location longue durée est la formule la plus choisie par les associations : budget annuel prévisible, consommables inclus, pas d'immobilisation de trésorerie.",
+    "La location longue durée est la formule la plus choisie par les associations : budget annuel prévisible et maintenance à prévoir séparément.",
   buyRentCards: [
     {
       title: "Location",
-      price: `Dès ${formatChfPrice(lowPrice)}/mois hors TVA`,
+      price: rentalStartingPrice.fr,
       features: [
-        "Consommables inclus",
+        "Électrodes et batterie à la livraison",
         "Budget annuel maîtrisé",
         "8 formules de 1 à 60 mois",
         "Idéal trésorerie associative",
@@ -217,7 +216,7 @@ const fr: AssociationContent = {
     {
       title: "Manifestations & tournois",
       text: "Tournoi, championnat ou journée portes ouvertes : la location courte durée couvre la période de l'événement sans engagement long.",
-      model: `Location courte durée dès ${formatChfPrice(shortRentalLow)}/mois`,
+      model: `Location courte durée à ${rentalMonthlyChf[3]} CHF HT/mois sur 3 mois`,
       linkHref: "/fr/location-defibrillateur/",
       linkLabel: "location 1 à 3 mois pour vos tournois",
     },
@@ -246,15 +245,15 @@ const fr: AssociationContent = {
     },
     {
       q: "Combien coûte un DAE pour une association ?",
-      a: `Comptez dès ${formatChfPrice(minPrice)} hors TVA à l'achat ou dès ${formatChfPrice(lowPrice)}/mois hors TVA en location longue durée (consommables inclus). Pour un tournoi, la location courte durée démarre à ${formatChfPrice(shortRentalLow)}/mois. <a href="/fr/defibrillateur-prix/" ${linkClass}>Voir tous les prix</a>.`,
+      a: `Comptez dès ${formatChfPrice(minPrice)} hors TVA à l'achat ou en location ${rentalStartingPrice.fr}. Pour un tournoi, comptez ${rentalMonthlyChf[1]} CHF HT pour un mois, hors maintenance. <a href="/fr/defibrillateur-prix/" ${linkClass}>Voir tous les prix</a>.`,
     },
     {
       q: "Location ou achat pour un club ?",
-      a: `La location est préférable pour lisser le budget annuel et inclure les consommables. L'achat convient si le club dispose d'une réserve ou d'un financement par don. Comparez les <a href="/fr/location-defibrillateur/" ${linkClass}>8 formules de location</a> et les <a href="/fr/defibrillateur-prix/" ${linkClass}>prix d'achat</a>.`,
+      a: `La location est préférable pour lisser le budget annuel sur la durée choisie, hors maintenance. L'achat convient si le club dispose d'une réserve ou d'un financement par don. Comparez les <a href="/fr/location-defibrillateur/" ${linkClass}>8 formules de location</a> et les <a href="/fr/defibrillateur-prix/" ${linkClass}>prix d'achat</a>.`,
     },
     {
       q: "Peut-on louer pour un tournoi ou une saison ?",
-      a: `Oui. La location courte durée (1 à 3 mois) couvre un tournoi ou une saison sportive, dès ${formatChfPrice(shortRentalLow)} hors TVA/mois. La location 6 à 12 mois convient à une saison complète. Livraison sous 48h, retour simple en fin de période.`,
+      a: `Oui. La location courte durée (1 à 3 mois) couvre un tournoi ou une saison sportive, à ${rentalMonthlyChf[3]} CHF HT/mois sur 3 mois, hors maintenance. La location 6 à 12 mois convient à une saison complète. Livraison sous 48h, retour simple en fin de période.`,
     },
     {
       q: "Quel DAE pour un terrain extérieur ?",
@@ -274,7 +273,7 @@ const fr: AssociationContent = {
     },
     {
       q: "Qui assure la maintenance ?",
-      a: `À l'achat, CardioPro assure le SAV sous 72h ; les consommables sont à votre charge. En <a href="/fr/location-defibrillateur/" ${linkClass}>location tout inclus</a>, électrodes, batterie et maintenance sont compris dans la mensualité.`,
+      a: `À l'achat, CardioPro assure le SAV sous 72h ; les consommables sont à votre charge. En <a href="/fr/location-defibrillateur/" ${linkClass}>location</a>, la maintenance est à prévoir séparément. Le devis précise les conditions de renouvellement des consommables.`,
     },
     {
       q: "Quel délai de livraison ?",
@@ -287,7 +286,7 @@ const fr: AssociationContent = {
   ],
 
   ctaTitle: "Équipez votre club dès aujourd'hui",
-  ctaText: `Location dès ${formatChfPrice(lowPrice)}/mois ou achat dès ${formatChfPrice(minPrice)} hors TVA — livraison 48h, conseil personnalisé pour les associations.`,
+  ctaText: `Location ${rentalStartingPrice.fr}, ou achat dès ${formatChfPrice(minPrice)} hors TVA — livraison 48h, conseil personnalisé pour les associations.`,
   ctaButton: "Demander un devis gratuit",
 }
 
@@ -297,17 +296,17 @@ const de: AssociationContent = {
 
   metaTitle: "Defibrillator für Vereine und Sportvereine | CardioPro",
   metaDescription:
-    "Defibrillator für Ihren Verein oder Sportclub in der Schweiz: Miete ab CHF 129.–/Monat netto oder Kauf ab CHF 1 090.–. Lieferung 48h, Angebot in 24h.",
+    `Defibrillator für Vereine. Kauf ab ${formatChfPrice(minPrice)} netto oder Miete ${rentalStartingPrice.de}. Jetzt Offerte anfragen.`,
   ogTitle: "Defibrillator für Vereine und Sportvereine | CardioPro",
   ogDescription:
-    "Defibrillator für Ihren Verein oder Sportclub in der Schweiz: Miete ab CHF 129.–/Monat netto oder Kauf ab CHF 1 090.–. Lieferung 48h, Angebot in 24h.",
+    `Defibrillator für Vereine. Kauf ab ${formatChfPrice(minPrice)} netto oder Miete ${rentalStartingPrice.de}. Jetzt Offerte anfragen.`,
 
   breadcrumbHome: "Startseite",
   breadcrumbParent: "Unsere Angebote",
   breadcrumbCurrentShort: "Defibrillator für Vereine",
 
   heroTitle: "Defibrillator für Vereine und Sportvereine in der Schweiz",
-  heroSub: `Statten Sie Ihren Verein mit einem Defibrillator aus: ab ${formatChfPrice(lowPrice)}/Monat in der Miete oder ${formatChfPrice(minPrice)} netto beim Kauf — die Lösung für Vereinsbudgets.`,
+  heroSub: `Statten Sie Ihren Verein mit einem Defibrillator aus: Miete ${rentalStartingPrice.de} oder Kauf ab ${formatChfPrice(minPrice)} netto.`,
   heroPills: ["Vereinsbudget", "Lieferung 48h", "Angebot 24h"],
 
   formTitle: "Kostenloses Angebot in 24h",
@@ -330,7 +329,7 @@ const de: AssociationContent = {
     { title: "Belastung & Platz", text: "Fussball, Hockey, Leichtathletik: intensive Belastung kann einen Herzstillstand auslösen. Ein AED nahe am Platz oder in der Halle ergänzt die Vereinssanitäter." },
     { title: "Minuten zählen", text: "In ländlichen Gebieten oder abends dauert der Rettungswagen länger. Ein AED vor Ort ermöglicht sofortiges Handeln bis der 144 eintrifft." },
     { title: "Ruhe für Familien", text: "Eltern, Helfer und junge Mitglieder sind beruhigt durch sichtbare Ausstattung. Ein starkes Signal der Vorstandschaft." },
-    { title: "Kontrolliertes Budget", text: `Miete ab ${formatChfPrice(lowPrice)}/Monat netto ohne Kapitalbindung. Mitgliedsbeiträge können die Monatsrate finanzieren.` },
+    { title: "Kontrolliertes Budget", text: `Miete ${rentalStartingPrice.de}. Mitgliedsbeiträge können die Monatsrate finanzieren.` },
   ],
 
   distributorTitle: "Autorisierter Händler",
@@ -338,13 +337,13 @@ const de: AssociationContent = {
 
   buyRentTitle: "Miete oder Kauf für Ihren Verein",
   buyRentIntro:
-    "Langzeitmiete ist die meistgewählte Formel für Vereine: planbares Jahresbudget, Verbrauchsmaterial inklusive, keine Kapitalbindung.",
+    "Langzeitmiete ist die meistgewählte Formel für Vereine: planbares Jahresbudget und separat einzuplanende Wartung.",
   buyRentCards: [
     {
       title: "Miete",
-      price: `Ab ${formatChfPrice(lowPrice)}/Monat netto`,
+      price: rentalStartingPrice.de,
       features: [
-        "Verbrauchsmaterial inklusive",
+        "Elektroden und Batterie bei Lieferung",
         "Planbares Jahresbudget",
         "8 Laufzeiten von 1 bis 60 Monaten",
         "Ideal für Vereinskasse",
@@ -395,7 +394,7 @@ const de: AssociationContent = {
     {
       title: "Veranstaltungen & Turniere",
       text: "Turnier oder Vereinsfest: Kurzzeitmiete deckt den Eventzeitraum ohne lange Bindung.",
-      model: `Kurzzeitmiete ab ${formatChfPrice(shortRentalLow)}/Monat`,
+      model: `Kurzzeitmiete: CHF ${rentalMonthlyChf[3]} pro Monat bei 3 Monaten, exkl. MwSt.`,
       linkHref: "/de/defibrillator-mieten/",
       linkLabel: "Miete 1 bis 3 Monate für Ihre Turniere",
     },
@@ -424,15 +423,15 @@ const de: AssociationContent = {
     },
     {
       q: "Was kostet ein AED für einen Verein?",
-      a: `Ab ${formatChfPrice(minPrice)} netto beim Kauf oder ab ${formatChfPrice(lowPrice)}/Monat netto in der Langzeitmiete (Verbrauchsmaterial inklusive). Für ein Turnier ab ${formatChfPrice(shortRentalLow)}/Monat Kurzzeitmiete. <a href="/de/defibrillator-kaufen/" ${linkClass}>Alle Preise ansehen</a>.`,
+      a: `Ab ${formatChfPrice(minPrice)} netto beim Kauf oder Miete ${rentalStartingPrice.de}. Für ein Turnier kostet ein Monat CHF ${rentalMonthlyChf[1]} exkl. MwSt., ohne Wartung. <a href="/de/defibrillator-kaufen/" ${linkClass}>Alle Preise ansehen</a>.`,
     },
     {
       q: "Miete oder Kauf für einen Club?",
-      a: `Miete glättet das Jahresbudget und inkludiert Verbrauchsmaterial. Kauf eignet sich bei Rücklagen oder Spendenfinanzierung. Vergleichen Sie <a href="/de/defibrillator-mieten/" ${linkClass}>8 Mietformeln</a> und <a href="/de/defibrillator-kaufen/" ${linkClass}>Kaufpreise</a>.`,
+      a: `Miete glättet das Jahresbudget über die gewählte Laufzeit, ohne Wartung. Kauf eignet sich bei Rücklagen oder Spendenfinanzierung. Vergleichen Sie <a href="/de/defibrillator-mieten/" ${linkClass}>8 Mietformeln</a> und <a href="/de/defibrillator-kaufen/" ${linkClass}>Kaufpreise</a>.`,
     },
     {
       q: "Miete für Turnier oder Saison möglich?",
-      a: `Ja. Kurzzeitmiete (1 bis 3 Monate) für Turniere oder Sportsaison, ab ${formatChfPrice(shortRentalLow)} netto/Monat. Miete 6 bis 12 Monate für eine volle Saison. Lieferung 48h, einfache Rückgabe.`,
+      a: `Ja. Kurzzeitmiete (1 bis 3 Monate) für Turniere oder Sportsaison, zu CHF ${rentalMonthlyChf[3]} pro Monat bei 3 Monaten, exkl. MwSt., ohne Wartung. Miete 6 bis 12 Monate für eine volle Saison. Lieferung 48h, einfache Rückgabe.`,
     },
     {
       q: "Welcher AED für einen Aussenplatz?",
@@ -452,7 +451,7 @@ const de: AssociationContent = {
     },
     {
       q: "Wer übernimmt die Wartung?",
-      a: `Beim Kauf SAV innerhalb 72h durch CardioPro; Verbrauchsmaterial zu Ihren Lasten. Bei <a href="/de/defibrillator-mieten/" ${linkClass}>All-inclusive-Miete</a> sind Wartung und Verbrauchsmaterial in der Monatsrate inklusive.`,
+      a: `Beim Kauf SAV innerhalb 72h durch CardioPro; Verbrauchsmaterial zu Ihren Lasten. Bei der <a href="/de/defibrillator-mieten/" ${linkClass}>Miete</a> ist die Wartung separat einzuplanen. Die Offerte nennt die Ersatzbedingungen für Verbrauchsmaterial.`,
     },
     {
       q: "Welche Lieferzeit?",
@@ -465,7 +464,7 @@ const de: AssociationContent = {
   ],
 
   ctaTitle: "Statten Sie Ihren Verein noch heute aus",
-  ctaText: `Miete ab ${formatChfPrice(lowPrice)}/Monat oder Kauf ab ${formatChfPrice(minPrice)} netto — Lieferung 48h, Beratung für Vereine.`,
+  ctaText: `Miete ${rentalStartingPrice.de}, oder Kauf ab ${formatChfPrice(minPrice)} netto — Lieferung 48h, Beratung für Vereine.`,
   ctaButton: "Kostenloses Angebot anfordern",
 }
 
@@ -565,12 +564,12 @@ export function buildAssociationJsonLd(c: AssociationContent) {
             {
               "@type": "Offer",
               name: c.lang === "fr" ? "Location" : "Miete",
-              price: String(lowPrice),
+              price: String(rentalMonthlyChf[60]),
               priceCurrency,
               description:
                 c.lang === "fr"
-                  ? `Location dès ${formatChfPrice(lowPrice)}/mois hors TVA`
-                  : `Miete ab ${formatChfPrice(lowPrice)}/Monat netto`,
+                  ? `Location ${rentalStartingPrice.fr}`
+                  : `Miete ${rentalStartingPrice.de}`,
             },
           ],
         },

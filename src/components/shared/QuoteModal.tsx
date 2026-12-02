@@ -218,6 +218,7 @@ export function QuoteModalProvider({
                     autoComplete="off"
                   />
                   <input type="hidden" name="_language" value={c.lang} />
+                  {productType === "location" && <input type="hidden" name="maintenance_incluse" value="non" />}
                   {productId && <input type="hidden" name="reference_produit" value={productId} />}
                   {productType && (
                     <input

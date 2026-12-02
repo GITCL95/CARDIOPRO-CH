@@ -11,6 +11,7 @@ import {
   SquareCheckBig,
 } from "lucide-react"
 import type { Translations } from "@/lib/translations"
+import { rentalMaintenance } from "@/lib/rental-rates"
 import {
   formatChfPrice,
   type RentalContent,
@@ -63,7 +64,10 @@ export default function RentalPage({ t, c }: RentalPageProps) {
   return (
     <QuoteModalProvider c={c}>
       <div className="min-h-screen bg-white text-[#1A1D23]">
-        <Navbar t={t} />
+        <Navbar
+          t={{ ...t, langAltHref: c.lang === "fr" ? "/de/defibrillator-mieten/" : "/fr/location-defibrillateur/" }}
+          currentLocaleHref={c.lang === "fr" ? "/fr/location-defibrillateur/" : "/de/defibrillator-mieten/"}
+        />
         <main id="main-content">
           <Hero c={c} />
           <WhyRent c={c} />
@@ -160,6 +164,7 @@ function HeroQuoteForm({ c }: { c: RentalContent }) {
         <input type="hidden" name="_language" value={c.lang} />
         <input type="hidden" name="_subject" value={c.formSubject} />
         <input type="hidden" name="page" value={c.canonical} />
+        <input type="hidden" name="maintenance_incluse" value="non" />
         <input type="text" name="_gotcha" className="hidden" tabIndex={-1} autoComplete="off" />
 
         <input
@@ -194,6 +199,18 @@ function HeroQuoteForm({ c }: { c: RentalContent }) {
           placeholder={c.lang === "fr" ? "jean@entreprise.ch" : "max@firma.ch"}
           className="w-full rounded-lg border border-white/20 bg-white/10 px-4 py-3 text-sm text-white placeholder:text-white/40 transition-all focus:border-[#E63946] focus:outline-none focus:ring-1 focus:ring-[#E63946]"
         />
+
+        <label className="space-y-1 text-sm text-white/80">
+          <span>{c.lang === "fr" ? "Durée souhaitée" : "Gewünschte Laufzeit"}</span>
+          <select name="formule_location" defaultValue="" className="w-full rounded-lg border border-white/20 bg-[#172745] px-4 py-3 text-sm text-white focus:border-[#E63946] focus:outline-none focus:ring-1 focus:ring-[#E63946]">
+            <option value="">{c.lang === "fr" ? "À définir avec un conseiller" : "Noch offen"}</option>
+            {c.formulas.map((formula) => {
+              const label = rentalQuoteLabel(c, formula)
+              return <option key={formula.id} value={label}>{label}</option>
+            })}
+          </select>
+        </label>
+        <p className="text-xs text-white/75">{rentalMaintenance[c.lang]}</p>
 
         <button
           type="submit"
@@ -306,10 +323,11 @@ function FormulaSection({
   )
 }
 
-function FormulaCard({ c, formula }: { c: RentalContent; formula: RentalFormula }) {
-  const prefix = c.lang === "fr" ? "Location défibrillateur" : "Defibrillator-Miete"
-  const productLabel = `${prefix} ${formula.monthsLabelUpper} — ${formatPrice(formula.price)}${c.perMonth} ${c.priceVat} (${formatTotal(c, formula)})`
+function rentalQuoteLabel(c: RentalContent, formula: RentalFormula) {
+  return `${formula.monthsLabel} · ${formatPrice(formula.price)}${c.perMonth} ${c.priceVat}`
+}
 
+function FormulaCard({ c, formula }: { c: RentalContent; formula: RentalFormula }) {
   return (
     <article
       data-formula={formula.id}
@@ -356,8 +374,9 @@ function FormulaCard({ c, formula }: { c: RentalContent; formula: RentalFormula 
 
       <div className="px-6 pb-6">
         <QuoteButton
-          productName={productLabel}
+          productName={`${rentalQuoteLabel(c, formula)} (${formatTotal(c, formula)}) · ${rentalMaintenance[c.lang]}`}
           productType="location"
+          productId={formula.id}
           className={cn(
             "block w-full rounded-full py-3 text-center text-sm font-semibold transition-all",
             formula.recommended
@@ -470,7 +489,7 @@ function FormulasTable({ c }: { c: RentalContent }) {
                 </th>
                 {ordered.map((f) => (
                   <th key={f.id} className="p-4 text-center text-xs font-medium uppercase">
-                    {f.months} {c.monthUnit}
+                    {f.monthsLabel}
                   </th>
                 ))}
               </tr>
@@ -487,10 +506,12 @@ function FormulasTable({ c }: { c: RentalContent }) {
                 ))}
               </tr>
               <tr>
-                <td className="p-4 text-xs text-[#4A5568]">{c.tableEngagement}</td>
+                <td className="p-4 text-xs text-[#4A5568]">
+                  {c.lang === "fr" ? "Total HT" : "Gesamtpreis exkl. MwSt."}
+                </td>
                 {ordered.map((f) => (
                   <td key={f.id} className="p-4 text-center text-xs text-[#4A5568]">
-                    {f.months} {c.monthUnit}
+                    {formatPrice(f.totalCost)}
                   </td>
                 ))}
               </tr>

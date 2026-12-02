@@ -1,3 +1,4 @@
+import { rentalStartingPrice } from "@/lib/rental-rates"
 import { formatSiteLastUpdated } from "@/lib/schema"
 
 export type Locale = "fr" | "de"
@@ -225,7 +226,7 @@ const fr: Translations = {
     "Achetez ou louez un défibrillateur en Suisse. Comparez les modèles et les offres de location CardioPro. Conseils en français et en allemand.",
   ogTitle: "CardioPro Suisse — Défibrillateurs en Suisse",
   ogDescription:
-    "Vente et location de défibrillateurs en Suisse. Livraison 48h. Dès CHF 45.–/mois.",
+    `Vente et location de défibrillateurs. Location ${rentalStartingPrice.fr}. Livraison 48h.`,
 
   phoneLabel: "Téléphone CardioPro Suisse",
   emailLabel: "Email CardioPro Suisse",
@@ -426,7 +427,7 @@ const fr: Translations = {
   footerWhyTitle: "Pourquoi nous choisir ?",
   footerWhy1: "Certifiés CE médical",
   footerWhy2: "Permanence 7j/7",
-  footerWhy3: "Location dès CHF 45.–/mois",
+  footerWhy3: `Location ${rentalStartingPrice.fr}`,
   footerWhy4: "Achat dès CHF 1 090.– hors TVA",
   footerWhy5: "Formation FR & DE",
   footerWhy6: "Livraison 48h Suisse",
@@ -454,7 +455,7 @@ const de: Translations = {
     "Defibrillatoren in der Schweiz kaufen oder mieten. Vergleichen Sie Modelle und Mietangebote von CardioPro. Beratung auf Deutsch und Französisch.",
   ogTitle: "CardioPro Schweiz — Defibrillatoren in der Schweiz",
   ogDescription:
-    "Verkauf und Vermietung von Defibrillatoren in der Schweiz. Lieferung 48h. Ab CHF 45.–/Monat.",
+    `Defibrillatoren kaufen oder mieten. Miete ${rentalStartingPrice.de}. Lieferung 48h.`,
 
   phoneLabel: "Telefon CardioPro Schweiz",
   emailLabel: "E-Mail CardioPro Schweiz",
@@ -657,7 +658,7 @@ const de: Translations = {
   footerWhyTitle: "Warum uns wählen?",
   footerWhy1: "CE-zertifiziert",
   footerWhy2: "Bereitschaft 7 Tage/Woche",
-  footerWhy3: "Miete ab CHF 45.–/Monat",
+  footerWhy3: `Miete ${rentalStartingPrice.de}`,
   footerWhy4: "Kauf ab CHF 1 090.– netto",
   footerWhy5: "Schulung DE & FR",
   footerWhy6: "Lieferung 48h Schweiz",

@@ -1,3 +1,4 @@
+import { rentalMonthlyChf, rentalStartingPrice } from "@/lib/rental-rates"
 import type { Locale } from "@/lib/translations"
 import { formatChfPrice, priceCurrency } from "@/lib/pricing"
 import { eurToChf, pricingRangeChf } from "@/lib/pricing-products"
@@ -16,7 +17,6 @@ const linkClass = 'class="font-semibold text-[#0E3A82] hover:underline"'
 const IMG = "https://cardiopro.fr/images"
 
 const { minPrice } = pricingRangeChf
-const lowPrice = eurToChf(29)
 const iaedPrice = eurToChf(990)
 const heartsine360Price = eurToChf(990)
 const fredPrice = eurToChf(1290)
@@ -201,7 +201,7 @@ const fr: ParticulierContent = {
     },
     {
       title: "Location — besoin temporaire",
-      text: `La location dès ${formatChfPrice(lowPrice)}/mois hors TVA peut convenir pendant une convalescence, une location saisonnière ou un essai avant achat. Consommables et maintenance inclus selon la formule.`,
+      text: `Pour un besoin temporaire ou un essai avant achat, la location d’un mois coûte ${rentalMonthlyChf[1]} CHF HT, hors maintenance.`,
     },
   ],
   compareRentalLink: "/fr/location-defibrillateur/",
@@ -222,7 +222,7 @@ const fr: ParticulierContent = {
   maintenanceTitle: "Entretien d'un DAE à domicile",
   maintenanceParagraphs: [
     "Un DAE domestique nécessite peu d'entretien actif : les auto-tests quotidiens vérifient le bon fonctionnement. Vous devez toutefois surveiller la date de péremption des électrodes et de la batterie.",
-    "CardioPro peut vous rappeler les échéances et fournir les consommables de remplacement. En location, l'entretien et le renouvellement sont inclus dans la mensualité.",
+    "CardioPro peut vous rappeler les échéances et fournir les consommables de remplacement. En location, l’entretien est à prévoir séparément. Le devis précise les conditions de renouvellement des consommables.",
   ],
   maintenanceItems: [
     { title: "Auto-tests", text: "L'appareil effectue des vérifications automatiques. Un voyant vert indique qu'il est prêt à l'emploi." },
@@ -263,7 +263,7 @@ const fr: ParticulierContent = {
     },
     {
       q: "Quel entretien prévoir ?",
-      a: `Vérifiez le voyant de statut une fois par mois. Remplacez les électrodes tous les 2 à 4 ans et la batterie tous les 4 à 5 ans selon le modèle. Budget annuel : ${formatChfPrice(eurToChf(150))} à ${formatChfPrice(eurToChf(300))} hors TVA, ou tout inclus en <a href="/fr/location-defibrillateur/" ${linkClass}>location</a>.`,
+      a: `Vérifiez le voyant de statut une fois par mois. Remplacez les électrodes tous les 2 à 4 ans et la batterie tous les 4 à 5 ans selon le modèle. Budget annuel : ${formatChfPrice(eurToChf(150))} à ${formatChfPrice(eurToChf(300))} hors TVA. La <a href="/fr/location-defibrillateur/" ${linkClass}>location</a> est proposée hors maintenance.`,
     },
     {
       q: "Peut-on l'emporter en vacances ou en voiture ?",
@@ -275,7 +275,7 @@ const fr: ParticulierContent = {
     },
     {
       q: "Peut-on le louer plutôt que l'acheter ?",
-      a: `Oui, la location dès ${formatChfPrice(lowPrice)}/mois hors TVA convient aux besoins temporaires : convalescence, location saisonnière ou essai. Découvrez nos <a href="/fr/location-defibrillateur/" ${linkClass}>formules de location de 1 à 60 mois</a>.`,
+      a: `Oui, la location est possible à partir d’un mois, à ${rentalMonthlyChf[1]} CHF HT pour cette durée, hors maintenance. Découvrez nos <a href="/fr/location-defibrillateur/" ${linkClass}>formules de location de 1 à 60 mois</a>.`,
     },
     {
       q: "L'assurance maladie rembourse-t-elle l'achat ?",
@@ -388,7 +388,7 @@ const de: ParticulierContent = {
     },
     {
       title: "Miete — temporärer Bedarf",
-      text: `Ab ${formatChfPrice(lowPrice)}/Monat netto während Genesung, saisonaler Vermietung oder als Test vor dem Kauf. Verbrauchsmaterial und Wartung je nach Formel inklusive.`,
+      text: `Für einen vorübergehenden Bedarf oder zum Testen kostet ein Monat CHF ${rentalMonthlyChf[1]} exkl. MwSt., ohne Wartung.`,
     },
   ],
   compareRentalLink: "/de/defibrillator-mieten/",
@@ -409,7 +409,7 @@ const de: ParticulierContent = {
   maintenanceTitle: "Wartung eines AED zuhause",
   maintenanceParagraphs: [
     "Ein AED zuhause braucht wenig aktive Wartung: tägliche Selbsttests prüfen die Funktion. Sie müssen jedoch das Ablaufdatum von Elektroden und Batterie im Auge behalten.",
-    "CardioPro kann Sie an Fristen erinnern und Ersatz-Verbrauchsmaterial liefern. Bei der Miete sind Wartung und Erneuerung in der Monatsrate inklusive.",
+    "CardioPro kann Sie an Fristen erinnern und Ersatz-Verbrauchsmaterial liefern. Bei der Miete ist die Wartung separat einzuplanen. Die Offerte nennt die Ersatzbedingungen für Verbrauchsmaterial.",
   ],
   maintenanceItems: [
     { title: "Selbsttests", text: "Das Gerät führt automatische Prüfungen durch. Eine grüne Leuchte zeigt Einsatzbereitschaft." },
@@ -450,7 +450,7 @@ const de: ParticulierContent = {
     },
     {
       q: "Welche Wartung ist nötig?",
-      a: `Statusleuchte monatlich prüfen. Elektroden alle 2 bis 4 Jahre, Batterie alle 4 bis 5 Jahre ersetzen. Jahresbudget: ${formatChfPrice(eurToChf(150))} bis ${formatChfPrice(eurToChf(300))} netto, oder alles inklusive bei der <a href="/de/defibrillator-mieten/" ${linkClass}>Miete</a>.`,
+      a: `Statusleuchte monatlich prüfen. Elektroden alle 2 bis 4 Jahre, Batterie alle 4 bis 5 Jahre ersetzen. Jahresbudget: ${formatChfPrice(eurToChf(150))} bis ${formatChfPrice(eurToChf(300))} netto. Die <a href="/de/defibrillator-mieten/" ${linkClass}>Miete</a> gilt ohne Wartung.`,
     },
     {
       q: "Kann man ihn in den Ferien oder im Auto mitnehmen?",
@@ -462,7 +462,7 @@ const de: ParticulierContent = {
     },
     {
       q: "Lieber mieten als kaufen?",
-      a: `Ja, ab ${formatChfPrice(lowPrice)}/Monat netto für temporären Bedarf: Genesung, saisonale Vermietung oder Test. Entdecken Sie unsere <a href="/de/defibrillator-mieten/" ${linkClass}>Mietformeln von 1 bis 60 Monaten</a>.`,
+      a: `Ja, die Mindestlaufzeit beträgt einen Monat zu CHF ${rentalMonthlyChf[1]} exkl. MwSt., ohne Wartung. Entdecken Sie unsere <a href="/de/defibrillator-mieten/" ${linkClass}>Mietformeln von 1 bis 60 Monaten</a>.`,
     },
     {
       q: "Übernimmt die Krankenkasse die Kosten?",
@@ -568,12 +568,12 @@ export function buildParticulierJsonLd(c: ParticulierContent) {
             {
               "@type": "Offer",
               name: c.lang === "fr" ? "Location" : "Miete",
-              price: String(lowPrice),
+              price: String(rentalMonthlyChf[60]),
               priceCurrency,
               description:
                 c.lang === "fr"
-                  ? `Location dès ${formatChfPrice(lowPrice)}/mois hors TVA`
-                  : `Miete ab ${formatChfPrice(lowPrice)}/Monat netto`,
+                  ? `Location ${rentalStartingPrice.fr}`
+                  : `Miete ${rentalStartingPrice.de}`,
             },
           ],
         },

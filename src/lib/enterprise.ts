@@ -1,3 +1,4 @@
+import { rentalMonthlyChf, rentalStartingPrice } from "@/lib/rental-rates"
 import type { Locale } from "@/lib/translations"
 import { formatChfPrice, priceCurrency } from "@/lib/pricing"
 import { eurToChf, pricingRangeChf } from "@/lib/pricing-products"
@@ -16,7 +17,6 @@ const linkClass = 'class="font-semibold text-[#0E3A82] hover:underline"'
 const IMG = "https://cardiopro.fr/images"
 
 const { minPrice } = pricingRangeChf
-const lowPrice = eurToChf(29)
 
 export interface FaqItem {
   q: string
@@ -137,17 +137,17 @@ const fr: EnterpriseContent = {
 
   metaTitle: "Défibrillateur entreprise Suisse : achat ou location | CardioPro",
   metaDescription:
-    "Équipez votre entreprise d'un défibrillateur en Suisse : achat dès CHF 1 090.– ou location dès CHF 129.–/mois hors TVA. Conseil, livraison 48h, devis 24h.",
+    `Défibrillateur pour entreprise. Achat dès ${formatChfPrice(minPrice)} HT ou location ${rentalStartingPrice.fr}. Demandez un devis.`,
   ogTitle: "Défibrillateur entreprise Suisse : achat ou location | CardioPro",
   ogDescription:
-    "Équipez votre entreprise d'un défibrillateur en Suisse : achat dès CHF 1 090.– ou location dès CHF 129.–/mois hors TVA. Conseil, livraison 48h, devis 24h.",
+    `Défibrillateur pour entreprise. Achat dès ${formatChfPrice(minPrice)} HT ou location ${rentalStartingPrice.fr}. Demandez un devis.`,
 
   breadcrumbHome: "Accueil",
   breadcrumbParent: "Nos Offres",
   breadcrumbCurrentShort: "Défibrillateur entreprise",
 
   heroTitle: "Défibrillateur pour entreprise en Suisse : achat ou location",
-  heroSub: `Équipez votre entreprise d'un défibrillateur dès ${formatChfPrice(minPrice)} hors TVA à l'achat ou ${formatChfPrice(lowPrice)}/mois en location, consommables et livraison 48h inclus. Plus de 20 000 professionnels équipés, devis sous 24h.`,
+  heroSub: `Équipez votre entreprise d'un défibrillateur dès ${formatChfPrice(minPrice)} hors TVA à l'achat ou en location ${rentalStartingPrice.fr}. Livraison sous 48h. Plus de 20 000 professionnels équipés, devis sous 24h.`,
   heroPills: ["20 000+ professionnels", "Livraison 48h", "Devis 24h"],
 
   formTitle: "Devis gratuit en 24h",
@@ -170,7 +170,7 @@ const fr: EnterpriseContent = {
     { title: "Minutes qui comptent", text: "Un DAE accessible à moins de 3 minutes de marche peut doubler les chances de survie en cas d'arrêt cardiaque sur le lieu de travail." },
     { title: "Image employeur", text: "Un équipement visible et signalé rassure collaborateurs, clients et visiteurs. C'est un signal fort de prévention et de responsabilité sociale." },
     { title: "Cadre légal suisse", text: "Pas d'obligation fédérale, mais recommandations SUVA, SRC et directive MSST. Anticipez les attentes de votre canton et de votre assurance accident." },
-    { title: "Budget maîtrisé", text: `Achat dès ${formatChfPrice(minPrice)} hors TVA ou location dès ${formatChfPrice(lowPrice)}/mois hors TVA avec consommables inclus.` },
+    { title: "Budget maîtrisé", text: `Achat dès ${formatChfPrice(minPrice)} hors TVA ou location ${rentalStartingPrice.fr}.` },
   ],
 
   distributorTitle: "Distributeur agréé",
@@ -194,12 +194,12 @@ const fr: EnterpriseContent = {
     },
     {
       title: "Location",
-      price: `Dès ${formatChfPrice(lowPrice)}/mois hors TVA`,
+      price: rentalStartingPrice.fr,
       features: [
-        "Consommables inclus",
-        "Charge déductible chaque mois",
+        "Électrodes et batterie à la livraison",
+        "Mensualités fixes",
         "8 formules de 1 à 60 mois",
-        "Maintenance sous 72h",
+        "Livraison 48h incluse",
       ],
       linkHref: "/fr/location-defibrillateur/",
       linkLabel: "découvrez les 8 formules de location",
@@ -255,7 +255,7 @@ const fr: EnterpriseContent = {
     },
     {
       title: "Maintenance & consommables",
-      text: `À l'achat, prévoyez ${formatChfPrice(eurToChf(150))} à ${formatChfPrice(eurToChf(300))} hors TVA/an pour la maintenance. En <a href="/fr/location-defibrillateur/" ${linkClass}>location tout inclus</a>, électrodes, batterie et intervention sous 72h sont compris.`,
+      text: `À l'achat, prévoyez ${formatChfPrice(eurToChf(150))} à ${formatChfPrice(eurToChf(300))} hors TVA/an pour la maintenance. La <a href="/fr/location-defibrillateur/" ${linkClass}>location de défibrillateur</a> est proposée hors maintenance. Les électrodes et la batterie sont fournies à la livraison.`,
     },
   ],
 
@@ -275,11 +275,11 @@ const fr: EnterpriseContent = {
     },
     {
       q: "Combien coûte un défibrillateur pour une entreprise ?",
-      a: `Comptez dès ${formatChfPrice(minPrice)} hors TVA à l'achat (boîtier et signalétique inclus) ou dès ${formatChfPrice(lowPrice)}/mois hors TVA en location longue durée. <a href="/fr/defibrillateur-prix/" ${linkClass}>Comparez les prix des 31 défibrillateurs</a> pour trouver le modèle adapté à votre budget.`,
+      a: `Comptez dès ${formatChfPrice(minPrice)} hors TVA à l'achat (boîtier et signalétique inclus) ou en location ${rentalStartingPrice.fr}. <a href="/fr/defibrillateur-prix/" ${linkClass}>Comparez les prix des 31 défibrillateurs</a> pour trouver le modèle adapté à votre budget.`,
     },
     {
       q: "Vaut-il mieux acheter ou louer pour son entreprise ?",
-      a: `L'achat convient si vous disposez d'un budget immédiat et souhaitez amortir l'investissement. La location lisse le budget avec consommables inclus et charge déductible chaque mois. <a href="/fr/location-defibrillateur/" ${linkClass}>Découvrez les 8 formules de location</a> et comparez avec nos <a href="/fr/defibrillateur-prix/" ${linkClass}>prix d'achat</a>.`,
+      a: `L'achat convient si vous disposez d'un budget immédiat et souhaitez amortir l'investissement. La location répartit le budget sur la durée choisie, hors maintenance. <a href="/fr/location-defibrillateur/" ${linkClass}>Découvrez les 8 formules de location</a> et comparez avec nos <a href="/fr/defibrillateur-prix/" ${linkClass}>prix d'achat</a>.`,
     },
     {
       q: "La location est-elle déductible fiscalement ?",
@@ -311,7 +311,7 @@ const fr: EnterpriseContent = {
     },
     {
       q: "Qui assure la maintenance ?",
-      a: `À l'achat, CardioPro assure le SAV avec intervention sous 72h. Les consommables (électrodes, batterie) sont à votre charge. En <a href="/fr/location-defibrillateur/" ${linkClass}>location tout inclus</a>, maintenance et remplacement des consommables sont compris dans la mensualité.`,
+      a: `À l'achat, CardioPro assure le SAV avec intervention sous 72h. Les consommables (électrodes, batterie) sont à votre charge. En <a href="/fr/location-defibrillateur/" ${linkClass}>location</a>, la maintenance est à prévoir séparément. Le devis précise les conditions de renouvellement des consommables.`,
     },
     {
       q: "Quel délai de livraison en Suisse ?",
@@ -320,7 +320,7 @@ const fr: EnterpriseContent = {
   ],
 
   ctaTitle: "Équipez votre entreprise dès aujourd'hui",
-  ctaText: `Achat dès ${formatChfPrice(minPrice)} hors TVA ou location dès ${formatChfPrice(lowPrice)}/mois — livraison 48h, conseil personnalisé.`,
+  ctaText: `Achat dès ${formatChfPrice(minPrice)} hors TVA ou location ${rentalStartingPrice.fr}. Livraison 48h et conseil personnalisé.`,
   ctaButton: "Demander un devis gratuit",
 }
 
@@ -330,17 +330,17 @@ const de: EnterpriseContent = {
 
   metaTitle: "Defibrillator für Betriebe: Kauf oder Miete | CardioPro",
   metaDescription:
-    "Defibrillator für Betriebe und Firmen in der Schweiz: Kauf ab CHF 1 090.– oder Miete ab CHF 129.–/Monat netto. Beratung, Lieferung 48h, Angebot in 24h.",
+    `Defibrillator für Betriebe. Kauf ab ${formatChfPrice(minPrice)} netto oder Miete ${rentalStartingPrice.de}. Jetzt Offerte anfragen.`,
   ogTitle: "Defibrillator für Betriebe: Kauf oder Miete | CardioPro",
   ogDescription:
-    "Defibrillator für Betriebe und Firmen in der Schweiz: Kauf ab CHF 1 090.– oder Miete ab CHF 129.–/Monat netto. Beratung, Lieferung 48h, Angebot in 24h.",
+    `Defibrillator für Betriebe. Kauf ab ${formatChfPrice(minPrice)} netto oder Miete ${rentalStartingPrice.de}. Jetzt Offerte anfragen.`,
 
   breadcrumbHome: "Startseite",
   breadcrumbParent: "Unsere Angebote",
   breadcrumbCurrentShort: "Defibrillator für Betriebe",
 
   heroTitle: "Defibrillator für Betriebe und Firmen in der Schweiz",
-  heroSub: `Statten Sie Ihren Betrieb mit einem Defibrillator aus: ab ${formatChfPrice(minPrice)} netto beim Kauf oder ${formatChfPrice(lowPrice)}/Monat in der Miete, Verbrauchsmaterial und Lieferung 48h inklusive. Über 20 000 Profis ausgestattet, Angebot innerhalb 24h.`,
+  heroSub: `Statten Sie Ihren Betrieb mit einem Defibrillator aus: ab ${formatChfPrice(minPrice)} netto beim Kauf oder Miete ${rentalStartingPrice.de}. Lieferung innerhalb von 48 Stunden. Über 20 000 Profis ausgestattet, Angebot innerhalb 24h.`,
   heroPills: ["20 000+ Profis", "Lieferung 48h", "Angebot 24h"],
 
   formTitle: "Kostenloses Angebot in 24h",
@@ -363,7 +363,7 @@ const de: EnterpriseContent = {
     { title: "Minuten, die zählen", text: "Ein AED in weniger als 3 Gehminuten erreichbar kann die Überlebenschancen bei Herzstillstand am Arbeitsplatz verdoppeln." },
     { title: "Arbeitgeberimage", text: "Sichtbare Ausstattung beruhigt Mitarbeitende, Kunden und Besucher. Ein starkes Signal für Prävention und soziale Verantwortung." },
     { title: "Rechtlicher Rahmen CH", text: "Keine Bundespflicht, aber SUVA-, SRC- und MSST-Empfehlungen. Antizipieren Sie Erwartungen Ihres Kantons und Ihrer Unfallversicherung." },
-    { title: "Kontrolliertes Budget", text: `Kauf ab ${formatChfPrice(minPrice)} netto oder Miete ab ${formatChfPrice(lowPrice)}/Monat netto mit Verbrauchsmaterial inklusive.` },
+    { title: "Kontrolliertes Budget", text: `Kauf ab ${formatChfPrice(minPrice)} netto oder Miete ${rentalStartingPrice.de}.` },
   ],
 
   distributorTitle: "Autorisierter Händler",
@@ -387,12 +387,12 @@ const de: EnterpriseContent = {
     },
     {
       title: "Miete",
-      price: `Ab ${formatChfPrice(lowPrice)}/Monat netto`,
+      price: rentalStartingPrice.de,
       features: [
-        "Verbrauchsmaterial inklusive",
-        "Monatlich abzugsfähig",
+        "Elektroden und Batterie bei Lieferung",
+        "Feste Monatsraten",
         "8 Laufzeiten von 1 bis 60 Monaten",
-        "Wartung innerhalb 72h",
+        "Lieferung 48h inklusive",
       ],
       linkHref: "/de/defibrillator-mieten/",
       linkLabel: "entdecken Sie die 8 Mietformeln",
@@ -448,7 +448,7 @@ const de: EnterpriseContent = {
     },
     {
       title: "Wartung & Verbrauchsmaterial",
-      text: `Beim Kauf rechnen Sie mit ${formatChfPrice(eurToChf(150))} bis ${formatChfPrice(eurToChf(300))} netto/Jahr für Wartung. Bei der <a href="/de/defibrillator-mieten/" ${linkClass}>All-inclusive-Miete</a> sind Elektroden, Batterie und Intervention innerhalb 72h inklusive.`,
+      text: `Beim Kauf rechnen Sie mit ${formatChfPrice(eurToChf(150))} bis ${formatChfPrice(eurToChf(300))} netto/Jahr für Wartung. Die <a href="/de/defibrillator-mieten/" ${linkClass}>Defibrillator-Miete</a> gilt ohne Wartung. Elektroden und Batterie sind bei Lieferung dabei.`,
     },
   ],
 
@@ -467,11 +467,11 @@ const de: EnterpriseContent = {
     },
     {
       q: "Was kostet ein Defibrillator für ein Unternehmen?",
-      a: `Ab ${formatChfPrice(minPrice)} netto beim Kauf (Gehäuse und Beschilderung inklusive) oder ab ${formatChfPrice(lowPrice)}/Monat netto in der Langzeitmiete. <a href="/de/defibrillator-kaufen/" ${linkClass}>Vergleichen Sie die Preise von 31 Defibrillatoren</a> für das passende Modell.`,
+      a: `Ab ${formatChfPrice(minPrice)} netto beim Kauf (Gehäuse und Beschilderung inklusive) oder Miete ${rentalStartingPrice.de}. <a href="/de/defibrillator-kaufen/" ${linkClass}>Vergleichen Sie die Preise von 31 Defibrillatoren</a> für das passende Modell.`,
     },
     {
       q: "Kaufen oder mieten für meinen Betrieb?",
-      a: `Kauf eignet sich bei sofortigem Budget und Abschreibungswunsch. Miete glättet das Budget mit Verbrauchsmaterial inklusive und monatlicher Abzugsfähigkeit. <a href="/de/defibrillator-mieten/" ${linkClass}>Entdecken Sie die 8 Mietformeln</a> und vergleichen Sie mit unseren <a href="/de/defibrillator-kaufen/" ${linkClass}>Kaufpreisen</a>.`,
+      a: `Kauf eignet sich bei sofortigem Budget und Abschreibungswunsch. Die Miete verteilt das Budget über die gewählte Laufzeit, ohne Wartung. <a href="/de/defibrillator-mieten/" ${linkClass}>Entdecken Sie die 8 Mietformeln</a> und vergleichen Sie mit unseren <a href="/de/defibrillator-kaufen/" ${linkClass}>Kaufpreisen</a>.`,
     },
     {
       q: "Ist die Miete steuerlich absetzbar?",
@@ -503,7 +503,7 @@ const de: EnterpriseContent = {
     },
     {
       q: "Wer übernimmt die Wartung?",
-      a: `Beim Kauf übernimmt CardioPro den SAV mit Intervention innerhalb 72h. Verbrauchsmaterial liegt bei Ihnen. Bei der <a href="/de/defibrillator-mieten/" ${linkClass}>All-inclusive-Miete</a> sind Wartung und Verbrauchsmaterial in der Monatsrate inklusive.`,
+      a: `Beim Kauf übernimmt CardioPro den SAV mit Intervention innerhalb 72h. Verbrauchsmaterial liegt bei Ihnen. Bei der <a href="/de/defibrillator-mieten/" ${linkClass}>Miete</a> ist die Wartung separat einzuplanen. Die Offerte nennt die Ersatzbedingungen für Verbrauchsmaterial.`,
     },
     {
       q: "Welche Lieferzeit in der Schweiz?",
@@ -512,7 +512,7 @@ const de: EnterpriseContent = {
   ],
 
   ctaTitle: "Statten Sie Ihren Betrieb noch heute aus",
-  ctaText: `Kauf ab ${formatChfPrice(minPrice)} netto oder Miete ab ${formatChfPrice(lowPrice)}/Monat — Lieferung 48h, persönliche Beratung.`,
+  ctaText: `Kauf ab ${formatChfPrice(minPrice)} netto oder Miete ${rentalStartingPrice.de}. Lieferung 48h und persönliche Beratung.`,
   ctaButton: "Kostenloses Angebot anfordern",
 }
 
@@ -612,12 +612,12 @@ export function buildEnterpriseJsonLd(c: EnterpriseContent) {
             {
               "@type": "Offer",
               name: c.lang === "fr" ? "Location" : "Miete",
-              price: String(lowPrice),
+              price: String(rentalMonthlyChf[60]),
               priceCurrency,
               description:
                 c.lang === "fr"
-                  ? `Location dès ${formatChfPrice(lowPrice)}/mois hors TVA`
-                  : `Miete ab ${formatChfPrice(lowPrice)}/Monat netto`,
+                  ? `Location ${rentalStartingPrice.fr}`
+                  : `Miete ${rentalStartingPrice.de}`,
             },
           ],
         },

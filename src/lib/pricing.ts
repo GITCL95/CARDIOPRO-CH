@@ -1,3 +1,4 @@
+import { rentalStartingPrice } from "@/lib/rental-rates"
 import type { Locale } from "@/lib/translations"
 import {
   buildBreadcrumbSchema,
@@ -276,7 +277,7 @@ const fr: PricingContent = {
     },
     {
       title: "Achat ou location",
-      text: `${count} modèles à l'achat, ou <a href="/fr/location-defibrillateur/" ${linkClass}>en location dès CHF 45.–/mois</a>, maintenance et consommables inclus. Devis gratuit sous 24h ouvrées.`,
+      text: `${count} modèles à l'achat, ou <a href="/fr/location-defibrillateur/" ${linkClass}>en location</a> ${rentalStartingPrice.fr}. Devis gratuit sous 24h ouvrées.`,
     },
     {
       title: "Certifiés CE & FDA",
@@ -302,7 +303,7 @@ const fr: PricingContent = {
     },
     {
       title: "Achat ou location ?",
-      text: `La <a href="/fr/location-defibrillateur/" ${linkClass}>location dès CHF 45.–/mois maintenance incluse</a> lisse le budget sur 5 ans avec consommables inclus. L'achat amortit l'investissement sur le long terme : sur 5 ans, le coût total est souvent comparable selon le modèle.`,
+      text: `La <a href="/fr/location-defibrillateur/" ${linkClass}>location de défibrillateur</a> commence ${rentalStartingPrice.fr}. Comparez les mensualités et les prestations avec le coût d’achat sur la même durée.`,
     },
     {
       title: "Livraison 48h + prise en main",
@@ -363,11 +364,11 @@ const fr: PricingContent = {
     },
     {
       q: "Combien coûte la maintenance annuelle d'un défibrillateur ?",
-      a: `La maintenance annuelle coûte entre CHF 150.– et CHF 300.– hors TVA selon le niveau de service : vérification de l'appareil, remplacement des consommables périmés et mises à jour. En <a href="/fr/location-defibrillateur/" ${linkClass}>location défibrillateur</a>, la maintenance est incluse.`,
+      a: `La maintenance annuelle coûte entre CHF 150.– et CHF 300.– hors TVA selon le niveau de service : vérification de l'appareil, remplacement des consommables périmés et mises à jour. En <a href="/fr/location-defibrillateur/" ${linkClass}>location de défibrillateur</a>, la maintenance se prévoit séparément.`,
     },
     {
       q: "Vaut-il mieux acheter ou louer un défibrillateur ?",
-      a: `L'achat convient aux structures souhaitant amortir sur le long terme. La <a href="/fr/location-defibrillateur/" ${linkClass}>location défibrillateur</a> (dès CHF 45.–/mois) offre un budget lissé avec maintenance et consommables inclus.`,
+      a: `L'achat convient aux structures souhaitant amortir sur le long terme. La <a href="/fr/location-defibrillateur/" ${linkClass}>location de défibrillateur</a> commence ${rentalStartingPrice.fr}.`,
     },
     {
       q: "Quels critères vérifier avant d'acheter un DAE professionnel ?",
@@ -499,7 +500,7 @@ const de: PricingContent = {
     },
     {
       title: "Kauf oder Miete",
-      text: `${count} Modelle zum Kauf oder zur <a href="/de/defibrillator-mieten/" ${linkClass}>Miete ab CHF 45.–/Monat</a>, Wartung und Verbrauchsmaterial inklusive. Kostenloses Angebot innerhalb von 24h.`,
+      text: `${count} Modelle zum Kauf oder zur <a href="/de/defibrillator-mieten/" ${linkClass}>Miete</a> ${rentalStartingPrice.de}. Kostenloses Angebot innerhalb von 24h.`,
     },
     {
       title: "CE- & FDA-zertifiziert",
@@ -525,7 +526,7 @@ const de: PricingContent = {
     },
     {
       title: "Kauf oder Miete?",
-      text: `Die <a href="/de/defibrillator-mieten/" ${linkClass}>Miete ab CHF 45.–/Monat inklusive Wartung</a> glättet das Budget über 5 Jahre mit inklusivem Verbrauchsmaterial. Der Kauf amortisiert die Investition langfristig: über 5 Jahre sind die Gesamtkosten je nach Modell oft vergleichbar.`,
+      text: `Die <a href="/de/defibrillator-mieten/" ${linkClass}>Defibrillator-Miete</a> beginnt ${rentalStartingPrice.de}. Vergleichen Sie Mietraten und Leistungen mit den Kaufkosten über dieselbe Laufzeit.`,
     },
     {
       title: "Lieferung 48h + Einführung",
@@ -586,11 +587,11 @@ const de: PricingContent = {
     },
     {
       q: "Was kostet die jährliche Wartung eines Defibrillators?",
-      a: `Die jährliche Wartung kostet je nach Serviceniveau zwischen CHF 150.– und CHF 300.– exkl. MwSt.: Geräteprüfung, Austausch abgelaufenen Verbrauchsmaterials und Updates. Bei <a href="/de/defibrillator-mieten/" ${linkClass}>Defibrillator-Miete</a> ist die Wartung inklusive.`,
+      a: `Die jährliche Wartung kostet je nach Serviceniveau zwischen CHF 150.– und CHF 300.– exkl. MwSt.: Geräteprüfung, Austausch abgelaufenen Verbrauchsmaterials und Updates. Bei <a href="/de/defibrillator-mieten/" ${linkClass}>Defibrillator-Miete</a> wird die Wartung separat eingeplant.`,
     },
     {
       q: "Ist es besser, einen Defibrillator zu kaufen oder zu mieten?",
-      a: `Der Kauf eignet sich für Strukturen, die langfristig amortisieren möchten. Die <a href="/de/defibrillator-mieten/" ${linkClass}>Defibrillator-Miete</a> (ab CHF 45.–/Monat) bietet ein geglättetes Budget mit inklusiver Wartung und Verbrauchsmaterial.`,
+      a: `Der Kauf eignet sich für Strukturen, die langfristig amortisieren möchten. Die <a href="/de/defibrillator-mieten/" ${linkClass}>Defibrillator-Miete</a> beginnt ${rentalStartingPrice.de}.`,
     },
     {
       q: "Welche Kriterien vor dem Kauf eines professionellen AED prüfen?",
