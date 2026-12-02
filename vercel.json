@@ -30,7 +30,7 @@
     {
       "source": "/",
       "destination": "/fr/",
-      "permanent": false
+      "permanent": true
     },
     {
       "source": "/fr",

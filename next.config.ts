@@ -4,6 +4,7 @@ const nextConfig: NextConfig = {
   output: "export",
   trailingSlash: true,
   experimental: {
+    globalNotFound: true,
     optimizePackageImports: ["lucide-react", "motion/react"],
   },
   images: {
