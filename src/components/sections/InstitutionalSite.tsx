@@ -25,6 +25,7 @@ const BelowFoldSections = dynamic(() => import("./InstitutionalBelowFold"), {
 
 interface InstitutionalSiteProps {
   t: Translations
+  currentLocaleHref?: string
 }
 
 export default function InstitutionalSite({ t }: InstitutionalSiteProps) {
@@ -67,7 +68,7 @@ function NavHref({
   )
 }
 
-export function Navbar({ t }: InstitutionalSiteProps) {
+export function Navbar({ t, currentLocaleHref = `/${t.lang}/` }: InstitutionalSiteProps) {
   const [scrolled, setScrolled] = useState(false)
   const navItems: NavItem[] = [
     { type: "link", href: t.aboutHref, label: t.navAbout },
@@ -124,7 +125,7 @@ export function Navbar({ t }: InstitutionalSiteProps) {
             <Link className="font-semibold text-[#E63946]" href={t.contactHref}>
               {t.quoteOnline}
             </Link>
-            <Link className="font-semibold text-[#0E3A82]" href={`/${t.lang}/`}>
+            <Link className="font-semibold text-[#0E3A82]" href={currentLocaleHref}>
               {t.lang.toUpperCase()}
             </Link>
             <Link className="text-[#4A5568] hover:text-[#0E3A82]" href={t.langAltHref}>
@@ -235,7 +236,7 @@ export function Navbar({ t }: InstitutionalSiteProps) {
               )}
             </nav>
             <div className="mt-8 flex gap-2">
-              <Link className="rounded-full bg-[#F8F9FC] px-4 py-2 font-semibold text-[#0E3A82]" href={`/${t.lang}/`}>
+              <Link className="rounded-full bg-[#F8F9FC] px-4 py-2 font-semibold text-[#0E3A82]" href={currentLocaleHref}>
                 {t.lang.toUpperCase()}
               </Link>
               <Link className="rounded-full border border-gray-200 px-4 py-2 font-semibold text-[#4A5568]" href={t.langAltHref}>

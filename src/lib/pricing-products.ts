@@ -1,10 +1,8 @@
 import type { PricingProduct } from "@/lib/pricing"
 
-const IMG = "https://cardiopro.fr/images"
-
-/** Conversion grille FR → CHF Suisse (+100 sur les montants EUR). */
-export function eurToChf(eur: number): number {
-  return eur + 100
+/** Majoration commerciale utilisée par le catalogue suisse. */
+export function eurToChf(base: number): number {
+  return base + 100
 }
 
 function chfLabel(eur: number): string {
@@ -14,14 +12,16 @@ function chfLabel(eur: number): string {
 type ProductSeed = {
   id: string
   model: string
+  modelDe?: string
   brand: string
-  type: "DAE" | "DSA"
+  type: PricingProduct["type"]
   typeLabelFr: string
   typeLabelDe: string
   taglineFr: string
   taglineDe: string
-  priceEur: number
-  cost4yEur: number
+  priceEur: number | null
+  indicativePrice?: boolean
+  cost4yEur: number | null
   warranty: number
   ip: string
   weight: string
@@ -30,16 +30,17 @@ type ProductSeed = {
   image: string
   electrodesEur?: number | "padpak" | "incl"
   batteryEur?: number | "padpak" | "incl" | "zero"
+  plannedElectrodeReplacements?: number
 }
 
 const seeds: ProductSeed[] = [
   {
     id: "iaed-s1",
-    model: "iAED-S1",
-    brand: "Noah Medical",
-    type: "DAE",
-    typeLabelFr: "DAE automatique",
-    typeLabelDe: "Vollautomatischer AED",
+    model: "JOUSING iAED-S1",
+    brand: "JOUSING",
+    type: "version",
+    typeLabelFr: "Mode de choc à confirmer",
+    typeLabelDe: "Schockmodus auf Anfrage",
     taglineFr: "Le moins cher",
     taglineDe: "Der günstigste",
     priceEur: 990,
@@ -49,7 +50,7 @@ const seeds: ProductSeed[] = [
     weight: "1,8 kg",
     featuresFr: ["Détection pacemaker", "Temps de charge < 7 sec", "Électrodes universelles adulte/enfant"],
     featuresDe: ["Schrittmacher-Erkennung", "Ladezeit < 7 Sek.", "Universalelektroden Erwachsene/Kind"],
-    image: `${IMG}/defibrillateurs/CARDIO_REX_IAD.webp`,
+    image: "/images/products/iaed-s1-catalogue.webp",
     electrodesEur: 90,
     batteryEur: 150,
   },
@@ -69,7 +70,7 @@ const seeds: ProductSeed[] = [
     weight: "1,1 kg",
     featuresFr: ["Défibrillation auto sans bouton", "PadPak électrodes + batterie intégré", "Idéal pour personnel non formé"],
     featuresDe: ["Automatische Defibrillation ohne Taste", "PadPak Elektroden + Batterie integriert", "Ideal für ungeschultes Personal"],
-    image: `${IMG}/defibrillateur-automatique-Heartsine-360P.webp`,
+    image: "/images/products/heartsine-360p.webp",
     electrodesEur: "padpak",
     batteryEur: "incl",
   },
@@ -89,7 +90,7 @@ const seeds: ProductSeed[] = [
     weight: "1,1 kg",
     featuresFr: ["PadPak électrodes + batterie intégré", "Guidage vocal étape par étape", "Coût de possession le plus bas"],
     featuresDe: ["PadPak Elektroden + Batterie integriert", "Schritt-für-Schritt-Sprachführung", "Niedrigste Gesamtbetriebskosten"],
-    image: `${IMG}/defibrillateur-semi-automatique-Heartsine-350P.webp`,
+    image: "/images/products/heartsine-350p.webp",
     electrodesEur: "padpak",
     batteryEur: "incl",
   },
@@ -109,7 +110,7 @@ const seeds: ProductSeed[] = [
     weight: "1,1 kg",
     featuresFr: ["Feedback massage cardiaque en temps réel", "Mesure l'efficacité des compressions", "Recommandé entreprises & lieux publics"],
     featuresDe: ["Herzdruckmassage-Feedback in Echtzeit", "Misst die Effektivität der Kompressionen", "Empfohlen für Unternehmen & Publikum"],
-    image: `${IMG}/defibrillateurs/500P.webp`,
+    image: "/images/products/heartsine-500p.webp",
     electrodesEur: "padpak",
     batteryEur: "incl",
   },
@@ -117,19 +118,20 @@ const seeds: ProductSeed[] = [
     id: "mediana-a16",
     model: "Mediana A16",
     brand: "Mediana",
-    type: "DAE",
-    typeLabelFr: "DAE/DSA commutable",
-    typeLabelDe: "Umschaltbar AED/halbautomatisch",
+    type: "version",
+    typeLabelFr: "Mode de choc selon la version",
+    typeLabelDe: "Schockmodus je nach Ausführung",
     taglineFr: "Meilleur rapport Q/P",
     taglineDe: "Bestes Preis-Leistungs-Verhältnis",
     priceEur: 1290,
-    cost4yEur: 1180,
+    cost4yEur: null,
+    plannedElectrodeReplacements: 1,
     warranty: 10,
     ip: "IP55",
     weight: "2,0 kg",
-    featuresFr: ["Mode DAE ou DSA au choix", "Écran LCD couleur", "Excellent rapport qualité/prix"],
-    featuresDe: ["AED- oder halbautomatischer Modus wählbar", "LCD-Farbdisplay", "Hervorragendes Preis-Leistungs-Verhältnis"],
-    image: `${IMG}/defibrillateurs/MEDIANA_A_16.webp`,
+    featuresFr: ["Versions automatiques et semi-automatiques", "Écran LCD couleur", "Contrôle de l’état des électrodes selon la version"],
+    featuresDe: ["Vollautomatische und halbautomatische Ausführungen", "LCD-Farbdisplay", "Elektrodenprüfung je nach Ausführung"],
+    image: "/images/products/mediana-a16.webp",
     electrodesEur: 85,
     batteryEur: 170,
   },
@@ -143,19 +145,21 @@ const seeds: ProductSeed[] = [
     taglineFr: "Batterie 6 ans",
     taglineDe: "Batterie 6 Jahre",
     priceEur: 1290,
-    cost4yEur: 1230,
+    cost4yEur: null,
+    plannedElectrodeReplacements: 1,
     warranty: 10,
     ip: "IP55",
     weight: "—",
-    featuresFr: ["Batterie 6 ans (sans remplacement)", "Robuste et fiable", "Électrodes longue durée (30 mois)"],
-    featuresDe: ["Batterie 6 Jahre (kein Austausch)", "Robust und zuverlässig", "Langlebige Elektroden (30 Monate)"],
-    image: `${IMG}/defibrillateurs/FRED_P1.webp`,
+    featuresFr: ["Autonomie nominale de la batterie jusqu’à 6 ans", "Démarrage à l’ouverture", "Électrodes préconnectées"],
+    featuresDe: ["Batterie mit bis zu 6 Jahren Bereitschaftsdauer", "Start beim Öffnen", "Vorangeschlossene Elektroden"],
+    image: "/images/products/fred-pa1.webp",
     electrodesEur: 130,
     batteryEur: "zero",
   },
   {
     id: "reanibex-100",
-    model: "Reanibex 100",
+    model: "Reanibex 100 automatique connecté",
+    modelDe: "Reanibex 100 vollautomatisch vernetzt",
     brand: "Bexen",
     type: "DAE",
     typeLabelFr: "DAE connecté",
@@ -165,17 +169,17 @@ const seeds: ProductSeed[] = [
     priceEur: 1190,
     cost4yEur: 1207,
     warranty: 7,
-    ip: "IP55",
-    weight: "1,95 kg",
-    featuresFr: ["Mise en marche auto à l'ouverture", "Design compact", "Connecté WiFi / Sigfox"],
-    featuresDe: ["Automatischer Start beim Öffnen", "Kompaktes Design", "WiFi / Sigfox vernetzt"],
-    image: `${IMG}/defibrillateurs/REANIBEX.webp`,
+    ip: "IP65",
+    weight: "< 2,15 kg",
+    featuresFr: ["Mise en marche à l’ouverture", "Messages vocaux", "Suivi à distance selon la configuration"],
+    featuresDe: ["Start beim Öffnen", "Sprachansagen", "Fernüberwachung je nach Ausführung"],
+    image: "/images/products/reanibex-100-conectado-auto.webp",
     electrodesEur: 92,
     batteryEur: 100,
   },
   {
     id: "zoll-aed-plus",
-    model: "ZOLL AED Plus",
+    model: "ZOLL AED Plus semi-automatique",
     brand: "ZOLL",
     type: "DSA",
     typeLabelFr: "DSA avec Real CPR Help",
@@ -189,9 +193,88 @@ const seeds: ProductSeed[] = [
     weight: "2,3 kg",
     featuresFr: ["Capteur de massage cardiaque intégré", "Couvercle = aide au massage", "Robuste, usage intensif"],
     featuresDe: ["Integrierter Herzdruckmassage-Sensor", "Deckel = Reanimationshilfe", "Robust, intensive Nutzung"],
-    image: `${IMG}/defibrillateurs/AED_PLUS.webp`,
+    image: "/images/products/zoll-aed-plus.webp",
     electrodesEur: 210,
     batteryEur: 170,
+  },
+  {
+    id: "zoll-aed-plus-auto",
+    model: "ZOLL AED Plus automatique",
+    brand: "ZOLL",
+    type: "DAE",
+    typeLabelFr: "DAE automatique avec Real CPR Help",
+    typeLabelDe: "Vollautomatischer AED mit Real CPR Help",
+    taglineFr: "Retour sur les compressions",
+    taglineDe: "Feedback zur Herzdruckmassage",
+    priceEur: 1590,
+    indicativePrice: true,
+    cost4yEur: 1590,
+    warranty: 7,
+    ip: "IP55",
+    weight: "2,3 kg",
+    featuresFr: ["Système Real CPR Help", "Guidage vocal et pictogrammes", "Protection IP55"],
+    featuresDe: ["Real CPR Help", "Sprachanweisungen und Piktogramme", "IP55-Schutz"],
+    image: "/images/products/zoll-aed-plus-auto.webp",
+  },
+  {
+    id: "reanibex-100-semi-connect",
+    model: "Reanibex 100 semi-automatique connecté",
+    modelDe: "Reanibex 100 halbautomatisch vernetzt",
+    brand: "Bexen",
+    type: "DSA",
+    typeLabelFr: "DAE semi-automatique connecté",
+    typeLabelDe: "Vernetzter halbautomatischer AED",
+    taglineFr: "Suivi à distance",
+    taglineDe: "Fernüberwachung",
+    priceEur: 1190,
+    indicativePrice: true,
+    cost4yEur: null,
+    warranty: 7,
+    ip: "IP65",
+    weight: "< 2,15 kg",
+    featuresFr: ["Démarrage à l’ouverture du capot", "Guidage vocal", "Suivi à distance selon la configuration"],
+    featuresDe: ["Start beim Öffnen des Deckels", "Sprachführung", "Fernüberwachung je nach Ausführung"],
+    image: "/images/products/reanibex-100-connecte.webp",
+  },
+  {
+    id: "reanibex-100-auto-sans-connectivite",
+    model: "Reanibex 100 automatique autonome",
+    modelDe: "Reanibex 100 vollautomatisch ohne Fernüberwachung",
+    brand: "Bexen",
+    type: "DAE",
+    typeLabelFr: "DAE automatique sans télésurveillance",
+    typeLabelDe: "Vollautomatischer AED ohne Fernüberwachung",
+    taglineFr: "Version autonome",
+    taglineDe: "Ausführung ohne Fernüberwachung",
+    priceEur: 1090,
+    indicativePrice: true,
+    cost4yEur: null,
+    warranty: 7,
+    ip: "IP65",
+    weight: "< 2,15 kg",
+    featuresFr: ["Démarrage à l’ouverture du capot", "Guidage vocal", "Autotest quotidien"],
+    featuresDe: ["Start beim Öffnen des Deckels", "Sprachführung", "Täglicher Selbsttest"],
+    image: "/images/products/reanibex-100-auto.webp",
+  },
+  {
+    id: "reanibex-100-semi-sans-connectivite",
+    model: "Reanibex 100 semi-automatique autonome",
+    modelDe: "Reanibex 100 halbautomatisch ohne Fernüberwachung",
+    brand: "Bexen",
+    type: "DSA",
+    typeLabelFr: "DAE semi-automatique sans télésurveillance",
+    typeLabelDe: "Halbautomatischer AED ohne Fernüberwachung",
+    taglineFr: "Version autonome",
+    taglineDe: "Ausführung ohne Fernüberwachung",
+    priceEur: 1090,
+    indicativePrice: true,
+    cost4yEur: null,
+    warranty: 7,
+    ip: "IP65",
+    weight: "< 2,15 kg",
+    featuresFr: ["Démarrage à l’ouverture du capot", "Guidage vocal", "Autotest quotidien"],
+    featuresDe: ["Start beim Öffnen des Deckels", "Sprachführung", "Täglicher Selbsttest"],
+    image: "/images/products/reanibex-100-semi.webp",
   },
   {
     id: "zoll-aed-3",
@@ -209,7 +292,7 @@ const seeds: ProductSeed[] = [
     weight: "2,5 kg",
     featuresFr: ["Écran LCD + vidéo d'aide", "Real CPR Help (feedback massage)", "WiFi connecté pour la maintenance"],
     featuresDe: ["LCD-Display + Hilfevideo", "Real CPR Help (Massage-Feedback)", "WiFi-vernetzt für die Wartung"],
-    image: `${IMG}/defibrillateurs/ZOLL_3.webp`,
+    image: "/images/products/zoll-aed3.webp",
     electrodesEur: 210,
     batteryEur: 170,
   },
@@ -229,7 +312,7 @@ const seeds: ProductSeed[] = [
     weight: "1,6 kg",
     featuresFr: ["+250 000 appareils dans le monde", "Quick Shock < 8 sec, norme militaire", "Clé pédiatrique optionnelle"],
     featuresDe: ["+250 000 Geräte weltweit", "Quick Shock < 8 Sek., Militärnorm", "Optionale Kinderschlüssel"],
-    image: `${IMG}/defibrillateurs/PHILIPS_FRX.webp`,
+    image: "/images/products/philips-frx.webp",
     electrodesEur: 120,
     batteryEur: 170,
   },
@@ -249,7 +332,7 @@ const seeds: ProductSeed[] = [
     weight: "2,4 kg",
     featuresFr: ["Écran vidéo 7\" couleur + animations", "ResQNavi™ adapte le guidage", "Électrodes universelles adulte/enfant"],
     featuresDe: ["7\" Farbvideo-Display + Animationen", "ResQNavi™ passt die Führung an", "Universalelektroden Erwachsene/Kind"],
-    image: `${IMG}/defibrillateurs/MINDRAY_C2.webp`,
+    image: "/images/products/mindray-c2-produto.webp",
     electrodesEur: 120,
     batteryEur: 160,
   },
@@ -269,7 +352,7 @@ const seeds: ProductSeed[] = [
     weight: "2,5 kg",
     featuresFr: ["Énergie variable 95–354J", "Capteur RCP dans les électrodes", "Norme militaire MIL-STD-810G"],
     featuresDe: ["Variable Energie 95–354J", "CPR-Sensor in den Elektroden", "Militärnorm MIL-STD-810G"],
-    image: `${IMG}/defibrillateurs/POWERHEART_G5.webp`,
+    image: "/images/products/powerheart-g5-produto.webp",
     electrodesEur: 130,
     batteryEur: 160,
   },
@@ -289,7 +372,7 @@ const seeds: ProductSeed[] = [
     weight: "1,1 kg",
     featuresFr: ["Écran LCD couleur 4,3\"", "Capteur RCP feedback massage", "Mode enfant intégré"],
     featuresDe: ["4,3\" LCD-Farbdisplay", "CPR-Sensor mit Massage-Feedback", "Integrierter Kindermodus"],
-    image: `${IMG}/defibrillateurs/PRIMEDIC_MYPAD_LCD_RCP.webp`,
+    image: "/images/products/primedic-mypad-lcd-rcp-produto.webp",
     electrodesEur: 130,
     batteryEur: 140,
   },
@@ -309,7 +392,7 @@ const seeds: ProductSeed[] = [
     weight: "1,1 kg",
     featuresFr: ["Écran LCD couleur 4,3\"", "Mode enfant intégré", "Compact 15×15 cm"],
     featuresDe: ["4,3\" LCD-Farbdisplay", "Integrierter Kindermodus", "Kompakt 15×15 cm"],
-    image: `${IMG}/defibrillateurs/PRIMEDIC_MYPAD_LCD.webp`,
+    image: "/images/products/primedic-mypad-lcd-produto.webp",
     electrodesEur: 130,
     batteryEur: 140,
   },
@@ -329,7 +412,7 @@ const seeds: ProductSeed[] = [
     weight: "1,1 kg",
     featuresFr: ["Capteur RCP feedback massage", "Mode enfant intégré", "Fabriqué en Allemagne"],
     featuresDe: ["CPR-Sensor mit Massage-Feedback", "Integrierter Kindermodus", "Hergestellt in Deutschland"],
-    image: `${IMG}/defibrillateurs/PRIMEDIC_MYPAD_RCP.webp`,
+    image: "/images/products/primedic-mypad-rcp-produto.webp",
     electrodesEur: 130,
     batteryEur: 140,
   },
@@ -349,7 +432,7 @@ const seeds: ProductSeed[] = [
     weight: "1,1 kg",
     featuresFr: ["Ultra-compact 15×15 cm · 1,1 kg", "Mode enfant intégré", "IP66"],
     featuresDe: ["Ultrakompakt 15×15 cm · 1,1 kg", "Integrierter Kindermodus", "IP66"],
-    image: `${IMG}/defibrillateurs/PRIMEDIC_MYPAD.webp`,
+    image: "/images/products/primedic-mypad-produto.webp",
     electrodesEur: 130,
     batteryEur: 140,
   },
@@ -369,17 +452,17 @@ const seeds: ProductSeed[] = [
     weight: "—",
     featuresFr: ["Mise en marche auto à l'ouverture", "Compatible adulte/enfant", "Trousse de secours incluse"],
     featuresDe: ["Automatischer Start beim Öffnen", "Erwachsene/Kind kompatibel", "Erste-Hilfe-Set inklusive"],
-    image: `${IMG}/defibrillateurs/SMARTY_SAVER.webp`,
+    image: "/images/products/smarty-saver-produto.webp",
     electrodesEur: 100,
     batteryEur: 110,
   },
   {
     id: "iaed-s1-pro-4g",
-    model: "iAED-S1 Pro 4G",
-    brand: "Noah Medical",
-    type: "DAE",
-    typeLabelFr: "DAE avec télésurveillance",
-    typeLabelDe: "AED mit Telematik",
+    model: "JOUSING iAED-S1 Pro 4G",
+    brand: "JOUSING",
+    type: "version",
+    typeLabelFr: "Télésurveillance 4G · mode de choc à confirmer",
+    typeLabelDe: "4G-Fernüberwachung · Schockmodus auf Anfrage",
     taglineFr: "4G connecté",
     taglineDe: "4G-vernetzt",
     priceEur: 1090,
@@ -389,7 +472,7 @@ const seeds: ProductSeed[] = [
     weight: "1,8 kg",
     featuresFr: ["Contrôleur 4G intégré", "Télésurveillance batterie/électrodes", "Alerte ouverture boîtier"],
     featuresDe: ["Integrierter 4G-Controller", "Fernüberwachung Batterie/Elektroden", "Alarm bei Gehäuseöffnung"],
-    image: `${IMG}/defibrillateurs/IAED_S1_COM.webp`,
+    image: "/images/products/iaed-s1-pro-4g-catalogue.webp",
     electrodesEur: 90,
     batteryEur: 150,
   },
@@ -409,7 +492,7 @@ const seeds: ProductSeed[] = [
     weight: "—",
     featuresFr: ["Choc délivré automatiquement", "Batterie 5 ans (option 7)", "Fabrication USA robuste"],
     featuresDe: ["Schock wird automatisch abgegeben", "Batterie 5 Jahre (Option 7)", "Robuste US-Fertigung"],
-    image: `${IMG}/defibrillateurs/DEFIBTECH_LIFELINE_AUTO.webp`,
+    image: "/images/products/defibtech-lifeline-auto.webp",
     electrodesEur: 100,
     batteryEur: 100,
   },
@@ -429,7 +512,7 @@ const seeds: ProductSeed[] = [
     weight: "—",
     featuresFr: ["Bouton choc utilisateur", "Batterie 5 ans (option 7)", "Fabrication USA robuste"],
     featuresDe: ["Schocktaste für den Anwender", "Batterie 5 Jahre (Option 7)", "Robuste US-Fertigung"],
-    image: `${IMG}/defibrillateurs/DEFIBTECH_LIFELINE_SEMI.webp`,
+    image: "/images/products/defibtech-lifeline.webp",
     electrodesEur: 100,
     batteryEur: 100,
   },
@@ -449,7 +532,7 @@ const seeds: ProductSeed[] = [
     weight: "—",
     featuresFr: ["Écran couleur LCD vidéo d'aide", "Guidage visuel pour non formés", "Mise à jour via carte SD"],
     featuresDe: ["Farbiges LCD-Video mit Anleitung", "Visuelle Führung für Laien", "Update per SD-Karte"],
-    image: `${IMG}/defibrillateurs/DEFIBTECH_VIEW.webp`,
+    image: "/images/products/defibtech-view.webp",
     electrodesEur: 100,
     batteryEur: 100,
   },
@@ -469,7 +552,7 @@ const seeds: ProductSeed[] = [
     weight: "2,2 kg",
     featuresFr: ["Choc délivré automatiquement", "Batterie 5 ans longue durée", "Électrodes universelles adulte/enfant"],
     featuresDe: ["Schock wird automatisch abgegeben", "Langlebige 5-Jahres-Batterie", "Universalelektroden Erwachsene/Kind"],
-    image: `${IMG}/defibrillateurs/MINDRAY_C1A_AUTO.webp`,
+    image: "/images/products/mindray-c1a-auto.webp",
     electrodesEur: 120,
     batteryEur: 160,
   },
@@ -489,7 +572,7 @@ const seeds: ProductSeed[] = [
     weight: "2,2 kg",
     featuresFr: ["Bouton choc utilisateur", "Batterie 5 ans longue durée", "Électrodes universelles adulte/enfant"],
     featuresDe: ["Schocktaste für den Anwender", "Langlebige 5-Jahres-Batterie", "Universalelektroden Erwachsene/Kind"],
-    image: `${IMG}/defibrillateurs/MINDRAY_C1A_SEMI.webp`,
+    image: "/images/products/mindray-c1a.webp",
     electrodesEur: 120,
     batteryEur: 160,
   },
@@ -509,7 +592,7 @@ const seeds: ProductSeed[] = [
     weight: "2,4 kg",
     featuresFr: ["Connectivité 4G/WiFi intégrée", "Écran couleur ResQNavi™", "Choc délivré automatiquement"],
     featuresDe: ["Integrierte 4G/WiFi-Konnektivität", "Farbdisplay ResQNavi™", "Schock wird automatisch abgegeben"],
-    image: `${IMG}/defibrillateurs/MINDRAY_C2A_AUTO.webp`,
+    image: "/images/products/mindray-c2a-auto.webp",
     electrodesEur: 120,
     batteryEur: 160,
   },
@@ -529,7 +612,7 @@ const seeds: ProductSeed[] = [
     weight: "2,4 kg",
     featuresFr: ["Connectivité 4G/WiFi intégrée", "Écran couleur ResQNavi™", "Bouton choc utilisateur"],
     featuresDe: ["Integrierte 4G/WiFi-Konnektivität", "Farbdisplay ResQNavi™", "Schocktaste für den Anwender"],
-    image: `${IMG}/defibrillateurs/MINDRAY_C2A_SEMI.webp`,
+    image: "/images/products/mindray-c2a.webp",
     electrodesEur: 120,
     batteryEur: 160,
   },
@@ -549,7 +632,7 @@ const seeds: ProductSeed[] = [
     weight: "1,5 kg",
     featuresFr: ["Conçu pour grand public sans formation", "SMART Pads adulte analyse intelligente", "Auto-test quotidien"],
     featuresDe: ["Für Laien ohne Schulung konzipiert", "SMART Pads Erwachsene mit intelligenter Analyse", "Täglicher Selbsttest"],
-    image: `${IMG}/defibrillateurs/PHILIPS_HS1.webp`,
+    image: "/images/products/philips-hs1.webp",
     electrodesEur: 150,
     batteryEur: 150,
   },
@@ -569,7 +652,7 @@ const seeds: ProductSeed[] = [
     weight: "2 kg",
     featuresFr: ["Compressions sans interruption cprINSIGHT™", "Choc délivré automatiquement", "Export données USB"],
     featuresDe: ["Kompressionen ohne Unterbrechung cprINSIGHT™", "Schock wird automatisch abgegeben", "USB-Datenexport"],
-    image: `${IMG}/defibrillateurs/LIFEPAK_CR2_USB_AUTO.webp`,
+    image: "/images/products/lifepak-cr2-usb-auto.webp",
     electrodesEur: 152,
     batteryEur: 150,
   },
@@ -582,14 +665,14 @@ const seeds: ProductSeed[] = [
     typeLabelDe: "Professioneller halbautomatischer AED",
     taglineFr: "Référence pro",
     taglineDe: "Profi-Referenz",
-    priceEur: 5390,
-    cost4yEur: 5690,
+    priceEur: null,
+    cost4yEur: null,
     warranty: 8,
     ip: "IP55",
     weight: "2 kg",
     featuresFr: ["Compressions sans interruption cprINSIGHT™", "Bouton choc utilisateur", "Export données USB"],
     featuresDe: ["Kompressionen ohne Unterbrechung cprINSIGHT™", "Schocktaste für den Anwender", "USB-Datenexport"],
-    image: `${IMG}/defibrillateurs/LIFEPAK_CR2_USB_SEMI.webp`,
+    image: "/images/products/lifepak-cr2-usb.webp",
     electrodesEur: 152,
     batteryEur: 150,
   },
@@ -609,7 +692,7 @@ const seeds: ProductSeed[] = [
     weight: "2 kg",
     featuresFr: ["Surveillance distance LIFELINKcentral™", "Choc délivré automatiquement", "Compressions cprINSIGHT™"],
     featuresDe: ["Fernüberwachung LIFELINKcentral™", "Schock wird automatisch abgegeben", "Kompressionen cprINSIGHT™"],
-    image: `${IMG}/defibrillateurs/LIFEPAK_CR2_WIFI_AUTO.webp`,
+    image: "/images/products/lifepak-cr2-wifi-auto.webp",
     electrodesEur: 152,
     batteryEur: 150,
   },
@@ -629,7 +712,7 @@ const seeds: ProductSeed[] = [
     weight: "2 kg",
     featuresFr: ["Surveillance distance LIFELINKcentral™", "Bouton choc utilisateur", "Compressions cprINSIGHT™"],
     featuresDe: ["Fernüberwachung LIFELINKcentral™", "Schocktaste für den Anwender", "Kompressionen cprINSIGHT™"],
-    image: `${IMG}/defibrillateurs/LIFEPAK_CR2_WIFI_SEMI.webp`,
+    image: "/images/products/lifepak-cr2-wifi.webp",
     electrodesEur: 152,
     batteryEur: 150,
   },
@@ -649,7 +732,7 @@ const seeds: ProductSeed[] = [
     weight: "2,5 kg",
     featuresFr: ["Écran LCD + vidéo d'aide", "Real CPR Help feedback massage", "WiFi connecté maintenance"],
     featuresDe: ["LCD-Display + Hilfevideo", "Real CPR Help Massage-Feedback", "WiFi-vernetzt für Wartung"],
-    image: `${IMG}/defibrillateurs/ZOLL_AED_3_SEMI.webp`,
+    image: "/images/products/zoll-aed-3.webp",
     electrodesEur: 210,
     batteryEur: 170,
   },
@@ -665,37 +748,53 @@ function labelElectrodes(v: ProductSeed["electrodesEur"], lang: "fr" | "de"): st
 function labelBattery(v: ProductSeed["batteryEur"], lang: "fr" | "de"): string {
   if (v === "padpak") return lang === "fr" ? "incl. PadPak" : "im PadPak"
   if (v === "incl") return lang === "fr" ? "inclus" : "inkl."
-  if (v === "zero") return lang === "fr" ? "CHF 0.–*" : "CHF 0.–*"
+  if (v === "zero") return lang === "fr" ? "Aucun remplacement prévu sur 4 ans" : "Kein Ersatz in 4 Jahren vorgesehen"
   if (typeof v === "number") return chfLabel(v)
   return "—"
 }
 
 function buildProducts(lang: "fr" | "de"): PricingProduct[] {
-  return seeds.map((s) => ({
-    id: s.id,
-    model: s.model,
-    brand: s.brand,
-    type: s.type,
-    typeLabel: lang === "fr" ? s.typeLabelFr : s.typeLabelDe,
-    tagline: lang === "fr" ? s.taglineFr : s.taglineDe,
-    price: eurToChf(s.priceEur),
-    cost4y: eurToChf(s.cost4yEur),
-    warranty: s.warranty,
-    ip: s.ip,
-    weight: s.weight,
-    features: lang === "fr" ? s.featuresFr : s.featuresDe,
-    image: s.image,
-    electrodesLabel: labelElectrodes(s.electrodesEur, lang),
-    batteryLabel: labelBattery(s.batteryEur, lang),
-  }))
+  return seeds.map((s) => {
+    const price = s.priceEur === null ? null : eurToChf(s.priceEur)
+    const cost4y = price !== null && s.plannedElectrodeReplacements && typeof s.electrodesEur === "number"
+      ? price + s.plannedElectrodeReplacements * eurToChf(s.electrodesEur)
+      : s.cost4yEur === null ? null : eurToChf(s.cost4yEur)
+    return {
+      id: s.id,
+      model: lang === "fr" ? s.model : s.modelDe ?? s.model
+        .replace(/semi-automatique/gi, "halbautomatisch")
+        .replace(/automatique/gi, "vollautomatisch")
+        .replace(/\+RCP/g, "+CPR")
+        .replace(/ RCP$/, " CPR"),
+      brand: s.brand,
+      type: s.type,
+      typeLabel: lang === "fr" ? s.typeLabelFr : s.typeLabelDe,
+      tagline: lang === "fr" ? s.taglineFr : s.taglineDe,
+      price,
+      indicativePrice: s.indicativePrice ?? false,
+      cost4y,
+      warranty: s.warranty,
+      ip: s.ip,
+      weight: s.weight,
+      features: lang === "fr" ? s.featuresFr : s.featuresDe,
+      image: s.image,
+      electrodesLabel: labelElectrodes(s.electrodesEur, lang),
+      batteryLabel: labelBattery(s.batteryEur, lang),
+    }
+  })
 }
 
 export const productsFr: PricingProduct[] = buildProducts("fr")
 export const productsDe: PricingProduct[] = buildProducts("de")
 
+const cataloguePrices = productsFr.flatMap(({ price }) => price === null ? [] : [price])
+const catalogueCosts = productsFr.flatMap(({ cost4y }) => cost4y === null ? [] : [cost4y])
+
 export const pricingRangeChf = {
-  minPrice: eurToChf(990),
-  maxPrice: eurToChf(5390),
-  minCost4y: eurToChf(1080),
-  maxCost4y: eurToChf(5690),
+  minPrice: Math.min(...cataloguePrices),
+  maxPrice: Math.max(...cataloguePrices),
+  minCost4y: Math.min(...catalogueCosts),
+  maxCost4y: Math.max(...catalogueCosts),
+  estimateCount: catalogueCosts.length,
+  count: productsFr.length,
 }

@@ -1,0 +1,27 @@
+import type { MetadataRoute } from "next"
+import { devicePath, pricePagePath, swissHost } from "@/lib/device-paths"
+import { productsFr } from "@/lib/pricing-products"
+
+const lastCatalogueUpdate = "2026-12-02"
+const lastOriginalUpdate = "2026-07-12"
+
+const pairs = [
+  ["/fr/", "/de/", lastCatalogueUpdate],
+  [pricePagePath.fr, pricePagePath.de, lastCatalogueUpdate],
+  ["/fr/location-defibrillateur/", "/de/defibrillator-mieten/", lastOriginalUpdate],
+  ["/fr/defibrillateur-entreprise/", "/de/defibrillator-betriebe/", lastOriginalUpdate],
+  ["/fr/defibrillateur-particulier/", "/de/defibrillator-privat/", lastOriginalUpdate],
+  ["/fr/defibrillateur-association/", "/de/defibrillator-vereine/", lastOriginalUpdate],
+  ["/fr/a-propos/", "/de/ueber-uns/", lastOriginalUpdate],
+  ["/fr/contact/", "/de/kontakt/", lastOriginalUpdate],
+] as const
+
+export const dynamic = "force-static"
+
+export default function sitemap(): MetadataRoute.Sitemap {
+  const devicePairs = productsFr.map(({ id }) => [devicePath(id, "fr"), devicePath(id, "de"), lastCatalogueUpdate] as const)
+  return [...pairs, ...devicePairs].flatMap(([fr, de, lastModified]) => {
+    const languages = { "fr-CH": swissHost + fr, "de-CH": swissHost + de, "x-default": swissHost + fr }
+    return [languages["fr-CH"], languages["de-CH"]].map((url) => ({ url, lastModified, alternates: { languages } }))
+  })
+}

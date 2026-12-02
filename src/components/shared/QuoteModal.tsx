@@ -29,7 +29,7 @@ export interface QuoteFormContent {
 }
 
 interface QuoteModalContextValue {
-  open: (productName: string, options?: { type?: string }) => void
+  open: (productName: string, options?: { type?: string; id?: string }) => void
 }
 
 const QuoteModalContext = createContext<QuoteModalContextValue | null>(null)
@@ -89,13 +89,15 @@ export function QuoteModalProvider({
   const [open, setOpen] = useState(false)
   const [productName, setProductName] = useState("")
   const [productType, setProductType] = useState("")
+  const [productId, setProductId] = useState("")
   const [state, setState] = useState<SubmitState>("idle")
   const nameRef = useRef<HTMLInputElement>(null)
   const copy = modalCopy(c)
 
-  const openModal = useCallback((name: string, options?: { type?: string }) => {
+  const openModal = useCallback((name: string, options?: { type?: string; id?: string }) => {
     setProductName(name)
     setProductType(options?.type ?? "")
+    setProductId(options?.id ?? "")
     setState("idle")
     setOpen(true)
   }, [])
@@ -216,6 +218,7 @@ export function QuoteModalProvider({
                     autoComplete="off"
                   />
                   <input type="hidden" name="_language" value={c.lang} />
+                  {productId && <input type="hidden" name="reference_produit" value={productId} />}
                   {productType && (
                     <input
                       type="hidden"
@@ -337,7 +340,7 @@ export function DevisButton({
   className,
   children,
 }: {
-  product: { model: string; type: string }
+  product: { id?: string; model: string; type: string }
   className?: string
   children?: React.ReactNode
 }) {
@@ -345,6 +348,7 @@ export function DevisButton({
     <QuoteButton
       productName={product.model}
       productType={product.type}
+      productId={product.id}
       className={className}
     >
       {children}
@@ -355,12 +359,14 @@ export function DevisButton({
 export function QuoteButton({
   productName,
   productType,
+  productId,
   className,
   children,
   onOpen,
 }: {
   productName: string
   productType?: string
+  productId?: string
   className?: string
   children?: React.ReactNode
   onOpen?: () => void
@@ -369,8 +375,9 @@ export function QuoteButton({
   return (
     <button
       type="button"
+      aria-haspopup="dialog"
       onClick={() => {
-        ctx?.open(productName, { type: productType })
+        ctx?.open(productName, { type: productType, id: productId })
         onOpen?.()
       }}
       className={className}

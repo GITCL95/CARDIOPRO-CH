@@ -1,0 +1,2 @@
+:HL["/_next/static/css/3557808cbe15232c.css","style"]
+0:{"tree":{"name":"","param":null,"prefetchHints":0,"slots":{"children":{"name":"(french)","param":null,"prefetchHints":16,"slots":{"children":{"name":"fr","param":null,"prefetchHints":0,"slots":{"children":{"name":"product","param":{"type":"d","key":"defibrillateur-defibtech-view","siblings":null},"prefetchHints":0,"slots":{"children":{"name":"__PAGE__","param":null,"prefetchHints":0,"slots":null}}}}}}}}},"staleTime":300,"buildId":"vf0ZrZnl_1zpOf0b37yFE"}

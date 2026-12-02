@@ -3,14 +3,13 @@ import {
   buildBreadcrumbSchema,
   buildFaqSchema,
   buildOrganizationSchema,
-  buildProductOfferExtras,
   buildWebsiteSchema,
   CONTENT_DATE_MODIFIED,
   CONTENT_DATE_PUBLISHED,
-  ORGANIZATION_ID,
   WEBSITE_ID,
 } from "@/lib/schema"
 import { productsDe, productsFr, pricingRangeChf } from "@/lib/pricing-products"
+import { devicePath } from "@/lib/device-paths"
 
 /**
  * Grille tarifaire CHF CardioPro Suisse.
@@ -24,7 +23,7 @@ export function formatChfPrice(value: number): string {
   return `CHF ${value.toLocaleString("fr-CH").replace(/\u00a0/g, " ")}.–`
 }
 
-const { minPrice, maxPrice, minCost4y, maxCost4y } = pricingRangeChf
+const { minPrice, maxPrice, minCost4y, maxCost4y, count, estimateCount } = pricingRangeChf
 const cost4yRangeLabel = `${formatChfPrice(minCost4y)} et ${formatChfPrice(maxCost4y)}`
 const cost4yRangeLabelDe = `${formatChfPrice(minCost4y)} und ${formatChfPrice(maxCost4y)}`
 
@@ -34,11 +33,12 @@ export interface PricingProduct {
   id: string
   model: string
   brand: string
-  type: "DAE" | "DSA"
+  type: "DAE" | "DSA" | "version"
   typeLabel: string
   tagline: string
-  price: number
-  cost4y: number
+  price: number | null
+  indicativePrice: boolean
+  cost4y: number | null
   warranty: number
   ip: string
   weight: string
@@ -187,12 +187,10 @@ const fr: PricingContent = {
   langAltHref: "/de/defibrillator-kaufen/",
 
   metaTitle: "Prix défibrillateur Suisse : dès CHF 1 090.– HT | CardioPro",
-  metaDescription:
-    "Acheter un défibrillateur en Suisse dès CHF 1 090.– hors TVA. Comparez 31 DAE et DSA, coût total sur 4 ans calculé. Livraison 48h. Devis gratuit sous 24h.",
+  metaDescription: `Comparez ${count} défibrillateurs en Suisse dès ${formatChfPrice(minPrice)} hors TVA. Prix, garanties, coûts estimés sur 4 ans et devis par modèle.`,
   canonical: "https://www.cardiopro.ch/fr/defibrillateur-prix/",
   ogTitle: "Prix défibrillateur Suisse : dès CHF 1 090.– HT | CardioPro",
-  ogDescription:
-    "Acheter un défibrillateur en Suisse dès CHF 1 090.– hors TVA. Comparez 31 DAE et DSA, coût total sur 4 ans calculé. Livraison 48h. Devis gratuit sous 24h.",
+  ogDescription: `Comparez ${count} défibrillateurs en Suisse dès ${formatChfPrice(minPrice)} hors TVA.`,
 
   breadcrumbHome: "Accueil",
   breadcrumbCurrent: "Prix défibrillateur",
@@ -201,15 +199,14 @@ const fr: PricingContent = {
   heroBadge: "Comparatif 2026 · Suisse",
   heroTitleLine1: "Acheter un défibrillateur en Suisse :",
   heroTitleHighlight: "prix dès CHF 1 090.– hors TVA",
-  heroSub:
-    "Un défibrillateur coûte de CHF 1 090.– à CHF 5 490.– hors TVA en Suisse à l'achat. Sur 4 ans, consommables compris, le coût réel se situe entre CHF 1 180.– et CHF 5 790.– : c'est ce chiffre qu'il faut comparer, pas le prix d'achat seul. Fort de 8 ans d'expérience et de plus de 20 000 installations, CardioPro distribue 31 DAE et DSA professionnels en Suisse romande et alémanique — comparatif transparent, sans engagement.",
+  heroSub: `Comparez ${count} défibrillateurs pour la Suisse. Les tarifs affichés vont de ${formatChfPrice(minPrice)} à ${formatChfPrice(maxPrice)} hors TVA. Le tableau détaille les coûts estimés sur quatre ans quand les données sont disponibles. Le devis précise le modèle et les consommables inclus.`,
   heroTrust: [
     "+20 000 clients",
     "Certifié CE & FDA",
     "Livraison 48h",
     "Garantie jusqu'à 10 ans",
   ],
-  introTitle: "31 modèles comparés, prix en CHF hors TVA, coût total sur 4 ans",
+  introTitle: `${count} modèles comparés en CHF hors TVA`,
 
   formTitle: "Devis gratuit sous 24h",
   formSubtitle: "Sans engagement · Réponse garantie",
@@ -228,7 +225,7 @@ const fr: PricingContent = {
     "Mediana",
     "ZOLL",
     "Bexen",
-    "Noah Medical",
+    "JOUSING",
     "Schiller",
     "Philips",
     "Mindray",
@@ -239,8 +236,8 @@ const fr: PricingContent = {
     "Stryker",
   ],
 
-  gridTitle: "Nos 31 défibrillateurs et leurs prix",
-  gridSubtitle: `De ${formatChfPrice(minPrice)} à ${formatChfPrice(maxPrice)} HT · Livraison offerte · Garantie 4 à 10 ans · 31 DAE et <a href="/fr/location-defibrillateur/" ${linkClass}>DSA</a> certifiés CE & FDA`,
+  gridTitle: `Nos ${count} défibrillateurs et leurs prix`,
+  gridSubtitle: `Prix affichés de ${formatChfPrice(minPrice)} à ${formatChfPrice(maxPrice)} HT · Garantie selon la référence · <a href="/fr/location-defibrillateur/" ${linkClass}>Voir les offres de location</a>`,
   filterTitle: "Filtrer",
   filterBudget: "Budget hors TVA",
   filterType: "Type",
@@ -274,7 +271,7 @@ const fr: PricingContent = {
     },
     {
       title: "Achat ou location",
-      text: `31 modèles à l'achat, ou <a href="/fr/location-defibrillateur/" ${linkClass}>en location dès CHF 45.–/mois</a>, maintenance et consommables inclus. Devis gratuit sous 24h ouvrées.`,
+      text: `${count} modèles à l'achat, ou <a href="/fr/location-defibrillateur/" ${linkClass}>en location dès CHF 45.–/mois</a>, maintenance et consommables inclus. Devis gratuit sous 24h ouvrées.`,
     },
     {
       title: "Certifiés CE & FDA",
@@ -286,9 +283,8 @@ const fr: PricingContent = {
     },
   ],
 
-  comparisonTitle: "Comparatif : coût total sur 4 ans",
-  comparisonNote:
-    "Le coût total inclut l'appareil, la livraison et les consommables (électrodes, batterie) à renouveler sur 4 ans. Tous les montants en CHF HT.",
+  comparisonTitle: "Comparatif des coûts estimés sur 4 ans",
+  comparisonNote: `${estimateCount} estimations en CHF hors TVA. Elles incluent l’appareil et les consommables prévus sur quatre ans en veille, hors maintenance et remplacement après utilisation. Les dates de péremption du matériel livré déterminent les renouvellements.`,
   comparisonCriteria: "Critère",
   comparisonOrder: [],
   comparison: [],
@@ -338,7 +334,7 @@ const fr: PricingContent = {
   faq: [
     {
       q: "Combien coûte un défibrillateur en 2026 ?",
-      a: `Le prix d'un défibrillateur varie de ${formatChfPrice(minPrice)} à ${formatChfPrice(maxPrice)} HT selon le modèle. Un DAE automatique coûte en moyenne CHF 1 400.–. Le coût total sur 4 ans, consommables inclus, se situe entre ${cost4yRangeLabel}.`,
+      a: `Les prix affichés vont de ${formatChfPrice(minPrice)} à ${formatChfPrice(maxPrice)} HT. Pour les ${estimateCount} références chiffrées sur quatre ans, le coût estimé se situe entre ${cost4yRangeLabel} hors TVA.`,
     },
     {
       q: "Quel défibrillateur acheter pour moins de CHF 1 200.– ?",
@@ -400,7 +396,7 @@ const fr: PricingContent = {
   ],
 
   comparisonFootnote:
-    "* FRED PA-1 : batterie 6 ans = pas de remplacement sur 4 ans · Livraison offerte sur tous les modèles",
+    "Mediana A16 et FRED PA-1 : estimations avec un jeu d’électrodes de remplacement et la batterie initiale encore valide. Les lignes « Sur devis » nécessitent une confirmation du tarif ou de la configuration.",
 }
 
 /* -------------------------------------------------------------------------- */
@@ -414,12 +410,10 @@ const de: PricingContent = {
   langAltHref: "/fr/defibrillateur-prix/",
 
   metaTitle: "Defibrillator kaufen Schweiz: ab CHF 1 090.– netto | CardioPro",
-  metaDescription:
-    "Defibrillator in der Schweiz kaufen ab CHF 1 090.– exkl. MwSt. Vergleichen Sie 31 AED und halbautomatische Geräte, Gesamtkosten über 4 Jahre berechnet. Lieferung 48h. Angebot in 24h.",
+  metaDescription: `${count} Defibrillatoren in der Schweiz vergleichen. Ab ${formatChfPrice(minPrice)} exkl. MwSt. Kaufpreise, Garantie, geschätzte Folgekosten und Offerten.`,
   canonical: "https://www.cardiopro.ch/de/defibrillator-kaufen/",
   ogTitle: "Defibrillator kaufen Schweiz: ab CHF 1 090.– netto | CardioPro",
-  ogDescription:
-    "Defibrillator in der Schweiz kaufen ab CHF 1 090.– exkl. MwSt. Vergleichen Sie 31 AED und halbautomatische Geräte, Gesamtkosten über 4 Jahre berechnet. Lieferung 48h. Angebot in 24h.",
+  ogDescription: `${count} Defibrillatoren in der Schweiz ab ${formatChfPrice(minPrice)} exkl. MwSt. vergleichen.`,
 
   breadcrumbHome: "Startseite",
   breadcrumbCurrent: "Defibrillator kaufen",
@@ -428,15 +422,14 @@ const de: PricingContent = {
   heroBadge: "Vergleich 2026 · Schweiz",
   heroTitleLine1: "Defibrillator in der Schweiz kaufen:",
   heroTitleHighlight: "Preise ab CHF 1 090.– exkl. MwSt.",
-  heroSub:
-    "Ein Defibrillator kostet in der Schweiz beim Kauf zwischen CHF 1 090.– und CHF 5 490.– exkl. MwSt. Über 4 Jahre inklusive Verbrauchsmaterial liegen die realen Kosten zwischen CHF 1 180.– und CHF 5 790.–: diesen Wert sollten Sie vergleichen, nicht nur den Kaufpreis. Mit 8 Jahren Erfahrung und über 20 000 Installationen vertreibt CardioPro 31 professionelle AED und halbautomatische Geräte in der Romandie und Deutschschweiz — transparenter Vergleich, unverbindlich.",
+  heroSub: `Vergleichen Sie ${count} Defibrillatoren für die Schweiz. Die aufgeführten Kaufpreise liegen zwischen ${formatChfPrice(minPrice)} und ${formatChfPrice(maxPrice)} exkl. MwSt. Soweit Angaben verfügbar sind, zeigt die Tabelle die geschätzten Vierjahreskosten. Die Offerte nennt die Ausführung und das enthaltene Verbrauchsmaterial.`,
   heroTrust: [
     "+20 000 Kunden",
     "CE & FDA zertifiziert",
     "Lieferung 48h",
     "Garantie bis 10 Jahre",
   ],
-  introTitle: "31 Modelle verglichen, Preise in CHF exkl. MwSt., Gesamtkosten über 4 Jahre",
+  introTitle: `${count} Modelle im Vergleich, Preise in CHF exkl. MwSt.`,
 
   formTitle: "Kostenloses Angebot innerhalb 24h",
   formSubtitle: "Unverbindlich · Antwort garantiert",
@@ -455,7 +448,7 @@ const de: PricingContent = {
     "Mediana",
     "ZOLL",
     "Bexen",
-    "Noah Medical",
+    "JOUSING",
     "Schiller",
     "Philips",
     "Mindray",
@@ -466,8 +459,8 @@ const de: PricingContent = {
     "Stryker",
   ],
 
-  gridTitle: "Unsere 31 Defibrillatoren und ihre Preise",
-  gridSubtitle: `Von ${formatChfPrice(minPrice)} bis ${formatChfPrice(maxPrice)} netto · Kostenlose Lieferung · Garantie 4 bis 10 Jahre · 31 AED und <a href="/de/defibrillator-mieten/" ${linkClass}>halbautomatische Geräte</a> · CE & FDA zertifiziert`,
+  gridTitle: `Unsere ${count} Defibrillatoren und ihre Preise`,
+  gridSubtitle: `Aufgeführte Preise von ${formatChfPrice(minPrice)} bis ${formatChfPrice(maxPrice)} netto · Garantie je nach Modell · <a href="/de/defibrillator-mieten/" ${linkClass}>Mietangebote ansehen</a>`,
   filterTitle: "Filtern",
   filterBudget: "Budget exkl. MwSt.",
   filterType: "Typ",
@@ -501,7 +494,7 @@ const de: PricingContent = {
     },
     {
       title: "Kauf oder Miete",
-      text: `31 Modelle zum Kauf oder zur <a href="/de/defibrillator-mieten/" ${linkClass}>Miete ab CHF 45.–/Monat</a>, Wartung und Verbrauchsmaterial inklusive. Kostenloses Angebot innerhalb von 24h.`,
+      text: `${count} Modelle zum Kauf oder zur <a href="/de/defibrillator-mieten/" ${linkClass}>Miete ab CHF 45.–/Monat</a>, Wartung und Verbrauchsmaterial inklusive. Kostenloses Angebot innerhalb von 24h.`,
     },
     {
       title: "CE- & FDA-zertifiziert",
@@ -513,9 +506,8 @@ const de: PricingContent = {
     },
   ],
 
-  comparisonTitle: "Vergleich: Gesamtkosten über 4 Jahre",
-  comparisonNote:
-    "Die Gesamtkosten umfassen das Gerät, die Lieferung und das über 4 Jahre zu erneuernde Verbrauchsmaterial (Elektroden, Batterie). Alle Beträge in CHF netto.",
+  comparisonTitle: "Vergleich der geschätzten Kosten über 4 Jahre",
+  comparisonNote: `${estimateCount} Schätzungen in CHF exkl. MwSt. Sie umfassen das Gerät und das vorgesehene Verbrauchsmaterial für vier Jahre in Bereitschaft. Wartung und Ersatz nach einem Einsatz sind separat. Die Verfallsdaten des gelieferten Materials bestimmen die Austauschtermine.`,
   comparisonCriteria: "Kriterium",
   comparisonOrder: [],
   comparison: [],
@@ -565,7 +557,7 @@ const de: PricingContent = {
   faq: [
     {
       q: "Was kostet ein Defibrillator im Jahr 2026?",
-      a: `Der Preis eines Defibrillators liegt je nach Modell zwischen ${formatChfPrice(minPrice)} und ${formatChfPrice(maxPrice)} netto. Ein vollautomatischer AED kostet durchschnittlich CHF 1 400.–. Die Gesamtkosten über 4 Jahre inklusive Verbrauchsmaterial liegen zwischen ${cost4yRangeLabelDe}.`,
+      a: `Die aufgeführten Kaufpreise liegen zwischen ${formatChfPrice(minPrice)} und ${formatChfPrice(maxPrice)} netto. Für die ${estimateCount} Modelle mit Berechnung liegen die geschätzten Vierjahreskosten zwischen ${cost4yRangeLabelDe} exkl. MwSt.`,
     },
     {
       q: "Welchen Defibrillator für unter CHF 1 200.– kaufen?",
@@ -627,7 +619,7 @@ const de: PricingContent = {
   ],
 
   comparisonFootnote:
-    "* FRED PA-1: Batterie 6 Jahre = kein Austausch über 4 Jahre · Kostenlose Lieferung für alle Modelle",
+    "Mediana A16 und FRED PA-1: Die Schätzungen enthalten einen Satz Ersatzelektroden und setzen voraus, dass die anfängliche Batterie noch gültig ist. Bei «Auf Anfrage» wird der Preis oder die Ausführung in der Offerte bestätigt.",
 }
 
 export const pricingContent: Record<Locale, PricingContent> = { fr, de }
@@ -636,10 +628,7 @@ export const pricingContent: Record<Locale, PricingContent> = { fr, de }
  * Construit le bloc JSON-LD (@graph) de la page prix.
  */
 export function buildPricingJsonLd(c: PricingContent) {
-  const low = Math.min(...c.products.map((p) => p.price))
-  const high = Math.max(...c.products.map((p) => p.price))
   const inLanguage = c.lang === "fr" ? "fr-CH" : "de-CH"
-  const offerExtras = buildProductOfferExtras()
 
   return {
     "@context": "https://schema.org",
@@ -657,7 +646,7 @@ export function buildPricingJsonLd(c: PricingContent) {
         dateModified: CONTENT_DATE_MODIFIED,
         isPartOf: { "@id": WEBSITE_ID },
         breadcrumb: { "@id": `${c.canonical}#breadcrumb` },
-        mainEntity: { "@id": `${c.canonical}#service` },
+        mainEntity: { "@id": `${c.canonical}#catalogue` },
         speakable: {
           "@type": "SpeakableSpecification",
           cssSelector: ["h1", ".hero-intro"],
@@ -669,41 +658,17 @@ export function buildPricingJsonLd(c: PricingContent) {
         c.breadcrumbCurrentShort,
         c.lang,
       ),
-      ...c.products.map((p) => ({
-        "@type": "Product",
-        "@id": `${c.canonical}#${p.id}`,
-        name: p.model,
-        brand: { "@type": "Brand", name: p.brand },
-        category: p.typeLabel,
-        description: p.features.join(" · "),
-        image: p.image,
-        url: c.canonical,
-        offers: {
-          "@type": "Offer",
-          price: String(p.price),
-          priceCurrency,
-          availability: "https://schema.org/InStock",
-          itemCondition: "https://schema.org/NewCondition",
-          seller: { "@id": ORGANIZATION_ID },
-          ...offerExtras,
-        },
-      })),
       {
-        "@type": "Service",
-        "@id": `${c.canonical}#service`,
-        name:
-          c.lang === "fr"
-            ? "Achat défibrillateur en Suisse"
-            : "Defibrillator kaufen in der Schweiz",
-        provider: { "@id": ORGANIZATION_ID },
-        areaServed: { "@type": "Country", name: "Switzerland" },
-        offers: {
-          "@type": "AggregateOffer",
-          lowPrice: String(low),
-          highPrice: String(high),
-          priceCurrency,
-          offerCount: String(c.products.length),
-        },
+        "@type": "ItemList",
+        "@id": `${c.canonical}#catalogue`,
+        name: c.gridTitle,
+        numberOfItems: c.products.length,
+        itemListElement: c.products.map((product, index) => ({
+          "@type": "ListItem",
+          position: index + 1,
+          name: product.model,
+          url: `https://www.cardiopro.ch${devicePath(product.id, c.lang)}`,
+        })),
       },
       buildFaqSchema(c.canonical, c.lang, c.faq),
     ],

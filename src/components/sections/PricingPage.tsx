@@ -13,6 +13,7 @@ import {
   Users,
 } from "lucide-react"
 import type { Translations } from "@/lib/translations"
+import { devicePath, pricePagePath } from "@/lib/device-paths"
 import {
   formatChfPrice,
   type PricingContent,
@@ -30,7 +31,7 @@ import { cn } from "@/lib/utils"
 import { DevisButton, QuoteModalProvider } from "@/components/shared/QuoteModal"
 
 type BudgetFilter = "all" | "lt1200" | "1200-1500" | "1500-1800" | "gt1800"
-type TypeFilter = "all" | "DAE" | "DSA"
+type TypeFilter = "all" | PricingProduct["type"]
 
 interface PricingPageProps {
   t: Translations
@@ -42,9 +43,8 @@ function formatPrice(value: number) {
 }
 
 function productImageAlt(product: PricingProduct, c: PricingContent) {
-  const vatLabel = c.lang === "fr" ? "hors TVA" : "exkl. MwSt."
   const prefix = c.lang === "fr" ? "Défibrillateur" : "Defibrillator"
-  return `${prefix} ${product.typeLabel} ${product.model} ${product.brand} — ${product.price} CHF ${vatLabel}`
+  return `${prefix} ${product.model}`
 }
 
 function SectionEyebrow({ children }: { children: React.ReactNode }) {
@@ -84,7 +84,7 @@ export default function PricingPage({ t, c }: PricingPageProps) {
   return (
     <QuoteModalProvider c={c}>
       <div className="min-h-screen bg-white text-[#1A1D23]">
-        <Navbar t={t} />
+        <Navbar t={{ ...t, langAltHref: c.langAltHref }} currentLocaleHref={pricePagePath[c.lang]} />
         <main id="main-content">
           <Hero c={c} />
           <ProductGrid c={c} />
@@ -92,7 +92,7 @@ export default function PricingPage({ t, c }: PricingPageProps) {
           <WhyBuy c={c} />
           <ChooseSection c={c} />
           <FaqBlock c={c} />
-          <FinalCta c={c} />
+          <FinalCta c={c} contactHref={t.contactHref} />
         </main>
         <Footer t={t} />
       </div>
@@ -216,7 +216,7 @@ function HeroQuoteForm({ c }: { c: PricingContent }) {
             </option>
             {c.products.map((p) => (
               <option key={p.id} value={p.id} className="bg-white text-[#021647]">
-                {p.model} — {formatPrice(p.price)} {c.priceVat}
+                {p.model} — {p.price === null ? (c.lang === "fr" ? "Sur devis" : "Auf Anfrage") : `${formatPrice(p.price)} ${c.priceVat}`}
               </option>
             ))}
             <option value="conseil" className="bg-white text-[#021647]">
@@ -271,10 +271,12 @@ function ProductGrid({ c }: { c: PricingContent }) {
     return c.products.filter((p) => {
       if (type !== "all" && p.type !== type) return false
       if (brand !== "all" && p.brand !== brand) return false
-      if (budget === "lt1200" && p.price >= 1200) return false
-      if (budget === "1200-1500" && (p.price < 1200 || p.price > 1500)) return false
-      if (budget === "1500-1800" && (p.price < 1500 || p.price > 1800)) return false
-      if (budget === "gt1800" && p.price <= 1800) return false
+      const price = p.price
+      if (price === null) return budget === "all"
+      if (budget === "lt1200" && price >= 1200) return false
+      if (budget === "1200-1500" && (price < 1200 || price > 1500)) return false
+      if (budget === "1500-1800" && (price < 1500 || price > 1800)) return false
+      if (budget === "gt1800" && price <= 1800) return false
       return true
     })
   }, [c.products, type, brand, budget])
@@ -306,6 +308,9 @@ function ProductGrid({ c }: { c: PricingContent }) {
             </FilterPill>
             <FilterPill active={type === "DSA"} onClick={() => setType("DSA")}>
               {c.lang === "fr" ? "DSA — Semi-auto" : "Halbautomatisch"}
+            </FilterPill>
+            <FilterPill active={type === "version"} onClick={() => setType("version")}>
+              {c.lang === "fr" ? "Selon la version" : "Je nach Ausführung"}
             </FilterPill>
           </FilterRow>
 
@@ -359,6 +364,8 @@ function FilterRow({ label, children }: { label: string; children: React.ReactNo
 }
 
 function ProductCard({ product, c }: { product: PricingProduct; c: PricingContent }) {
+  const fr = c.lang === "fr"
+  const onQuote = fr ? "Sur devis" : "Auf Anfrage"
   const tagVariant =
     product.tagline.toLowerCase().includes("moins") ||
     product.tagline.toLowerCase().includes("günstig") ||
@@ -369,7 +376,7 @@ function ProductCard({ product, c }: { product: PricingProduct; c: PricingConten
         : "muted"
 
   return (
-    <article className="group flex flex-col overflow-hidden rounded-lg border border-gray-200 bg-white transition-all duration-300 hover:shadow-lg">
+    <article id={`modele-${product.id}`} className="group flex scroll-mt-32 flex-col overflow-hidden rounded-lg border border-gray-200 bg-white transition-all duration-300 hover:shadow-lg">
       <div className="relative flex h-44 items-center justify-center bg-white">
         <Image
           src={product.image}
@@ -390,7 +397,7 @@ function ProductCard({ product, c }: { product: PricingProduct; c: PricingConten
           {product.tagline}
         </span>
         <span className="absolute top-3 right-3 rounded-full border border-gray-200 bg-white/90 px-2 py-0.5 text-xs font-semibold text-[#4A5568]">
-          {product.type}
+          {product.type === "version" ? (fr ? "Version" : "Ausführung") : fr ? product.type : product.type === "DSA" ? "Halbauto" : "AED"}
         </span>
       </div>
 
@@ -406,9 +413,9 @@ function ProductCard({ product, c }: { product: PricingProduct; c: PricingConten
 
         <div className="flex items-end gap-1">
           <span className="font-display text-3xl font-bold text-[#1A1D23]">
-            {formatPrice(product.price)}
+            {product.price === null ? onQuote : formatPrice(product.price)}
           </span>
-          <span className="mb-0.5 text-sm text-[#4A5568]">{c.priceVat}</span>
+          {product.price !== null && <span className="mb-0.5 text-sm text-[#4A5568]">{c.priceVat}{product.indicativePrice && (fr ? " · indicatif" : " · Richtpreis")}</span>}
         </div>
 
         <p className="border-b border-gray-200 pb-3 text-sm text-[#4A5568]">
@@ -426,6 +433,9 @@ function ProductCard({ product, c }: { product: PricingProduct; c: PricingConten
         </ul>
 
         <div className="flex flex-col gap-2 pt-2">
+          <Link href={devicePath(product.id, c.lang)} className="inline-flex min-h-10 w-full items-center justify-center rounded-full border border-[#0E3A82] px-3 py-2 text-center text-sm font-bold text-[#0E3A82] hover:bg-[#F8F9FC]">
+            {fr ? "Voir la fiche produit" : "Produktdetails ansehen"}
+          </Link>
           <DevisButton
             product={product}
             className="w-full rounded-full bg-[#E63946] py-2.5 text-center text-sm font-bold text-white transition-all duration-200 hover:bg-[#E63946]/90"
@@ -434,7 +444,7 @@ function ProductCard({ product, c }: { product: PricingProduct; c: PricingConten
           </DevisButton>
           <p className="text-center text-xs text-[#4A5568]">
             {c.cardCost4y} :{" "}
-            <strong className="text-[#021647]">{formatPrice(product.cost4y)}</strong> {c.priceVat}
+            <strong className="text-[#021647]">{product.cost4y === null ? onQuote : `${formatPrice(product.cost4y)} ${c.priceVat}`}</strong>
           </p>
         </div>
       </div>
@@ -443,7 +453,8 @@ function ProductCard({ product, c }: { product: PricingProduct; c: PricingConten
 }
 
 function ComparisonTable({ c }: { c: PricingContent }) {
-  const rows = [...c.products].sort((a, b) => a.cost4y - b.cost4y)
+  const rows = [...c.products].sort((a, b) => (a.cost4y ?? Infinity) - (b.cost4y ?? Infinity))
+  const onQuote = c.lang === "fr" ? "Sur devis" : "Auf Anfrage"
   const col = (key: string) =>
     c.lang === "fr"
       ? {
@@ -499,11 +510,12 @@ function ComparisonTable({ c }: { c: PricingContent }) {
               {rows.map((p) => (
                 <tr key={p.id} className="transition-colors hover:bg-[#F8F9FC]">
                   <td className="px-4 py-3.5">
-                    <span className="text-sm font-semibold text-[#1A1D23]">{p.model}</span>
+                    <Link href={devicePath(p.id, c.lang)} className="text-sm font-semibold text-[#0E3A82] hover:underline">{p.model}</Link>
                     <span className="block text-xs text-[#4A5568]">{p.brand}</span>
                   </td>
                   <td className="px-3 py-3.5 text-center text-sm text-[#4A5568]">
-                    {formatPrice(p.price)}
+                    {p.price === null ? onQuote : formatPrice(p.price)}
+                    {p.indicativePrice && <span className="block text-xs">{c.lang === "fr" ? "Tarif indicatif" : "Richtpreis"}</span>}
                   </td>
                   <td className="px-3 py-3.5 text-center text-sm text-[#4A5568]">
                     {p.warranty} {c.lang === "fr" ? "ans" : "Jahre"}
@@ -515,7 +527,7 @@ function ComparisonTable({ c }: { c: PricingContent }) {
                     {p.batteryLabel}
                   </td>
                   <td className="px-3 py-3.5 text-center text-sm font-bold text-[#021647]">
-                    {formatPrice(p.cost4y)}
+                    {p.cost4y === null ? onQuote : formatPrice(p.cost4y)}
                   </td>
                 </tr>
               ))}
@@ -635,7 +647,7 @@ function FaqBlock({ c }: { c: PricingContent }) {
   )
 }
 
-function FinalCta({ c }: { c: PricingContent }) {
+function FinalCta({ c, contactHref }: { c: PricingContent; contactHref: string }) {
   return (
     <section className="bg-[#021647] py-16 text-white md:py-20" aria-labelledby="cta-title">
       <div className="mx-auto max-w-4xl px-4 text-center sm:px-6 lg:px-8">
@@ -650,7 +662,7 @@ function FinalCta({ c }: { c: PricingContent }) {
         <p className="mx-auto mt-4 max-w-xl text-lg text-white/75">{c.ctaText}</p>
         <div className="mt-8 flex flex-wrap justify-center gap-4">
           <a
-            href={`/${c.lang}/#contact`}
+            href={contactHref}
             className="inline-flex items-center gap-2 rounded-full bg-[#E63946] px-8 py-4 text-sm font-bold transition-all duration-200 hover:bg-[#E63946]/90"
           >
             {c.ctaButton}
