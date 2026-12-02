@@ -211,8 +211,8 @@ const fr: PricingContent = {
   breadcrumbCurrentShort: "Prix défibrillateur",
 
   heroBadge: "Comparatif 2026 · Suisse",
-  heroTitleLine1: "Acheter un défibrillateur en Suisse :",
-  heroTitleHighlight: "prix dès CHF 1 090.– hors TVA",
+  heroTitleLine1: "Prix des défibrillateurs",
+  heroTitleHighlight: "Dès CHF 1 090.– hors TVA",
   heroSub: `Comparez ${count} défibrillateurs pour la Suisse. Les tarifs affichés vont de ${formatChfPrice(minPrice)} à ${formatChfPrice(maxPrice)} hors TVA. Le tableau détaille les coûts estimés sur quatre ans quand les données sont disponibles. Le devis précise le modèle et les consommables inclus.`,
   heroTrust: [
     "+20 000 clients",
@@ -434,8 +434,8 @@ const de: PricingContent = {
   breadcrumbCurrentShort: "Defibrillator kaufen",
 
   heroBadge: "Vergleich 2026 · Schweiz",
-  heroTitleLine1: "Defibrillator in der Schweiz kaufen:",
-  heroTitleHighlight: "Preise ab CHF 1 090.– exkl. MwSt.",
+  heroTitleLine1: "Defibrillator-Preise",
+  heroTitleHighlight: "Ab CHF 1 090.– exkl. MwSt.",
   heroSub: `Vergleichen Sie ${count} Defibrillatoren für die Schweiz. Die aufgeführten Kaufpreise liegen zwischen ${formatChfPrice(minPrice)} und ${formatChfPrice(maxPrice)} exkl. MwSt. Soweit Angaben verfügbar sind, zeigt die Tabelle die geschätzten Vierjahreskosten. Die Offerte nennt die Ausführung und das enthaltene Verbrauchsmaterial.`,
   heroTrust: [
     "+20 000 Kunden",

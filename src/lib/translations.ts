@@ -254,7 +254,7 @@ const fr: Translations = {
   associationHref: "/fr/defibrillateur-association/",
 
   heroTag: "Spécialiste Suisse",
-  heroTitle: "Défibrillateurs en Suisse",
+  heroTitle: "Défibrillateurs à l’achat et en location",
   heroParagraph:
     "Achat, location et maintenance de DAE pour les entreprises, les associations et les particuliers.",
   heroCta1: "Comparer les prix",
@@ -483,7 +483,7 @@ const de: Translations = {
   associationHref: "/de/defibrillator-vereine/",
 
   heroTag: "Spezialist Schweiz",
-  heroTitle: "Defibrillatoren in der Schweiz",
+  heroTitle: "Defibrillatoren zum Kauf und zur Miete",
   heroParagraph:
     "Kauf, Miete und Wartung von AED-Geräten für Betriebe, Vereine und Privatpersonen.",
   heroCta1: "Preise vergleichen",

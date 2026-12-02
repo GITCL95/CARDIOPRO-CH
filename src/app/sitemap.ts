@@ -25,8 +25,8 @@ const pairs = [
   [enterprisePagePath.fr, enterprisePagePath.de, enterpriseUpdated],
   [particulierPagePath.fr, particulierPagePath.de, particulierUpdated],
   [associationPagePath.fr, associationPagePath.de, associationUpdated],
-  ["/fr/a-propos/", "/de/ueber-uns/", lastOriginalUpdate],
-  ["/fr/contact/", "/de/kontakt/", lastOriginalUpdate],
+  ["/fr/a-propos/", "/de/ueber-uns/", lastCatalogueUpdate],
+  ["/fr/contact/", "/de/kontakt/", lastCatalogueUpdate],
 ] as const
 
 export const dynamic = "force-static"

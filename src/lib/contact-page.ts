@@ -38,7 +38,7 @@ const fr: ContactPageContent = {
   breadcrumbHome: "Accueil",
   breadcrumbCurrent: "Contact",
   heroBadge: "Contact",
-  heroTitle: "Contactez CardioPro Suisse",
+  heroTitle: "Contactez CardioPro",
   heroSub:
     "Notre équipe vous répond sous 24h ouvrées. Devis gratuit, conseil personnalisé et livraison sous 48h partout en Suisse.",
   responseTitle: "Réponse sous 24h ouvrées",
@@ -58,7 +58,7 @@ const de: ContactPageContent = {
   breadcrumbHome: "Startseite",
   breadcrumbCurrent: "Kontakt",
   heroBadge: "Kontakt",
-  heroTitle: "Kontaktieren Sie CardioPro Schweiz",
+  heroTitle: "Kontaktieren Sie CardioPro",
   heroSub:
     "Unser Team antwortet innerhalb von 24 Werktunden. Kostenloses Angebot, persönliche Beratung und Lieferung innerhalb 48h in der ganzen Schweiz.",
   responseTitle: "Antwort innerhalb 24h",

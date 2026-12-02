@@ -62,7 +62,7 @@ const fr: AboutContent = {
   breadcrumbHome: "Accueil",
   breadcrumbCurrent: "À propos",
   heroBadge: "À propos",
-  heroTitle: "CardioPro Suisse, spécialiste du défibrillateur",
+  heroTitle: "CardioPro, spécialiste du défibrillateur",
   heroSub:
     "Depuis 2017, nous équipons entreprises, communes et établissements recevant du public en Suisse romande et alémanique. Notre mission : rendre le DAE accessible à tous.",
   missionEyebrow: "Notre mission",
@@ -115,7 +115,7 @@ const de: AboutContent = {
   breadcrumbHome: "Startseite",
   breadcrumbCurrent: "Über uns",
   heroBadge: "Über uns",
-  heroTitle: "CardioPro Schweiz, Defibrillator-Spezialist",
+  heroTitle: "CardioPro, Ihr Spezialist für Defibrillatoren",
   heroSub:
     "Seit 2017 statten wir Unternehmen, Gemeinden und öffentlich zugängliche Einrichtungen in der West- und Deutschschweiz aus. Unsere Mission: AED für alle zugänglich machen.",
   missionEyebrow: "Unsere Mission",

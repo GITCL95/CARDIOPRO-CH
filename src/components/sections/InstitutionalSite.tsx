@@ -155,9 +155,6 @@ export function Navbar({ t, currentLocaleHref = `/${t.lang}/` }: InstitutionalSi
           <span className="font-display text-2xl font-bold text-[#021647]">
             Cardio<span className="text-[#E63946]">Pro</span>
           </span>
-          <span className="hidden text-xs font-semibold uppercase tracking-[0.18em] text-[#4A5568] sm:inline">
-            Suisse
-          </span>
         </Link>
 
         <nav className="hidden items-center gap-1 lg:flex" aria-label="Navigation principale">
