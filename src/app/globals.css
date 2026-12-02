@@ -68,6 +68,12 @@ body {
   }
 }
 
+@keyframes home-brand-scroll {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
 .section-kicker {
   display: inline-flex;
   align-items: center;

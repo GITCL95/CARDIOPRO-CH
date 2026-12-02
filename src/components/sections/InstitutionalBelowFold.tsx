@@ -1,35 +1,29 @@
 "use client"
 
+import Link from "next/link"
 import { motion } from "motion/react"
 import {
   ArrowRight,
   BookOpen,
-  Check,
+  Building2,
   Clock,
   CreditCard,
   HeartPulse,
-  Mail,
+  House,
   MapPin,
   Phone,
-  Send,
   ShieldCheck,
   Stethoscope,
   Users,
   Wrench,
-  X,
   Zap,
 } from "lucide-react"
 import type { Translations } from "@/lib/translations"
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
-import { Input } from "@/components/ui/input"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { Textarea } from "@/components/ui/textarea"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { NumberTicker } from "@/components/premium/number-ticker"
-import { ShimmerButton } from "@/components/premium/shimmer-button"
 
 interface BelowFoldProps {
   t: Translations
@@ -50,11 +44,10 @@ export default function InstitutionalBelowFold({ t }: BelowFoldProps) {
     <>
       <StatsSection t={t} />
       <EnterpriseSection t={t} />
-      <OffersSection t={t} />
       <BlogSection t={t} />
       <FaqSection t={t} />
-      <ContactSection t={t} />
       <AdvantagesSection t={t} />
+      <ContactStrip t={t} />
       <Footer t={t} />
     </>
   )
@@ -157,146 +150,34 @@ function StatsSection({ t }: BelowFoldProps) {
 }
 
 function EnterpriseSection({ t }: BelowFoldProps) {
-  const points = [
-    "Appareils certifiés CE Médical",
-    "Formation français / allemand",
-    "Livraison et installation sous 48h",
-    "Accompagnement à l'enregistrement defikarte.ch",
+  const solutions = [
+    { Icon: Building2, label: t.navEnterprise, href: t.enterpriseHref },
+    { Icon: House, label: t.navParticulier, href: t.particulierHref },
+    { Icon: Users, label: t.navAssociation, href: t.associationHref },
   ]
 
   return (
-    <section id="entreprise" className="bg-[#F8F9FC] py-24" aria-labelledby="enterprise-title">
-      <div className="mx-auto grid max-w-7xl items-center gap-12 px-6 lg:grid-cols-2">
-        <motion.div initial="hidden" whileInView="visible" viewport={{ once: true, margin: "-80px" }} variants={fadeUp}>
-          <span className="section-kicker">{t.safetyTag}</span>
-          <h2 id="enterprise-title" className="mt-5 font-display text-4xl font-bold leading-tight text-[#1A1D23] sm:text-5xl">
+    <section id="entreprise" className="bg-[#F8F9FC] py-14 sm:py-20" aria-labelledby="enterprise-title">
+      <div className="mx-auto grid max-w-7xl items-center gap-8 px-5 sm:px-6 lg:grid-cols-2 lg:gap-16">
+        <div>
+          <h2 id="enterprise-title" className="max-w-lg text-balance font-display text-3xl font-bold leading-tight text-[#1A1D23] sm:text-4xl">
             {t.safetyTitle}
           </h2>
-          <div className="mt-6 space-y-5 text-lg leading-8 text-[#4A5568]">
-            <p>{t.safetyP1}</p>
-            <p>{t.safetyP2}</p>
-          </div>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <Button asChild>
-              <a href="#offres">{t.safetyCta1}</a>
-            </Button>
-            <Button asChild variant="outline">
-              <a href="#contact">{t.safetyCta2}</a>
-            </Button>
-          </div>
-        </motion.div>
-
-        <motion.div
-          variants={stagger}
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, margin: "-80px" }}
-          className="grid gap-4"
-        >
-          <Card className="p-2">
-            <CardContent className="grid gap-4 p-6">
-              <div className="flex flex-wrap gap-2">
-                <Badge>CE Médical</Badge>
-                <Badge>SUVA</Badge>
-                <Badge>Swiss RC</Badge>
-                <Badge variant="success">Livraison 48h</Badge>
-              </div>
-              {points.map((point) => (
-                <motion.div key={point} variants={fadeUp} className="flex items-start gap-3 rounded-xl bg-[#F8F9FC] p-4">
-                  <Check className="mt-0.5 h-5 w-5 shrink-0 text-[#10B981]" />
-                  <span className="font-semibold text-[#1A1D23]">{point}</span>
-                </motion.div>
-              ))}
-            </CardContent>
-          </Card>
-        </motion.div>
-      </div>
-    </section>
-  )
-}
-
-function OffersSection({ t }: BelowFoldProps) {
-  const features = [t.feature1, t.feature2, t.feature3, t.feature4, t.feature5, t.feature6, t.feature7]
-  const packs = {
-    rental: [
-      { name: t.packAccessName, price: t.rentalAccessPrice, unit: t.rentalAccessUnit, vat: t.rentalAccessVat, featured: false, values: [true, true, true, true, true, false, false] },
-      { name: t.packZenName, price: t.rentalZenPrice, unit: t.rentalZenUnit, vat: t.rentalZenVat, featured: true, values: [true, true, true, true, true, true, true] },
-    ],
-    purchase: [
-      { name: t.packAccessName, price: t.purchaseAccessPrice, unit: t.purchaseAccessUnit, vat: t.purchaseAccessVat, featured: false, values: [true, true, true, true, true, false, false] },
-      { name: t.packZenName, price: t.purchaseZenPrice, unit: t.purchaseZenUnit, vat: t.purchaseZenVat, featured: true, values: [true, true, true, true, true, true, true] },
-    ],
-  }
-
-  return (
-    <section id="offres" className="relative overflow-hidden bg-[#F8F9FC]" aria-labelledby="offers-title">
-      <div className="absolute left-0 right-0 top-0 h-[46%] rounded-bl-[40px] bg-gradient-to-br from-[#021647] to-[#0E3A82]" />
-      <div className="relative z-10 mx-auto max-w-7xl px-6 py-24">
-        <SectionHeader kicker={t.offersTag} title={t.offersTitle} subtitle={t.offersIntro} invert />
-        <Tabs defaultValue="rental" className="mx-auto max-w-5xl">
-          <div className="flex justify-center">
-            <TabsList>
-              <TabsTrigger value="rental">{t.tabRental}</TabsTrigger>
-              <TabsTrigger value="purchase">{t.tabPurchase}</TabsTrigger>
-            </TabsList>
-          </div>
-          {(["rental", "purchase"] as const).map((key) => (
-            <TabsContent key={key} value={key}>
-              <motion.div
-                variants={stagger}
-                initial="hidden"
-                whileInView="visible"
-                viewport={{ once: true, margin: "-80px" }}
-                className="grid gap-6 md:grid-cols-2"
-              >
-                {packs[key].map((pack) => (
-                  <motion.div key={`${key}-${pack.name}`} variants={fadeUp}>
-                    <Card
-                      className={`h-full shadow-[0_8px_30px_rgba(2,22,71,0.12)] hover:shadow-[0_12px_34px_rgba(2,22,71,0.16)] ${
-                        pack.featured ? "border-2 border-[#E63946]" : "border-gray-200"
-                      }`}
-                    >
-                      <CardHeader>
-                        <div className="flex items-center justify-between gap-3">
-                          <CardTitle>{pack.name}</CardTitle>
-                          {pack.featured ? <Badge variant="heart">{t.packBadge}</Badge> : null}
-                        </div>
-                        <div className="pt-4">
-                          <p className="font-display text-5xl font-bold text-[#0E3A82]">{pack.price}</p>
-                          <p className="mt-1 font-semibold text-[#4A5568]">{pack.unit}</p>
-                          <p className="mt-2 text-sm text-[#4A5568]">{pack.vat}</p>
-                        </div>
-                      </CardHeader>
-                      <CardContent>
-                        <p className="mb-4 text-sm font-bold text-[#1A1D23]">{t.packContentLabel}</p>
-                        <ul className="space-y-3">
-                          {features.map((feature, index) => (
-                            <li key={feature} className="flex items-center gap-3 text-sm">
-                              {pack.values[index] ? (
-                                <Check className="h-5 w-5 shrink-0 text-[#10B981]" />
-                              ) : (
-                                <X className="h-5 w-5 shrink-0 text-gray-300" />
-                              )}
-                              <span className={pack.values[index] ? "text-[#4A5568]" : "text-gray-400 line-through"}>{feature}</span>
-                            </li>
-                          ))}
-                        </ul>
-                      </CardContent>
-                      <CardFooter className="gap-3">
-                        <Button asChild>
-                          <a href="#contact">{t.btnChoose}</a>
-                        </Button>
-                        <Button asChild variant="outline">
-                          <a href="#contact">{t.btnLearnMore}</a>
-                        </Button>
-                      </CardFooter>
-                    </Card>
-                  </motion.div>
-                ))}
-              </motion.div>
-            </TabsContent>
+          <p className="mt-4 max-w-xl text-lg leading-relaxed text-[#4A5568]">{t.safetyP1}</p>
+        </div>
+        <ul className="grid gap-3">
+          {solutions.map(({ Icon, label, href }) => (
+            <li key={href}>
+              <Link href={href} className="group flex min-h-16 items-center gap-4 rounded-2xl border border-[#dce4f0] bg-white px-4 py-3 font-semibold text-[#021647] transition-colors hover:border-[#0E3A82] sm:px-5">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#edf2f9] text-[#0E3A82]">
+                  <Icon size={19} aria-hidden="true" />
+                </span>
+                <span className="flex-1">{label}</span>
+                <ArrowRight size={18} className="shrink-0 text-[#0E3A82] transition-transform group-hover:translate-x-1" aria-hidden="true" />
+              </Link>
+            </li>
           ))}
-        </Tabs>
+        </ul>
       </div>
     </section>
   )
@@ -326,10 +207,6 @@ function BlogSection({ t }: BelowFoldProps) {
                 </CardHeader>
                 <CardContent>
                   <p className="leading-7 text-[#4A5568]">{excerpt}</p>
-                  <span className="mt-6 inline-flex items-center gap-2 font-semibold text-[#0E3A82]">
-                    {t.article1Link}
-                    <ArrowRight size={16} />
-                  </span>
                 </CardContent>
               </Card>
             </motion.article>
@@ -366,97 +243,24 @@ function FaqSection({ t }: BelowFoldProps) {
   )
 }
 
-function ContactSection({ t }: BelowFoldProps) {
+function ContactStrip({ t }: BelowFoldProps) {
   return (
-    <section id="contact" className="bg-white py-24" aria-labelledby="contact-title">
-      <div className="mx-auto grid max-w-7xl gap-10 px-6 lg:grid-cols-[0.85fr_1.15fr]">
-        <motion.div initial="hidden" whileInView="visible" viewport={{ once: true, margin: "-80px" }} variants={fadeUp}>
-          <span className="section-kicker">{t.contactTag}</span>
-          <h2 id="contact-title" className="mt-5 font-display text-4xl font-bold leading-tight text-[#1A1D23] sm:text-5xl">
-            {t.contactTitle}
-          </h2>
-          <p className="mt-5 text-lg leading-8 text-[#4A5568]">{t.contactSubtitle}</p>
-          <div className="mt-8 space-y-4">
-            {[
-              [Phone, "+41 22 518 09 36", "tel:+41225180936"],
-              [Mail, "contact@cardiopro.ch", "mailto:contact@cardiopro.ch"],
-              [Clock, t.hours, ""],
-              [MapPin, "Rue du Rhône 14, 1204 Genève, Suisse", "https://maps.google.com/?q=Rue+du+Rhône+14+1204+Genève"],
-            ].map(([Icon, label, href]) => {
-              const IconComponent = Icon as typeof Phone
-              return (
-                <div key={label as string} className="flex items-center gap-3 text-[#4A5568]">
-                  <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white text-[#0E3A82] shadow-sm">
-                    <IconComponent size={18} />
-                  </span>
-                  {href ? <a className="font-semibold hover:text-[#0E3A82]" href={href as string}>{label as string}</a> : <span className="font-semibold">{label as string}</span>}
-                </div>
-              )
-            })}
-          </div>
-        </motion.div>
-
-        <Card>
-          <CardContent className="p-6 sm:p-8">
-            <form action="https://formspree.io/f/meendqow" method="POST" className="grid gap-5">
-              <input type="hidden" name="_language" value={t.lang} />
-              <input type="hidden" name="_subject" value={t.formSubject} />
-              <div className="grid gap-5 sm:grid-cols-2">
-                <Field label={`${t.labelFirstName} *`} htmlFor="firstName">
-                  <Input id="firstName" name="prenom" required placeholder={t.placeholderFirstName} autoComplete="given-name" />
-                </Field>
-                <Field label={`${t.labelLastName} *`} htmlFor="lastName">
-                  <Input id="lastName" name="nom" required placeholder={t.placeholderLastName} autoComplete="family-name" />
-                </Field>
-              </div>
-              <Field label={`${t.labelEmail} *`} htmlFor="email">
-                <Input id="email" name="email" type="email" required placeholder={t.placeholderEmail} autoComplete="email" />
-              </Field>
-              <div className="grid gap-5 sm:grid-cols-2">
-                <Field label={t.labelPhone} htmlFor="phone">
-                  <Input id="phone" name="telephone" type="tel" placeholder={t.placeholderPhone} autoComplete="tel" />
-                </Field>
-                <Field label={t.labelCompany} htmlFor="company">
-                  <Input id="company" name="entreprise" placeholder={t.placeholderCompany} autoComplete="organization" />
-                </Field>
-              </div>
-              <Field label={`${t.labelNeed} *`} htmlFor="need">
-                <Select name="besoin" required>
-                  <SelectTrigger id="need">
-                    <SelectValue placeholder={t.optionDefault} />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="location">{t.optionRental}</SelectItem>
-                    <SelectItem value="achat">{t.optionPurchase}</SelectItem>
-                    <SelectItem value="formation">{t.optionTraining}</SelectItem>
-                    <SelectItem value="information">{t.optionInfo}</SelectItem>
-                  </SelectContent>
-                </Select>
-              </Field>
-              <Field label={t.labelMessage} htmlFor="message">
-                <Textarea id="message" name="message" placeholder={t.placeholderMessage} />
-              </Field>
-              <ShimmerButton type="submit" size="lg" className="w-full">
-                <Send size={18} />
-                {t.btnSubmit}
-              </ShimmerButton>
-              <p className="text-center text-xs leading-6 text-[#4A5568]">{t.formLegal}</p>
-            </form>
-          </CardContent>
-        </Card>
+    <section id="contact" className="scroll-mt-24 border-t border-[#e2e9f3] bg-[#F8F9FC] py-10 sm:py-14" aria-labelledby="contact-title">
+      <div className="mx-auto flex max-w-7xl flex-col gap-5 px-5 sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:gap-10">
+        <div>
+          <h2 id="contact-title" className="font-display text-2xl font-bold text-[#021647] sm:text-3xl">{t.homeContactTitle}</h2>
+          <p className="mt-2 max-w-xl text-base leading-relaxed text-[#4A5568]">{t.homeContactText}</p>
+        </div>
+        <div className="flex flex-wrap gap-3">
+          <Button asChild>
+            <Link href={t.contactHref}>{t.heroCta2}<ArrowRight size={16} aria-hidden="true" /></Link>
+          </Button>
+          <Button asChild variant="outline">
+            <a href="tel:+41225180936"><Phone size={16} aria-hidden="true" />+41 22 518 09 36</a>
+          </Button>
+        </div>
       </div>
     </section>
-  )
-}
-
-function Field({ label, htmlFor, children }: { label: string; htmlFor: string; children: React.ReactNode }) {
-  return (
-    <div className="grid gap-2">
-      <label htmlFor={htmlFor} className="text-sm font-semibold text-[#1A1D23]">
-        {label}
-      </label>
-      {children}
-    </div>
   )
 }
 

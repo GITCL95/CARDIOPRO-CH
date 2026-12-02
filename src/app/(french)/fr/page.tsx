@@ -12,7 +12,7 @@ import {
 const t = translations.fr
 
 export const metadata: Metadata = {
-  title: t.metaTitle,
+  title: { absolute: t.metaTitle },
   description: t.metaDescription,
   alternates: {
     canonical: "https://www.cardiopro.ch/fr/",
@@ -68,13 +68,6 @@ const jsonLd = {
       name: "Défibrillateur en Suisse : vente, location et formation",
       provider: { "@id": ORGANIZATION_ID },
       areaServed: { "@type": "Country", name: "Switzerland" },
-      offers: {
-        "@type": "AggregateOffer",
-        lowPrice: "45",
-        highPrice: "5490",
-        priceCurrency: "CHF",
-        offerCount: "35",
-      },
     },
   ],
 }

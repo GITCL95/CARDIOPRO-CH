@@ -146,6 +146,8 @@ export interface Translations {
   contactTag: string
   contactTitle: string
   contactSubtitle: string
+  homeContactTitle: string
+  homeContactText: string
   labelFirstName: string
   placeholderFirstName: string
   labelLastName: string
@@ -218,9 +220,9 @@ const fr: Translations = {
   langAltHref: "/de/",
   dir: "ltr",
 
-  metaTitle: "Défibrillateur Suisse | Vente & Location DAE — CardioPro.ch",
+  metaTitle: "Défibrillateurs en Suisse | Achat et location | CardioPro",
   metaDescription:
-    "Achetez ou louez votre défibrillateur en Suisse. Appareils certifiés CE, formation incluse, livraison sous 48h. Devis gratuit : +41 22 518 09 36.",
+    "Achetez ou louez un défibrillateur en Suisse. Comparez les modèles et les offres de location CardioPro. Conseils en français et en allemand.",
   ogTitle: "CardioPro Suisse — Défibrillateurs en Suisse",
   ogDescription:
     "Vente et location de défibrillateurs en Suisse. Livraison 48h. Dès CHF 45.–/mois.",
@@ -251,10 +253,10 @@ const fr: Translations = {
   associationHref: "/fr/defibrillateur-association/",
 
   heroTag: "Spécialiste Suisse",
-  heroTitle: "Obtenez des défibrillateurs pour votre entreprise en Suisse",
+  heroTitle: "Défibrillateurs en Suisse",
   heroParagraph:
-    "Avec CardioPro Suisse, l'accès aux défibrillateurs devient simple et rapide. Disponible à la vente et à la location, trouvez la formule qui convient pour assurer la sécurité de vos collaborateurs et de votre clientèle dans toute la Suisse.",
-  heroCta1: "Choisir un défibrillateur",
+    "Achat, location et maintenance de DAE pour les entreprises, les associations et les particuliers.",
+  heroCta1: "Comparer les prix",
   heroCta2: "Demander un devis",
   heroProduct1: "DAE Semi-auto",
   heroProduct2: "DAE Automatique",
@@ -262,9 +264,9 @@ const fr: Translations = {
 
   safetyTag: "Sécurité & prévention",
   safetyTitle:
-    "Commandez dès maintenant vos défibrillateurs pour une sécurité optimisée",
+    "Un défibrillateur pour chaque usage",
   safetyP1:
-    "Chez CardioPro Suisse, nous simplifions le processus de commande de défibrillateurs automatiques externes (DAE) pour optimiser la sécurité dans votre établissement. Avec une gamme de produits de qualité et des options de vente et de location, commandez rapidement et en toute confiance.",
+    "Retrouvez les critères de choix pour équiper un lieu de travail, un local associatif ou votre domicile.",
   safetyP2:
     "La SUVA (Caisse nationale suisse d'assurance en cas d'accidents) recommande l'installation de défibrillateurs dans les entreprises rassemblant de nombreuses personnes. La Fondation Suisse de Cardiologie conseille également l'équipement dans les salles de sport, centres commerciaux et grandes entreprises. Bien qu'aucune obligation fédérale n'existe, installer un DAE est un acte de prévention responsable qui peut sauver des vies — et protéger juridiquement votre entreprise.",
   safetyCta1: "Voir nos offres",
@@ -362,7 +364,7 @@ const fr: Translations = {
   faq3Q: "Faut-il une formation pour utiliser un défibrillateur en Suisse ?",
   faq3A: "Non. Toute personne peut utiliser un DAE entièrement automatique sans formation préalable. L'appareil guide vocalement l'utilisateur étape par étape. Cependant, la SUVA recommande que les secouristes d'entreprise soient formés à l'utilisation du DAE si un tel appareil est à disposition. CardioPro Suisse propose des formations en français et en allemand, conformes aux recommandations du Swiss Resuscitation Council (SRC).",
   faq4Q: "Combien coûte un défibrillateur en Suisse ?",
-  faq4A: "Chez CardioPro Suisse, le défibrillateur est disponible à l'achat à partir de CHF 1 090.– hors TVA ou en location à partir de CHF 45.–/mois hors TVA (TVA suisse de 8,1 %). Nos packs incluent l'appareil, les électrodes, la signalétique, la trousse de secours et l'accompagnement à l'enregistrement sur defikarte.ch.",
+  faq4A: "Le prix dépend du modèle, des accessoires et de la durée de location. Les pages Achat et Location détaillent les tarifs en francs suisses et les prestations incluses.",
   faq5Q: "CardioPro livre-t-elle dans toute la Suisse ?",
   faq5A: "Oui. CardioPro Suisse assure la livraison et l'installation sur l'ensemble du territoire : Genève, Lausanne, Berne, Zürich, Bâle, Lucerne, Fribourg, Neuchâtel et toutes les communes. Notre équipe intervient sous 48h ouvrées en Suisse romande et alémanique.",
 
@@ -370,6 +372,8 @@ const fr: Translations = {
   contactTitle: "Demandez votre devis gratuit",
   contactSubtitle:
     "Notre équipe vous répond sous 24h ouvrées. Remplissez le formulaire et recevez une offre personnalisée pour votre défibrillateur.",
+  homeContactTitle: "Un conseiller vous oriente",
+  homeContactText: "Vous hésitez sur le modèle ou la formule ? Présentez-nous votre projet.",
   labelFirstName: "Prénom",
   placeholderFirstName: "Jean",
   labelLastName: "Nom",
@@ -445,9 +449,9 @@ const de: Translations = {
   dir: "ltr",
 
   metaTitle:
-    "Defibrillator Schweiz | Verkauf & Vermietung AED — CardioPro.ch",
+    "Defibrillatoren in der Schweiz | Kauf und Miete | CardioPro",
   metaDescription:
-    "Kaufen oder mieten Sie Ihren Defibrillator in der Schweiz. CE-zertifizierte Geräte, Schulung inklusive, Lieferung innerhalb von 48 Stunden. Kostenloses Angebot: +41 22 518 09 36.",
+    "Defibrillatoren in der Schweiz kaufen oder mieten. Vergleichen Sie Modelle und Mietangebote von CardioPro. Beratung auf Deutsch und Französisch.",
   ogTitle: "CardioPro Schweiz — Defibrillatoren in der Schweiz",
   ogDescription:
     "Verkauf und Vermietung von Defibrillatoren in der Schweiz. Lieferung 48h. Ab CHF 45.–/Monat.",
@@ -478,10 +482,10 @@ const de: Translations = {
   associationHref: "/de/defibrillator-vereine/",
 
   heroTag: "Spezialist Schweiz",
-  heroTitle: "Defibrillatoren für Ihr Unternehmen in der Schweiz",
+  heroTitle: "Defibrillatoren in der Schweiz",
   heroParagraph:
-    "Mit CardioPro Schweiz wird der Zugang zu Defibrillatoren einfach und schnell. Verfügbar zum Kauf und zur Miete — finden Sie die passende Lösung, um die Sicherheit Ihrer Mitarbeitenden und Kunden in der gesamten Schweiz zu gewährleisten.",
-  heroCta1: "Defibrillator wählen",
+    "Kauf, Miete und Wartung von AED-Geräten für Betriebe, Vereine und Privatpersonen.",
+  heroCta1: "Preise vergleichen",
   heroCta2: "Angebot anfordern",
   heroProduct1: "Halbautomatisch",
   heroProduct2: "Vollautomatisch",
@@ -489,9 +493,9 @@ const de: Translations = {
 
   safetyTag: "Sicherheit & Prävention",
   safetyTitle:
-    "Bestellen Sie jetzt Ihre Defibrillatoren für optimale Sicherheit",
+    "Der passende Defibrillator für Ihren Einsatzort",
   safetyP1:
-    "Bei CardioPro Schweiz vereinfachen wir die Bestellung von automatisierten externen Defibrillatoren (AED), um die Sicherheit in Ihrem Betrieb zu optimieren. Mit einem qualitativ hochwertigen Produktsortiment und Optionen für Kauf und Miete bestellen Sie schnell und mit voller Zuversicht.",
+    "Erfahren Sie, worauf es bei einem AED für den Betrieb, den Verein oder zu Hause ankommt.",
   safetyP2:
     "Die SUVA (Schweizerische Unfallversicherungsanstalt) empfiehlt die Installation von Defibrillatoren in Unternehmen mit vielen Mitarbeitenden oder Publikumsverkehr. Die Schweizerische Herzstiftung rät ebenfalls zur Ausstattung von Sportstätten, Einkaufszentren und grossen Unternehmen. Obwohl keine Bundespflicht besteht, ist die Installation eines AED eine verantwortungsvolle Präventionsmassnahme, die Leben retten — und Ihr Unternehmen rechtlich schützen kann.",
   safetyCta1: "Unsere Angebote",
@@ -588,7 +592,7 @@ const de: Translations = {
   faq3Q: "Braucht man eine Ausbildung, um einen Defibrillator in der Schweiz zu benutzen?",
   faq3A: "Nein. Jede Person kann einen vollautomatischen AED ohne Vorkenntnisse einsetzen. Das Gerät leitet den Benutzer Schritt für Schritt per Sprachanweisung an. Die SUVA empfiehlt jedoch, dass betriebliche Ersthelfer in der AED-Nutzung geschult werden. CardioPro Schweiz bietet Schulungen auf Deutsch und Französisch an, konform mit den Empfehlungen des Swiss Resuscitation Council (SRC).",
   faq4Q: "Was kostet ein Defibrillator in der Schweiz?",
-  faq4A: "Bei CardioPro Schweiz ist der Defibrillator ab CHF 1 090.– netto erhältlich oder zur Miete ab CHF 45.–/Monat netto (Schweizer MwSt. 8,1%). Unsere Pakete umfassen das Gerät, Elektroden, Beschilderung, Erste-Hilfe-Set und Unterstützung bei der Registrierung auf defikarte.ch.",
+  faq4A: "Der Preis hängt vom Modell, vom Zubehör und von der Mietdauer ab. Auf den Seiten Kauf und Miete finden Sie Preise in Schweizer Franken und die enthaltenen Leistungen.",
   faq5Q: "Liefert CardioPro in die ganze Schweiz?",
   faq5A: "Ja. CardioPro Schweiz gewährleistet Lieferung und Installation in der gesamten Schweiz: Genf, Lausanne, Bern, Zürich, Basel, Luzern, Freiburg, Neuenburg und alle Gemeinden. Unser Team ist innerhalb von 48 Werktunden in der Romandie und Deutschschweiz vor Ort.",
 
@@ -596,6 +600,8 @@ const de: Translations = {
   contactTitle: "Fordern Sie Ihr kostenloses Angebot an",
   contactSubtitle:
     "Unser Team antwortet innerhalb von 24 Werktunden. Füllen Sie das Formular aus und erhalten Sie ein personalisiertes Angebot für Ihren Defibrillator.",
+  homeContactTitle: "Wir beraten Sie persönlich",
+  homeContactText: "Sie möchten wissen, welcher AED oder welches Angebot zu Ihnen passt? Wir helfen Ihnen bei der Auswahl.",
   labelFirstName: "Vorname",
   placeholderFirstName: "Hans",
   labelLastName: "Nachname",

@@ -4,7 +4,6 @@ import dynamic from "next/dynamic"
 import Image from "next/image"
 import Link from "next/link"
 import { useEffect, useState } from "react"
-import { motion } from "motion/react"
 import {
   ArrowRight,
   ChevronDown,
@@ -13,14 +12,12 @@ import {
   Mail,
   Menu,
   Phone,
-  ShieldCheck,
 } from "lucide-react"
 import type { Translations } from "@/lib/translations"
-import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
+import { HomeBrandStrip } from "@/components/sections/HomeBrandStrip"
 import { Sheet, SheetClose, SheetContent, SheetTrigger } from "@/components/ui/sheet"
 import { ShimmerButton } from "@/components/premium/shimmer-button"
-import { TextGenerateEffect } from "@/components/premium/text-generate-effect"
 
 const BelowFoldSections = dynamic(() => import("./InstitutionalBelowFold"), {
   loading: () => <div className="h-32 bg-[#F8F9FC]" />,
@@ -30,17 +27,13 @@ interface InstitutionalSiteProps {
   t: Translations
 }
 
-const fadeUp = {
-  hidden: { opacity: 0, y: 20 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.55, ease: [0.16, 1, 0.3, 1] } },
-}
-
 export default function InstitutionalSite({ t }: InstitutionalSiteProps) {
   return (
     <div className="min-h-screen bg-white text-[#1A1D23]">
       <Navbar t={t} />
       <main id="main-content">
         <Hero t={t} />
+        <HomeBrandStrip locale={t.lang} />
         <BelowFoldSections t={t} />
       </main>
     </div>
@@ -257,69 +250,48 @@ export function Navbar({ t }: InstitutionalSiteProps) {
 }
 
 function Hero({ t }: InstitutionalSiteProps) {
+  const photoAlt = t.lang === "fr"
+    ? "Défibrillateurs automatiques et semi-automatiques du catalogue CardioPro Suisse"
+    : "Vollautomatische und halbautomatische Defibrillatoren aus dem CardioPro-Sortiment"
+
   return (
     <section
       id="produits"
       className="relative overflow-hidden bg-gradient-to-br from-[#021647] to-[#0E3A82] text-white"
     >
-      <div className="mx-auto grid min-h-[720px] max-w-7xl items-center gap-14 px-6 py-20 lg:grid-cols-[1.05fr_0.95fr] lg:py-28">
-        <motion.div initial="hidden" animate="visible" className="relative z-10 space-y-7">
-          <motion.div variants={fadeUp} className="flex flex-wrap gap-3">
-            <Badge variant="heart" className="border-white/20 bg-white text-[#E63946]">
-              <ShieldCheck size={14} />
-              {t.heroTag}
-            </Badge>
-            <Badge className="border-white/20 bg-white/10 text-white">CE Médical</Badge>
-            <Badge className="border-white/20 bg-white/10 text-white">SUVA</Badge>
-            <Badge className="border-white/20 bg-white/10 text-white">Swiss RC</Badge>
-          </motion.div>
-
-          <motion.h1 variants={fadeUp} className="font-display text-5xl font-bold leading-[1.06] tracking-tight sm:text-6xl lg:text-7xl">
-            <TextGenerateEffect text={t.heroTitle} />
-          </motion.h1>
-
-          <motion.p variants={fadeUp} className="max-w-2xl text-lg leading-8 text-white/85">
+      <div className="mx-auto grid max-w-7xl items-center gap-9 px-5 py-11 sm:px-6 sm:py-16 lg:grid-cols-[1fr_1fr] lg:gap-14 lg:py-20">
+        <div className="min-w-0">
+          <h1 className="max-w-[14ch] text-balance font-display text-[clamp(2.5rem,5.5vw,4.6rem)] font-bold leading-[1.07] tracking-tight">
+            {t.heroTitle}
+          </h1>
+          <p className="mt-5 max-w-xl text-[1.0625rem] leading-relaxed text-white/85 sm:text-lg">
             {t.heroParagraph}
-          </motion.p>
-
-          <motion.div variants={fadeUp} className="flex flex-wrap gap-4">
-            <ShimmerButton asChild size="lg">
-              <a href="#offres">
-                {t.heroCta1}
-                <ArrowRight size={18} />
-              </a>
-            </ShimmerButton>
-            <Button asChild variant="secondary" size="lg">
-              <a href="#contact">{t.heroCta2}</a>
+          </p>
+          <div id="offres" className="mt-7 flex scroll-mt-24 flex-wrap gap-3">
+            <Button asChild size="lg" className="px-5 sm:px-7">
+              <Link href={t.pricingHref}>
+                {t.heroCta1}<ArrowRight size={17} aria-hidden="true" />
+              </Link>
             </Button>
-          </motion.div>
-
-          <motion.div variants={fadeUp} className="grid max-w-xl grid-cols-3 gap-3 pt-4">
-            {[t.heroProduct1, t.heroProduct2, t.heroProduct3].map((item) => (
-              <div key={item} className="rounded-2xl border border-white/15 bg-white/10 p-4 text-sm font-semibold text-white">
-                {item}
-              </div>
-            ))}
-          </motion.div>
-        </motion.div>
-
-        <motion.div
-          initial={{ opacity: 0, y: 24 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.65, delay: 0.15, ease: [0.16, 1, 0.3, 1] }}
-          className="relative z-10"
-        >
-          <div className="rounded-[2rem] bg-white p-3 shadow-2xl sm:p-4">
-            <Image
-              src="/images/hero-aed-studio.webp"
-              alt="Défibrillateurs CardioPro Suisse — Noah Medical, HeartSine, Schiller FRED, ZOLL"
-              width={1200}
-              height={900}
-              priority
-              className="h-auto w-full rounded-[1.4rem]"
-            />
+            <Button asChild variant="secondary" size="lg" className="px-5 sm:px-7">
+              <Link href={t.rentalHref}>{t.navRental}</Link>
+            </Button>
           </div>
-        </motion.div>
+          <Link href={t.contactHref} className="mt-4 inline-flex min-h-10 items-center text-sm font-semibold text-white underline underline-offset-4 hover:text-white/80">
+            {t.heroCta2}
+          </Link>
+        </div>
+
+        <figure className="min-w-0 overflow-hidden rounded-2xl border border-white/30 bg-[#eef2f8] p-2 shadow-2xl sm:rounded-[1.6rem] sm:p-3">
+          <Image
+            src="/images/hero-aed-studio.webp"
+            alt={photoAlt}
+            width={1536}
+            height={1024}
+            priority
+            className="h-auto w-full rounded-xl sm:rounded-[1.1rem]"
+          />
+        </figure>
       </div>
     </section>
   )
