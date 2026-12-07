@@ -1,6 +1,7 @@
 "use client"
 
 import Link from "next/link"
+import { locatorLabels, locatorPaths } from "@/lib/locator-paths"
 import { motion } from "motion/react"
 import {
   ArrowRight,
@@ -330,6 +331,9 @@ export function Footer({ t }: BelowFoldProps) {
           </div>
           <p className="mb-4 text-sm font-semibold uppercase tracking-[0.14em] text-white/70">{t.footerSlogan}</p>
           <p className="leading-7 text-white/75">{t.footerAbout}</p>
+          <Link href={locatorPaths[t.lang]} className="mt-4 inline-block text-sm font-semibold text-white underline">
+            {locatorLabels[t.lang]}
+          </Link>
         </div>
         <FooterList title={t.footerContactTitle} items={["+41 22 518 09 36", "contact@cardiopro.ch", "Rue du Rhône 14, 1204 Genève", t.hours]} />
         <FooterList title={t.footerWhyTitle} items={[t.footerWhy1, t.footerWhy2, t.footerWhy3, t.footerWhy4, t.footerWhy5, t.footerWhy6]} />

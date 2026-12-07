@@ -15,6 +15,7 @@ import {
 import type { Translations } from "@/lib/translations"
 import { accessoryCategories, accessoryLabels, accessoryPaths } from "@/lib/accessory-paths"
 import { maintenancePagePath, portablePagePath, shockPagePath } from "@/lib/device-paths"
+import { locatorLabels, locatorPaths } from "@/lib/locator-paths"
 import { Button } from "@/components/ui/button"
 import { HomeBrandStrip } from "@/components/sections/HomeBrandStrip"
 import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet"
@@ -102,6 +103,7 @@ export function Navbar({ t, currentLocaleHref = `/${t.lang}/` }: InstitutionalSi
         { href: t.associationHref, label: t.navAssociation },
       ],
     },
+    { type: "link", href: locatorPaths[t.lang], label: locatorLabels[t.lang] },
     { type: "link", href: t.contactHref, label: t.navContact },
   ]
 

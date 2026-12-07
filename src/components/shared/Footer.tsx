@@ -1,12 +1,14 @@
 import Link from "next/link"
 import { Phone, Mail, MapPin, Clock, Heart } from "lucide-react"
 import type { Translations } from "@/lib/translations"
+import { locatorLabels, locatorPaths } from "@/lib/locator-paths"
 
 interface FooterProps {
   t: Translations
+  homeAnchors?: string
 }
 
-export default function Footer({ t }: FooterProps) {
+export default function Footer({ t, homeAnchors = "" }: FooterProps) {
   return (
     <footer
       role="contentinfo"
@@ -118,7 +120,7 @@ export default function Footer({ t }: FooterProps) {
               ].map((item) => (
                 <li key={item}>
                   <a
-                    href="#offres"
+                    href={`${homeAnchors}#offres`}
                     className="text-sm text-white/45 hover:text-white/80 transition-colors flex items-center gap-2"
                   >
                     <span className="w-1 h-1 rounded-full shrink-0" style={{ background: "oklch(0.62 0.22 25)" }} aria-hidden="true" />
@@ -126,6 +128,11 @@ export default function Footer({ t }: FooterProps) {
                   </a>
                 </li>
               ))}
+              <li>
+                <Link href={locatorPaths[t.lang]} className="text-sm text-white/70 hover:text-white">
+                  {locatorLabels[t.lang]}
+                </Link>
+              </li>
             </ul>
           </div>
 

@@ -9,6 +9,7 @@ import { particulierPagePath, particulierUpdated } from "@/lib/particulier"
 import { portableCatalogueDate } from "@/lib/portable-catalogue"
 import { productsFr } from "@/lib/pricing-products"
 import { shockCatalogueDate } from "@/lib/shock-catalogue"
+import { locatorPaths, locatorUpdatedOn } from "@/lib/locator-paths"
 
 const lastCatalogueUpdate = "2026-12-02"
 const lastOriginalUpdate = "2026-07-12"
@@ -20,6 +21,7 @@ const pairs = [
   [shockPagePath.DAE.fr, shockPagePath.DAE.de, shockCatalogueDate],
   [shockPagePath.DSA.fr, shockPagePath.DSA.de, shockCatalogueDate],
   [portablePagePath.fr, portablePagePath.de, portableCatalogueDate],
+  [locatorPaths.fr, locatorPaths.de, locatorUpdatedOn],
   ...accessoryCategories.map((category) => [accessoryPaths[category].fr, accessoryPaths[category].de, accessoryCatalogueDate] as const),
   ["/fr/location-defibrillateur/", "/de/defibrillator-mieten/", lastOriginalUpdate],
   [maintenancePagePath.fr, maintenancePagePath.de, maintenanceUpdated],

@@ -6,12 +6,14 @@ import { motion, AnimatePresence } from "motion/react"
 import { Phone, Mail, Clock, X, Menu, Heart } from "lucide-react"
 import { cn } from "@/lib/utils"
 import type { Translations } from "@/lib/translations"
+import { locatorLabels, locatorPaths } from "@/lib/locator-paths"
 
 interface NavbarProps {
   t: Translations
+  currentLocaleHref?: string
 }
 
-export default function Navbar({ t }: NavbarProps) {
+export default function Navbar({ t, currentLocaleHref = `/${t.lang}/` }: NavbarProps) {
   const [scrolled, setScrolled] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
 
@@ -26,6 +28,7 @@ export default function Navbar({ t }: NavbarProps) {
     { href: "#produits", label: t.navProducts },
     { href: "#offres", label: t.navOffers },
     { href: "#blog", label: t.navSolutions },
+    { href: locatorPaths[t.lang], label: locatorLabels[t.lang] },
     { href: t.contactHref, label: t.navContact },
   ]
 
@@ -65,7 +68,7 @@ export default function Navbar({ t }: NavbarProps) {
             </a>
             <div className="flex items-center gap-2 text-xs">
               <Link
-                href={`/${t.lang}/`}
+                href={currentLocaleHref}
                 className={cn(
                   "px-2 py-0.5 rounded transition-colors",
                   t.lang === t.lang
@@ -194,7 +197,7 @@ export default function Navbar({ t }: NavbarProps) {
               {/* Lang switcher mobile */}
               <div className="flex gap-2 mb-4">
                 <Link
-                  href={`/${t.lang}/`}
+                  href={currentLocaleHref}
                   className="px-3 py-1 text-sm font-semibold rounded bg-[oklch(var(--accent)/0.15)] text-[oklch(var(--accent))] border border-[oklch(var(--accent)/0.3)]"
                 >
                   {t.lang.toUpperCase()}
