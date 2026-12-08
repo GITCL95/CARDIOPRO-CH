@@ -122,7 +122,7 @@ export const mapCopy = { fr: frenchMap, nl: dutchMap, de: germanMap };
 const belgiumFrench = {
   title: "Trouver un défibrillateur en Belgique | Carte des DAE",
   description: "Trouvez un défibrillateur près de chez vous en Belgique. Cherchez une ville ou un code postal et consultez les emplacements et les horaires renseignés.",
-  h1: "Trouver un défibrillateur en Belgique",
+  h1: "Trouver un défibrillateur près de chez vous",
   intro: "Cherchez un DAE par ville, code postal ou à partir de votre position. Consultez son emplacement et les conditions d’accès renseignées sur la carte.",
   emergency: "En cas d’urgence, appelez le",
   sourceNote: "Carte collaborative OpenAEDMap. Les accès signalés comme privés ou réservés sont exclus.",
@@ -132,7 +132,7 @@ const belgiumFrench = {
 const belgiumDutch: typeof belgiumFrench = {
   title: "AED vinden in België | Kaart met defibrillatoren",
   description: "Vind een AED in de buurt in België. Zoek op gemeente of postcode en bekijk waar de defibrillator staat en wanneer hij toegankelijk is.",
-  h1: "Een AED vinden in België",
+  h1: "Vind een AED in de buurt",
   intro: "Zoek een AED op gemeente, postcode of je huidige locatie. Op de kaart zie je waar het toestel staat en wat er over de toegang is vermeld.",
   emergency: "Bel bij een noodgeval",
   sourceNote: "OpenAEDMap is een gezamenlijk bijgehouden kaart. AED’s met een gemelde beperkte of privétoegang zijn weggelaten.",
@@ -143,7 +143,6 @@ const swissFrench: typeof belgiumFrench = {
   ...belgiumFrench,
   title: "Trouver un défibrillateur en Suisse | Carte des DAE",
   description: "Trouvez un défibrillateur à proximité sur la carte des DAE en Suisse. Recherchez une localité ou un NPA et consultez les informations d’accès.",
-  h1: "Trouver un défibrillateur en Suisse",
   intro: "Cherchez un DAE par localité, numéro postal d’acheminement (NPA) ou à partir de votre position. Consultez l’emplacement et les conditions d’accès.",
   sourceNote: "Emplacements issus de Defikarte. Les accès signalés comme privés ou réservés sont exclus.",
   example: "Ex. Genève, Lausanne, 1201",

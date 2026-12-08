@@ -4,4 +4,4 @@ export const locatorPaths = {
 } as const
 
 export const locatorLabels = { fr: "Carte des DAE", de: "AED-Karte" }
-export const locatorUpdatedOn = "2026-12-07"
+export const locatorUpdatedOn = "2026-12-08"

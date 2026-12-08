@@ -1,6 +1,6 @@
 .aed-page {
-  --aed-navy: #071a3d;
-  --aed-red: #be241e;
+  --aed-navy: #06183c;
+  --aed-red: #d82422;
   --aed-border: #d9e1ed;
   background: #f1f5fa;
   color: var(--aed-navy);
@@ -9,12 +9,19 @@
 .aed-hero {
   background: var(--aed-navy);
   color: #fff;
-  padding: clamp(2rem, 5vw, 4rem) 0 clamp(3rem, 7vw, 5rem);
+  padding: clamp(3.5rem, 6.4vw, 7.5rem) 0 clamp(3.5rem, 5vw, 5rem);
 }
 
 .aed-shell {
-  width: min(1280px, calc(100% - 2rem));
+  width: min(1232px, calc(100% - 3rem));
   margin-inline: auto;
+}
+
+.aed-hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(270px, 352px);
+  gap: clamp(2rem, 8vw, 8rem);
+  align-items: center;
 }
 
 .aed-hero nav {
@@ -26,20 +33,40 @@
 }
 
 .aed-hero h1 {
-  margin: .8rem 0;
+  margin: 1.5rem 0 1.25rem;
   color: inherit;
-  font-size: clamp(2rem, 4.5vw, 3.625rem);
+  font-size: clamp(2.35rem, 4.15vw, 4.05rem);
   font-weight: 800;
-  line-height: 1.07;
-  letter-spacing: -.035em;
+  line-height: 1.02;
+  letter-spacing: -.045em;
 }
 
 .aed-intro {
   max-width: 66ch;
-  margin: 0 0 1rem;
-  color: #e1eafb;
+  margin: 0 0 1.4rem;
+  color: #dbe4f5;
+  font-size: clamp(1rem, 1.4vw, 1.25rem);
   line-height: 1.6;
 }
+
+.aed-hero-actions { display: flex; gap: .8rem; flex-wrap: wrap; align-items: center; }
+
+.aed-jump {
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+  min-height: 42px;
+  padding: .5rem .9rem;
+  border: 1px solid #677795;
+  border-radius: 999px;
+  color: #fff;
+  font-weight: 750;
+  font-size: .92rem;
+}
+
+.aed-jump:hover { background: #203358; }
+.aed-hero-source { margin-top: 1.3rem; color: #b7c5dc; font-size: .84rem; }
+.aed-hero-source a { text-decoration: underline; text-underline-offset: 2px; }
 
 .aed-emergency {
   display: inline-flex;
@@ -47,9 +74,9 @@
   gap: .5rem;
   margin: 0;
   padding: .5rem .8rem;
-  border: 1px solid #f4a7a5;
-  border-radius: .55rem;
-  background: #401c32;
+  border: 1px solid #bc6973;
+  border-radius: 999px;
+  background: #3b2237;
   font-size: .9rem;
   color: #fff;
 }
@@ -60,10 +87,32 @@
   text-decoration: underline;
 }
 
+.aed-promo {
+  padding: .85rem;
+  border-radius: 1.2rem;
+  background: #102850;
+}
+
+.aed-promo-content {
+  display: grid;
+  grid-template-areas: "brand" "title" "photo" "quote";
+  padding: 1.15rem 1.25rem 1.25rem;
+  gap: .6rem;
+  border-radius: .75rem;
+  border: 1px solid #e2e9f3;
+  color: var(--aed-navy);
+  background: white;
+}
+
+.aed-promo-brand { grid-area: brand; font-size: 1.15rem; font-weight: 850; letter-spacing: -.035em; }
+.aed-promo-brand span { color: var(--aed-red); }
+.aed-promo h2 { grid-area: title; font-size: clamp(1.6rem, 2.2vw, 2.15rem); font-weight: 850; line-height: 1.05; letter-spacing: -.04em; }
+.aed-promo img { grid-area: photo; width: 100%; height: 224px; object-fit: contain; }
+.aed-promo .aed-primary { grid-area: quote; width: 100%; font-size: 1rem; }
+
 .aed-locator {
-  position: relative;
-  margin-top: -1.65rem;
-  padding-bottom: 2.5rem;
+  padding-top: clamp(1.5rem, 3vw, 3.5rem);
+  scroll-margin-top: 85px;
 }
 
 .aed-search, .aed-results {
@@ -74,8 +123,8 @@
 }
 
 .aed-search {
-  box-shadow: 0 5px 18px #132d5410;
-  margin-bottom: .9rem;
+  grid-area: search;
+  box-shadow: 0 4px 15px #132d540b;
 }
 
 .aed-search label {
@@ -84,10 +133,12 @@
 
 .aed-search-row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto auto;
-  gap: .65rem;
+  grid-template-columns: minmax(0, 1fr);
+  gap: .55rem;
   margin: .4rem 0 .8rem;
 }
+
+.aed-search .aed-search-label { display: block; font-size: .76rem; letter-spacing: .11em; text-transform: uppercase; color: #3a4a66; }
 
 .aed-search input[type="search"], .aed-search select {
   background: #f8fafd;
@@ -113,9 +164,9 @@
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  column-gap: 1.15rem;
+  column-gap: .8rem;
   row-gap: .45rem;
-  font-size: .9rem;
+  font-size: .84rem;
 }
 
 .aed-options label {
@@ -137,20 +188,22 @@
   cursor: pointer;
 }
 
-.aed-primary { color: #fff; background: var(--aed-red); border: 1px solid var(--aed-red); }
+.aed-primary { color: #fff; background: var(--aed-red); border: 1px solid var(--aed-red); border-radius: 999px; }
 .aed-primary:hover { background: #a81b17; }
-.aed-secondary { color: var(--aed-navy); background: #edf3fa; border: 1px solid #c5d3e5; }
+.aed-secondary { color: var(--aed-navy); background: #f8fafd; border: 1px solid #ccdaeb; border-radius: 999px; }
 .aed-secondary:hover { background: #e0eaf6; }
 .aed-reset { text-decoration: underline; }
 .aed-locator button:disabled { opacity: .6; cursor: wait; }
 .aed-locator :focus-visible, .aed-page a:focus-visible { outline: 3px solid #347dd0; outline-offset: 2px; }
-.aed-status { color: #8b211c; margin: .6rem 0 0; }
+.aed-status { color: #8b211c; margin: .6rem 0 0; font-size: .87rem; }
 
 .aed-layout {
   display: grid;
-  grid-template-columns: minmax(250px, 1fr) minmax(0, 2.4fr);
-  grid-template-areas: "results map";
-  gap: .9rem;
+  grid-template-columns: minmax(284px, 350px) minmax(0, 1fr);
+  grid-template-areas: "search map" "results map" "report map";
+  grid-template-rows: auto auto 1fr;
+  align-items: start;
+  gap: .9rem 1.2rem;
 }
 
 .aed-map-panel {
@@ -160,11 +213,12 @@
   border-radius: 1rem;
   background: #e7edf4;
   overflow: hidden;
+  align-self: stretch;
 }
 
 .aed-map-canvas {
   z-index: 0;
-  height: clamp(470px, 67vh, 690px);
+  height: clamp(620px, 78vh, 850px);
   width: 100%;
   background: #e3eaf4;
 }
@@ -172,11 +226,11 @@
 .aed-cluster {
   display: grid;
   place-items: center;
-  background: #0c3971;
+  background: #c63932;
   color: #fff;
-  border: 2px solid #fff;
+  border: 3px solid #f7c3be;
   border-radius: 50%;
-  box-shadow: 0 2px 6px #05193960;
+  box-shadow: 0 1px 5px #742e3940;
   font: 750 .78rem system-ui, sans-serif;
 }
 
@@ -185,7 +239,7 @@
 .aed-results {
   grid-area: results;
   overflow: auto;
-  max-height: clamp(470px, 67vh, 690px);
+  max-height: clamp(240px, 35vh, 385px);
   min-width: 0;
 }
 
@@ -199,13 +253,11 @@
 .aed-results p, .aed-credits p { margin: .28rem 0; line-height: 1.5; }
 .aed-results p { font-size: .89rem; overflow-wrap: anywhere; }
 .aed-origin { color: #3a4c68; }
-.aed-device-list { list-style: none; margin: .85rem 0; padding: 0; display: grid; gap: .55rem; }
+.aed-device-list { list-style: none; margin: .85rem 0; padding: 0; display: grid; }
 
 .aed-device-list li {
-  padding: .7rem;
-  border: 1px solid var(--aed-border);
-  border-radius: .65rem;
-  background: #f8fafd;
+  padding: .7rem 0;
+  border-top: 1px solid var(--aed-border);
 }
 
 .aed-device-button {
@@ -220,17 +272,51 @@
   text-align: left;
 }
 
-.aed-device-button span:first-child { overflow-wrap: anywhere; }
-.aed-device-button span:last-child { flex-shrink: 0; font-size: .8rem; color: #214e81; }
-.aed-results .aed-access { font-size: .79rem; font-weight: 700; color: #284766; }
+.aed-device-name { display: flex; align-items: baseline; gap: .4rem; min-width: 0; overflow-wrap: anywhere; }
+.aed-device-badge { flex: none; border-radius: .25rem; padding: .14rem .28rem; color: white; background: var(--aed-red); font-size: .66rem; }
+.aed-device-distance { flex-shrink: 0; font-size: .79rem; color: #214e81; }
+.aed-results .aed-access { display: flex; flex-wrap: wrap; gap: .35rem; font-size: .72rem; font-weight: 750; color: #284766; }
+.aed-access span { border-radius: 99px; background: #eef3fc; padding: .15rem .42rem; }
+.aed-access .aed-always-open { color: #07654e; background: #ddf5e9; }
 .aed-device-detail { margin-top: .4rem; }
 .aed-device-detail a, .aed-credits a { text-decoration: underline; color: #164777; }
 .aed-credits { margin-top: 1rem; font-size: .82rem; color: #42546f; }
 
+.aed-report {
+  grid-area: report;
+  padding: 1.15rem;
+  border-radius: .9rem;
+  background: var(--aed-navy);
+  color: #fff;
+}
+
+.aed-report h2 { font-size: 1.05rem; font-weight: 800; }
+.aed-report p { margin: .45rem 0 .8rem; color: #d5dded; font-size: .9rem; line-height: 1.5; }
+
+.aed-faq { max-width: 760px; margin-inline: auto; padding: clamp(3rem, 6vw, 6rem) 0; }
+.aed-faq h2 { margin-bottom: 1.45rem; font-size: clamp(1.65rem, 3vw, 2.5rem); font-weight: 800; line-height: 1.1; letter-spacing: -.03em; }
+.aed-faq details { border: 1px solid var(--aed-border); border-radius: .65rem; background: #fff; margin-bottom: .6rem; }
+.aed-faq summary { display: flex; justify-content: space-between; align-items: center; gap: .65rem; cursor: pointer; list-style: none; padding: 1rem 1.1rem; font-weight: 780; }
+.aed-faq summary::-webkit-details-marker { display: none; }
+.aed-faq summary svg { flex-shrink: 0; }
+.aed-faq details[open] summary svg { transform: rotate(180deg); }
+.aed-faq details p { padding: 0 1.1rem 1rem; color: #42546f; line-height: 1.6; }
+
 @media (max-width: 760px) {
-  .aed-layout { grid-template-columns: minmax(0, 1fr); grid-template-areas: "map" "results"; }
-  .aed-map-canvas { height: clamp(360px, 55vh, 530px); }
-  .aed-results { max-height: none; }
-  .aed-search-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .aed-shell { width: calc(100% - 2rem); }
+  .aed-hero { padding: 2rem 0; }
+  .aed-hero-grid { grid-template-columns: minmax(0, 1fr); gap: 1.3rem; }
+  .aed-hero h1 { margin: .9rem 0; font-size: clamp(2rem, 8vw, 2.8rem); }
+  .aed-hero-source { margin-top: .85rem; }
+  .aed-promo { max-width: 440px; padding: .55rem; }
+  .aed-promo-content { grid-template-columns: minmax(0, 1fr) 76px; grid-template-areas: "brand photo" "title photo" "quote quote"; gap: .45rem .65rem; padding: .8rem; }
+  .aed-promo img { height: 76px; }
+  .aed-promo h2 { font-size: 1.27rem; }
+  .aed-promo-brand { font-size: .92rem; }
+  .aed-layout { grid-template-columns: minmax(0, 1fr); grid-template-areas: "search" "map" "results" "report"; grid-template-rows: auto; }
+  .aed-map-canvas { height: clamp(375px, 57vh, 540px); }
+  .aed-results { max-height: 450px; }
+  .aed-search-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .aed-search-row input[type="search"] { grid-column: 1 / -1; }
+  .aed-search-row button { padding-inline: .5rem; }
 }

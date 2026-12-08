@@ -26,7 +26,7 @@ export const countries = {
   ch: {
     bounds: [[45.82, 5.95], [47.81, 10.50]] as [Coordinates, Coordinates],
     source: "Defikarte",
-    sourceUrl: "https://github.com/defikarte/defi_data",
+    sourceUrl: "https://www.defikarte.ch/project",
   },
 };
 

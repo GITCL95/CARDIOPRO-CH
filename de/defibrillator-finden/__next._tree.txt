@@ -1,5 +1,6 @@
 :HL["/_next/static/chunks/0mv3uy0erf911.css","style"]
-:HL["/_next/static/chunks/16q8uk_9ckfn0.css","style"]
+:HL["/_next/static/chunks/0vgbfdsn0hjcb.css","style"]
 :HL["/_next/static/media/83afe278b6a6bb3c-s.p.0q-301v4kxxnr.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
-:HL["/_next/static/chunks/0xo54n_.0vm-o.css","style"]
-0:{"tree":{"name":"","param":null,"prefetchHints":0,"slots":{"children":{"name":"(german)","param":null,"prefetchHints":16,"slots":{"children":{"name":"de","param":null,"prefetchHints":0,"slots":{"children":{"name":"defibrillator-finden","param":null,"prefetchHints":0,"slots":{"children":{"name":"__PAGE__","param":null,"prefetchHints":0,"slots":null}}}}}}}}},"staleTime":300,"buildId":"OptNyI7sa5PUweUMZPMbp"}
+:HL["/_next/static/chunks/0u30nvy6lm~z3.css","style"]
+:HL["/images/products/mediana-a16.webp","image",{"fetchPriority":"high"}]
+0:{"tree":{"name":"","param":null,"prefetchHints":0,"slots":{"children":{"name":"(german)","param":null,"prefetchHints":16,"slots":{"children":{"name":"de","param":null,"prefetchHints":0,"slots":{"children":{"name":"defibrillator-finden","param":null,"prefetchHints":0,"slots":{"children":{"name":"__PAGE__","param":null,"prefetchHints":0,"slots":null}}}}}}}}},"staleTime":300,"buildId":"dPFDWxD0Limw-JJ1h6t4W"}

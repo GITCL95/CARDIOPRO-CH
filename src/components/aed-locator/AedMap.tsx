@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { Map as LeafletMap } from "leaflet";
-import { countries, type Center, type Country, type Device, type Language } from "./locator-data";
+import { countries, distanceKm, type Center, type Country, type Device, type Language } from "./locator-data";
 import { mapCopy } from "./locator-copy";
 
 type Library = typeof import("leaflet");
@@ -46,9 +46,10 @@ interface Props {
   radius: number;
   view: number;
   selected: Device | null;
+  onViewport: (points: Device[] | null) => void;
 }
 
-export default function AedMap({ country, language, points, center, radius, view, selected }: Props) {
+export default function AedMap({ country, language, points, center, radius, view, selected, onViewport }: Props) {
   const container = useRef<HTMLDivElement>(null);
   const [state, setState] = useState<MapState>();
   const [mapError, setMapError] = useState(false);
@@ -94,8 +95,10 @@ export default function AedMap({ country, language, points, center, radius, view
     const dy = radius / 111;
     const dx = dy / Math.max(0.15, Math.cos((lat * Math.PI) / 180));
     map.fitBounds([[lat - dy, lon - dx], [lat + dy, lon + dx]], { maxZoom: 15, padding: [12, 12] });
+    const tooltip = document.createElement("span");
+    tooltip.textContent = center.label;
     const origin = L.circleMarker(center.coords, { radius: 6, weight: 2, color: "#fff", fillColor: "#2563eb", fillOpacity: 1 })
-      .bindTooltip(center.label).addTo(map);
+      .bindTooltip(tooltip).addTo(map);
     return () => { origin.remove(); };
   }, [state, country, center, radius, view]);
 
@@ -107,12 +110,23 @@ export default function AedMap({ country, language, points, center, radius, view
     function renderMarkers() {
       markers.clearLayers();
       const zoom = map.getZoom();
-      const bounds = map.getBounds().pad(0.15);
+      const viewport = map.getBounds();
+      const bounds = viewport.pad(0.15);
+      const viewCenter = map.getCenter();
+      if (!center && zoom >= 10) {
+        const visible = points.filter(({ lat, lon }) => viewport.contains([lat, lon]))
+          .map((point) => ({ point, distance: distanceKm([viewCenter.lat, viewCenter.lng], point) }))
+          .sort((a, b) => a.distance - b.distance);
+        onViewport(visible.map(({ point }) => point));
+      } else {
+        onViewport(null);
+      }
       const groups = new Map<string, Device[]>();
       for (const point of points) {
         if (!bounds.contains([point.lat, point.lon])) continue;
         const pixel = map.project([point.lat, point.lon], zoom);
-        const group = zoom >= 15 ? point.id : `${Math.floor(pixel.x / 54)}:${Math.floor(pixel.y / 54)}`;
+        const size = zoom <= 9 ? 76 : 58;
+        const group = zoom >= 15 ? point.id : `${Math.floor(pixel.x / size)}:${Math.floor(pixel.y / size)}`;
         const existing = groups.get(group);
         if (existing) existing.push(point);
         else groups.set(group, [point]);
@@ -140,7 +154,7 @@ export default function AedMap({ country, language, points, center, radius, view
       map.off("moveend", renderMarkers);
       markers.remove();
     };
-  }, [state, language, points, copy.devices]);
+  }, [state, language, points, copy.devices, center, onViewport]);
 
   useEffect(() => {
     if (!state) return;
