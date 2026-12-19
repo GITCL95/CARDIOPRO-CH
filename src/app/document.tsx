@@ -26,7 +26,7 @@ export const metadata: Metadata = {
     apple: "/images/apple-touch-icon.png",
   },
   verification: {
-    google: "S9AwTiXqZ5ggiiFWtzFoQOEaeBmpfc-4_25R0nSiBE0",
+    google: ["S9AwTiXqZ5ggiiFWtzFoQOEaeBmpfc-4_25R0nSiBE0", "ime9EKmeIAryBjOHig-MrQjYGvZh9hPKPOStthU_O7U"],
   },
 }
 
